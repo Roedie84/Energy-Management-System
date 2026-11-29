@@ -517,3 +517,11 @@ laatste ronde: 27-11 06:45, gemeten t/m 27-11 06:45
 - Niet gemeten: MC-Brier, SoC-voorspelling, NILM, opdrachten_gevolgd (niet nagekeken).
 
 laatste ronde: 28-11 06:55, gemeten t/m 28-11 06:45
+
+## 29-11 06:45 · dagcontrole (28-11 06:45 t/m 29-11 06:45; v5.270.0 actief)
+- Accu de hele periode stil op 9-10 % (2 modules, 5,76 kWh; reden waardeplan_leeg). Achteraf (LP, laden 83 %, ontladen 99 %, slijtage 4,22 ct): werkelijk € 0,00, optimum € 0,00 → **gemist € 0,00, 0 FOUT, 0 PECH**. Prijzen 31,2-40,8 ct: laden kost ≥ 41,8 ct. Met de piek van 29-11 (43,1 ct) erbij: optimum € 0,005-0,03 (ruis).
+- **Omvormer 28-11 nog 4 keer in storing** (08:58 1 u 44, 10:41 1 min, 11:17 3 u 26, 14:43 1 min; niveau 3, SoC 10 %), samen ~5 u; accu stond toch stil, dus geen eurokosten. 29-11 tot 06:45: 0. Cellen 00917/02093 laagste 3,17 V.
+- PV-plan 10 d **+2,2 %** (30 d −3,4 %), binnen ±5 %. Nr. 16 airco 28-11: 10,0 kWh, 0,53 kWh/graad (17,7 / −1,1 °C), ca. € 3,61. Stilstand 0. Terugval 0 kwartieren. Geen release, geen codewijziging.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM; of de melding omvormer_uitval 28-11 echt verstuurd is (niet in HA na te gaan).
+
+laatste ronde: 29-11 06:50, gemeten t/m 29-11 06:45
