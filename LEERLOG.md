@@ -525,3 +525,12 @@ laatste ronde: 28-11 06:55, gemeten t/m 28-11 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM; of de melding omvormer_uitval 28-11 echt verstuurd is (niet in HA na te gaan).
 
 laatste ronde: 29-11 06:50, gemeten t/m 29-11 06:45
+
+## 30-11 06:45 · dagcontrole (29-11 06:45 t/m 30-11 06:45; v5.270.0 actief, HA herstart ~06:35)
+- Accu stil op 9-10 % tot 02:30 (waardeplan_leeg), daarna nachtladen 02:30-04:45 10 -> 58 % (3,33 kWh AC, gem. 34,9 ct, 83 %). 29-11 13:30 laadde de Zendure zelf 0,31 kWh (SoC 7 %, bodembeveiliging; reden bleef waardeplan_leeg).
+- Achteraf (LP, laden 83 %, ontladen 99 %, slijtage 4,22 ct, eindstand 58 %): werkelijk € -1,28, optimum € -1,15 → **gemist € 0,13, 0 FOUT**. Pech € 0,04: ochtend 29-11 (32-35 ct) was goedkoper, prijzen 30-11 toen onbekend; met de kennis van na 13:00 laadt het optimum precies 03:15-04:45 (34,8-35,0 ct). Rest € 0,09: bodemlading Zendure en rendement, geen EMS-besluit.
+- Regels c: geen verkoop, geen import duurder dan een later kwartier met accu-energie, geen vastgehouden lading. Plan 30-11: verkoopt 08:15-10:15 op 44-48 ct (2,78 kWh), verwacht +€ 0,03 na slijtage (dun; morgen nameten of het rendement 83/99 % gehaald wordt).
+- PV-plan 10 d **+0,9 %** (30 d −2,1 %), 10 u +33 %. Omvormer 29-11: 0 uitval. Nr. 16 airco 29-11 10,7 kWh, **0,67 kWh/graad** (17,9 / 1,9 °C; hoogste tot nu), € 4,15. Nr. 18 ijking: 109 blokken/5 dagen, +5,8 % (stabiel +7,8 %): boven de 5 %-grens, oordeel 03-12. Stilstand 0. Terugval 0. Geen release, geen codewijziging.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 30-11 06:55, gemeten t/m 30-11 06:45
