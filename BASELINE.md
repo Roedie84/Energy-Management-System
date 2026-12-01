@@ -138,3 +138,5 @@
 | Achteraf gemist (LP-optimum, 62 kw) | € 0,32 (1 FOUT vastloper ~€ 0,12) | 08-11 16:00..09-11 07:30 | 09-11 07:40 |
 | Laadrendement (kalibratie, AC → SoC) | 83,6 % | 08-11 10:45-15:00 | 09-11 07:40 |
 | Ontlaad-/laadrendement van de dag (HomeWizard, week) | 99,2 % / 84,0 % (gewogen; plan ~101 %) | 12-11..18-11 | 19-11 06:45 |
+| Airco woonkamer, nulmeting oud regime (avond aan, ~15:45-22:00) | 5,9 kWh/d, 0,43 kWh/graad, woonkamer 18,4 / buiten 4,5 °C | 09-11..23-11 (zonder 20-11) | 01-12 06:45 |
+| Airco woonkamer, regime 24-11 (werkdag 06:30 19 °C, 16:00 21 °C, 22:00 uit) | 9,7 kWh/d, 0,54 kWh/graad, woonkamer 17,8 / buiten 0,0 °C | 25-11..30-11 | 01-12 06:45 |

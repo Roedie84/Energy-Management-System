@@ -604,3 +604,11 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Bouw (na akkoord): regelkwaliteit.py, `_werk_regelkwaliteit_bij`/`get_regelkwaliteit` in de coordinator, het bewaarde veld (const) en de diagnose eruit; test_v5232_regelkwaliteit.py weg. Niet in de cockpit. Sturing ongewijzigd.
 - Verwacht effect: € 0; minder code.
 - Hoe gemeten: suite groen, bedradingstoets groen.
+
+## L-EMS-085 · verkoop na het tekort telt niet in de nachtindeling (classificatie)
+- Status: **gebouwd v5.270.1** (dagcontrole 01-12 07:30; workflow groen, Marketplace ververst) — wacht op installatie en herstart door Ruud.
+- Onderbouwing: aandachtspunt 01-12 "Planning - nacht naar 30 nov: 0,9 kWh verkocht terwijl de accu niet vol was", zonder prijzen. Dagverloop: accu leeg tot 02:30, geladen tot 58 %, 06:45-08:15 vastgehouden (import 38-45 ct), 08:30-08:45 0,86 kWh verkocht op 46-47 ct (tekort betaald tegen ~38 ct). De live telling neemt de verkoop in het hele venster mee, de herleiding (`_deel_nacht_in_met_reden`) alleen een verkoop vóór het eerste tekortkwartier; zo bleef het planning zonder winsttoets.
+- Bouw: `_verkoop_na_tekort_uit_verloop` toetst de verkoop over het hele venster tegen de tekortprijs (zelfde regel als v5.55/v5.203.1); winst = verkocht_met_winst, anders planning met beide prijzen. 3 tests. Sturing ongewijzigd.
+- Verwacht effect: € 0; geen vals aandachtspunt (en geen planning-tekortnacht in de telling) als de accu 's ochtends met winst verkoopt.
+- Hoe gemeten: eerstvolgende nacht met ochtendverkoop na een nachttekort: tekort_soort verkocht_met_winst, geen aandachtspunt. De bewaarde nacht naar 30-11 blijft tot 07-12 als planning staan.
+

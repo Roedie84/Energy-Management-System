@@ -534,3 +534,14 @@ laatste ronde: 29-11 06:50, gemeten t/m 29-11 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 30-11 06:55, gemeten t/m 30-11 06:45
+
+## 01-12 06:45 · dagcontrole (30-11 06:45 t/m 01-12 06:45; v5.270.0 actief, v5.270.1 uitgebracht)
+- 30-11: vastgehouden 58 % tot 08:15, verkocht 08:30-10:15 2,16 kWh op gem. 47,3 ct (daarna nergens duurder dan 45 ct), leeg op 13-15 % (min_soc 15) tot de avond, 23:30-23:45 1,19 kWh geladen op 32,6 ct (32 %) voor de avondpiek van 01-12 (plan 44-44,5 ct).
+- Achteraf (LP, laden 83 %, ontladen 99 %, slijtage 4,22 ct, eindstand 32 %): accudeel werkelijk € -0,58, optimum € -0,68 → **gemist € 0,11, 0 FOUT, 0 PECH**; het optimum kiest dezelfde verkoop- en laadkwartieren. Rest: verkoop 10:00 stopte op de vloer, rendementsverschil 0,08 kWh.
+- Nachtlading 29/30-11 nagemeten: 83 % in, 97 % uit → na slijtage ca. € -0,01 (plan +0,03): break-even, geen fout. Ook vannacht dun (32,6 ct tegen 44,5 ct piek).
+- Meetfout gevonden en gebouwd (L-EMS-085, **v5.270.1**, suite 7312 groen): aandachtspunt "Planning – nacht naar 30 nov: 0,9 kWh verkocht terwijl de accu niet vol was" terwijl die verkoop (46-47 ct) meer opbracht dan het tekort (~38 ct). Oorzaak: herleiding kijkt alleen naar verkoop vóór het eerste tekortkwartier.
+- Meetregister nr. 16 afgesloten: airco-regime 25-30/11 9,7 kWh/d (0,54 kWh/graad) tegen 5,9 (0,43); temperatuurgecorrigeerd ca. +2,7 kWh/d ≈ € 1,05/d, woonkamer gemiddeld 0,6 °C kouder maar warme werkdagochtend (Ruuds wens). Accu: gemist gem. € 0,12/d tegen € 0,18 (nulmeting), vanaf 27-11 op 2 modules.
+- PV-plan 10 d **+0,9 %** (30 d −3,0 %). Omvormer 30-11: 0 uitval. Opdrachten 17/17. Nr. 18 ijking: 136 blokken, +6,2 % (stabiel +8,5 %), oordeel 03-12. Stilstand 0. Terugval 0.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 01-12 07:45, gemeten t/m 01-12 06:45
