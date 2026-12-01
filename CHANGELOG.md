@@ -36199,3 +36199,6 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.270.0 (27-11-2026)
 - `ochtendplan` (bewaard): eens per dag vanaf `OCHTENDPLAN_UUR` (6) de verwachte accustand, modus (geindexeerd), accu_w en tekort per kwartier; `get_ochtendplan` als attribuut op Kwartierplanning.
 - Cockpit: stippellijn `soc-ochtend`, strook `g-strook` (een blokje per kwartier, kleur via `doen`), legenda "plan van HH:MM".
+
+## v5.270.1 (01-12-2026)
+- `_deel_afgelopen_nacht_in`: blijft een live "planning"-nacht door verkoop (accu niet vol) na de reserveherleiding planning, dan toetst `_verkoop_na_tekort_uit_verloop` de verkoop over het hele venster (ook na het eerste tekortkwartier) tegen de tekortprijs: winst = "verkocht met winst", anders planning met beide prijzen.

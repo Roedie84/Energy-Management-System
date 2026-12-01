@@ -1,3 +1,16 @@
+v5.270.1 (01-12-2026)
+- Tekortnachten (dagcontrole 01-12): een nacht waarin de accu na het
+  tekort met winst verkocht, kreeg een aandachtspunt "Planning ... kWh
+  verkocht terwijl de accu niet vol was", zonder prijzen (nacht naar 30
+  november: 's nachts geladen, 's ochtends vastgehouden en om 08:30 voor
+  46-47 ct verkocht, tekort betaald tegen ~38 ct). De indeling keek alleen
+  naar een verkoop vóór het tekort. Nu telt de verkoop in het hele venster:
+  bracht hij meer op dan het tekort kostte, dan "verkocht met winst"
+  (informatief); anders blijft het planning, met beide prijzen erbij.
+  Alleen de indeling; de sturing is niet veranderd. De al bewaarde nacht
+  naar 30 november houdt zijn oude indeling tot hij na 7 dagen uit het
+  venster valt.
+
 v5.270.0 (27-11-2026)
 - Cockpit, grafiek Prijs en lading (Ruud: "zichtbaar wat de planning
   oorspronkelijk was, bijvoorbeeld om 6 uur"): om 06:00 legt het EMS het

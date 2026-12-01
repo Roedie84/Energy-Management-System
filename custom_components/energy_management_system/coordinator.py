@@ -29933,6 +29933,16 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
                 ):
                     self._tekort_soort_vandaag = v_soort
                     self._tekort_reden_vandaag = v_reden
+                elif not self._vol_voor_nacht:
+                    # v5.270.1: de live telling neemt een verkoop in het hele
+                    # venster mee, de herleiding alleen een verkoop vóór het
+                    # eerste tekortkwartier. Een verkoop daarna (30-11:
+                    # 's nachts geladen, 06:45-08:15 vastgehouden, 08:30
+                    # verkocht op 46-47 ct) bleef zo "planning" zonder prijs.
+                    # Dan de verkoop over het hele venster toetsen.
+                    uitkomst = self._verkoop_na_tekort_uit_verloop(begin.date())
+                    if uitkomst is not None:
+                        self._tekort_soort_vandaag, self._tekort_reden_vandaag = uitkomst
             return
         vol_grens, rendement, slijtage_ct, verschuiving_w = self._herleid_parameters()
         soort, reden = self._deel_nacht_in_met_reden(
@@ -29956,6 +29966,46 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         return self._deel_nacht_in_met_reden(
             self._venster_rijen(begin_dag), vol_grens, rendement, slijtage_ct, verschuiving_w,
             **self._reserve_omrekening(),
+        )
+
+    def _verkoop_na_tekort_uit_verloop(self, begin_dag: date) -> tuple[str, str] | None:
+        """Soort en reden voor een verkoop in het hele venster, ook na het
+        eerste tekortkwartier (v5.270.1).
+
+        Zelfde toets als `_winst_of_onder_reserve`: de verkoopprijs tegen
+        de prijs waartegen het tekort werd betaald. Bracht de verkoop meer
+        op, dan "verkocht met winst"; anders planning, nu met beide prijzen
+        erbij. None als het dagverloop te dun is of er (vrijwel) niets
+        verkocht werd.
+        """
+        rijen = [
+            r for r in self._venster_rijen(begin_dag)
+            if isinstance(r, dict) and r.get("soc") is not None
+        ]
+        if len(rijen) < TEKORT_HERLEIDING_MIN_KWARTIEREN:
+            return None
+        _vol, _rend, _slijt, verschuiving_w = self._herleid_parameters()
+        _eerste, tekortprijs = self._tekortkwartieren(rijen)
+        verkocht, prijs = self._verkocht_uit_verloop(rijen, verschuiving_w)
+        if verkocht <= SHORTFALL_MIN_NETIMPORT_KWH:
+            return None
+        omrekening = self._reserve_omrekening()
+        onder, onbepaald = self._verkocht_onder_reserve(
+            rijen, verschuiving_w,
+            omrekening.get("capaciteit_kwh"), omrekening.get("min_soc"),
+            omrekening.get("bodem_kwh"),
+        )
+        uitkomst = self._winst_of_onder_reserve(
+            verkocht, prijs, tekortprijs, onder, onbepaald, "na het tekort "
+        )
+        if uitkomst is not None:
+            return uitkomst
+        if prijs is None or tekortprijs is None:
+            return None
+        return TEKORTSOORT_PLANNING, (
+            f"{_nl(verkocht)} kWh verkocht terwijl de accu niet vol was "
+            f"(gem. {_nl(prijs)} ct, tekort tegen {_nl(tekortprijs)} ct)"
+            + self._onder_reserve_staart(onder)
         )
 
     def _reserve_omrekening(self) -> dict:
