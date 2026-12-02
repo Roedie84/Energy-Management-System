@@ -1,3 +1,12 @@
+v5.271.0 (02-12-2026)
+- Airco werkdagochtend: met een ingesteld vroegste begin (06:30) zette
+  de gewone aanzetregel de airco op 02-12 toch om 05:28 aan (woonkamer
+  16,6 °C, onder de aanzettemperatuur), want de nachtrust liep maar tot
+  04:00. Op een dag met een ingesteld vroegste begin loopt de nachtrust nu
+  door tot die tijd; daarna beslist de ochtendregel zoals ingesteld
+  (niet voor 06:30, later als het huis minder is afgekoeld). Weekend en
+  dagen zonder ingestelde begin blijven op 04:00.
+
 v5.270.1 (01-12-2026)
 - Tekortnachten (dagcontrole 01-12): een nacht waarin de accu na het
   tekort met winst verkocht, kreeg een aandachtspunt "Planning ... kWh

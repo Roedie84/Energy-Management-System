@@ -36202,3 +36202,6 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 
 ## v5.270.1 (01-12-2026)
 - `_deel_afgelopen_nacht_in`: blijft een live "planning"-nacht door verkoop (accu niet vol) na de reserveherleiding planning, dan toetst `_verkoop_na_tekort_uit_verloop` de verkoop over het hele venster (ook na het eerste tekortkwartier) tegen de tekortprijs: winst = "verkocht met winst", anders planning met beide prijzen.
+
+## v5.271.0 (02-12-2026)
+- `klimaat._airco_nachtrust_tot`: de nachtrust van het gewone airco-besluit loopt op een dagsoort met een ingesteld `aan_om` (werkdag) door tot die tijd in plaats van `OCHTEND_VAN` (04:00).

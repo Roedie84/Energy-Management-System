@@ -1851,7 +1851,7 @@ class KlimaatMixin:
                 airco_ritme.minuten_uit_klok(
                     self.instelling(CONF_AIRCO_UIT_OM, DEFAULT_AIRCO_UIT_OM)
                 ),
-                airco_ritme.OCHTEND_VAN,
+                self._airco_nachtrust_tot(now),
             ),
             # v5.177.0 (A16): 's ochtends alleen verwarmen als jullie dat doen
             ochtend=airco_ritme.ochtend_kans(self._airco_ritme(), now),
@@ -1969,6 +1969,21 @@ class KlimaatMixin:
             getattr(self, "_airco_ronde_nu", None) or dt_util.now()
         )
         return self.airco_ritme
+
+    def _airco_nachtrust_tot(self, now) -> int:
+        """Tot wanneer de nachtrust duurt (minuut van de dag).
+
+        v5.271.0 (Ruud 02-12: "We hadden half 7 toch vast gezet"): op 02-12
+        zette de gewone aanzetregel de airco om 05:28 aan (woonkamer 16,6 °C,
+        onder de aanzettemperatuur), want de nachtrust liep maar tot 04:00.
+        Met een ingestelde vroegste begin voor deze dagsoort loopt de
+        nachtrust door tot die tijd; dan beslist alleen de ochtendregel.
+        """
+        vast = (self._airco_ritme().get("vast_ochtend") or {}).get(
+            airco_ritme.dagsoort(now.date())
+        ) or {}
+        aan = vast.get("aan_om")
+        return int(aan) if aan is not None else airco_ritme.OCHTEND_VAN
 
     def _airco_ochtend_doel(self) -> float:
         """Het doel van de ochtend: ingesteld (16-24), anders 19 (v5.258.0)."""
