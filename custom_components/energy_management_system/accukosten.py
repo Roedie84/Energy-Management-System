@@ -556,6 +556,8 @@ def band_voor_plan(banden: dict | None) -> list:
     rust, krijgt het cijfer van de dichtstbijzijnde band die dat wel is (bij
     gelijke afstand de lagere). Zonder zo'n buur: None (het ene getal).
     Banden zonder veld `rondes` (oude gegevens) tellen zoals voorheen.
+    v5.272.0 (L-EMS-086): een band die niet duidelijk afwijkt van het
+    gewogen totaal krijgt dat totaal (zie `_banden_naar_een_getal`).
     """
     eigen = []
     for naam in BAND_NAMEN:
@@ -566,6 +568,7 @@ def band_voor_plan(banden: dict | None) -> list:
             and (rondes is None or rondes >= BAND_MIN_RONDES)
         )
         eigen.append(b["rendement_procent"] / 100 if goed else None)
+    eigen = _banden_naar_een_getal(banden, eigen)
     uit = []
     for i, eta in enumerate(eigen):
         if eta is None:
@@ -573,6 +576,42 @@ def band_voor_plan(banden: dict | None) -> list:
             eta = eigen[buren[0][1]] if buren else None
         uit.append(eta)
     return uit
+#: v5.272.0 (L-EMS-086, Ruud 02-12 "Akkoord"): een band telt in het plan
+#: alleen met een eigen cijfer als hij meer dan zoveel keer zijn eigen
+#: onzekerheid van het gewogen totaal afwijkt; anders het ene getal.
+#: Naspeling 40 dagen: de banden verschoven 4-6 pt tussen twee helften, meer
+#: dan hun onzekerheid; de middenband stond op 24-11 het hoogst (2 FOUTEN,
+#: € 0,19) en op 02-12 het laagst.
+BAND_AFWIJKING_FACTOR = 2.0
+
+
+def _banden_naar_een_getal(banden: dict | None, eigen: list) -> list:
+    """Banden die niet duidelijk afwijken krijgen het gewogen totaal (v5.272.0).
+
+    Het totaal: de bruikbare banden (`eigen` niet None) gewogen naar hun kWh.
+    Een band houdt zijn eigen cijfer als |band - totaal| groter is dan
+    BAND_AFWIJKING_FACTOR x zijn onzekerheid. Zonder onzekerheid (oude
+    gegevens, minder dan drie rondes) blijft de band zoals hij was.
+    """
+    teller = noemer = 0.0
+    for naam, eta in zip(BAND_NAMEN, eigen):
+        kwh = ((banden or {}).get(naam) or {}).get("kwh") or 0.0
+        if eta is not None and kwh > 0:
+            teller += eta * kwh
+            noemer += kwh
+    if noemer <= 0:
+        return list(eigen)
+    totaal = teller / noemer
+    uit = []
+    for naam, eta in zip(BAND_NAMEN, eigen):
+        onz = ((banden or {}).get(naam) or {}).get("onzekerheid_procentpunt")
+        if eta is not None and onz is not None:
+            if abs(eta - totaal) * 100 <= BAND_AFWIJKING_FACTOR * onz + 1e-9:
+                eta = totaal
+        uit.append(eta)
+    return uit
+
+
 #: Een kwartier telt alleen mee als er minstens dit door de accu ging (kWh).
 #: v5.166.0: niet meer gebruikt door `rendement_per_band` (zie RONDE_*);
 #: blijft staan voor wie er nog naar verwijst.

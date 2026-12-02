@@ -1,3 +1,14 @@
+v5.272.0 (02-12-2026)
+- Ontlaadrendement in het plan (voorstel L-EMS-086, akkoord 02-12): het
+  plan rekende per vermogensband met een eigen ontlaadrendement (107 %
+  onder 0,5 kW, 96 % tussen 0,5 en 1,5 kW, 98,5 % erboven). Die banden
+  verschoven 4 tot 6 procentpunt tussen twee meetperiodes, meer dan hun
+  eigen onzekerheid; op 23 en 24-11 gaf dat twee verkeerde verkopen
+  (samen EUR 0,19). Een band telt nu alleen met een eigen cijfer als hij
+  meer dan twee keer zijn onzekerheid van het gewogen geheel afwijkt;
+  anders rekent het plan met dat ene getal (op 02-12: 98,9 % voor alle
+  banden).
+
 v5.271.0 (02-12-2026)
 - Airco werkdagochtend: met een ingesteld vroegste begin (06:30) zette
   de gewone aanzetregel de airco op 02-12 toch om 05:28 aan (woonkamer

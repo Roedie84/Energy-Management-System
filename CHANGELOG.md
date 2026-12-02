@@ -36205,3 +36205,6 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 
 ## v5.271.0 (02-12-2026)
 - `klimaat._airco_nachtrust_tot`: de nachtrust van het gewone airco-besluit loopt op een dagsoort met een ingesteld `aan_om` (werkdag) door tot die tijd in plaats van `OCHTEND_VAN` (04:00).
+
+## v5.272.0 (02-12-2026)
+- `accukosten.band_voor_plan` via `_banden_naar_een_getal`: een ontlaadband met `onzekerheid_procentpunt` die binnen `BAND_AFWIJKING_FACTOR` (2,0) x zijn onzekerheid van het kWh-gewogen totaal van de bruikbare banden ligt, krijgt dat totaal (L-EMS-086). Zonder onzekerheid ongewijzigd; buurbanden nemen het samengevoegde cijfer.
