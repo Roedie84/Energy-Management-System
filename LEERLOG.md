@@ -545,3 +545,13 @@ laatste ronde: 30-11 06:55, gemeten t/m 30-11 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 01-12 07:45, gemeten t/m 01-12 06:45
+
+## 02-12 06:45 · dagcontrole (01-12 06:45 t/m 02-12 06:45; v5.271.0 geïnstalleerd 06:36)
+- 01-12: 32 % vastgehouden tot 10:00, zon 10:15-12:45 +0,9 kWh (42 %), 15:30-15:45 0,21 kWh aan het huis op 44 ct, daarna 39 % vastgehouden door de avond (tot 45,1 ct) voor 02-12 (avond 50-52 ct). Nacht 23:30-06:30 3,73 kWh geladen op gem. 33,8 ct tot 100 %.
+- Achteraf (LP, laadrendement gemeten 89 %, ontladen 99 %, slijtage 4,22 ct, eindstand 100 %): werkelijk € -1,51, optimum € -1,47 → **gemist € 0,04, 0 FOUT, 0 PECH**. Avond vasthouden klopt: 45 ct nu tegen terugkoop 34 ct / 0,83 / 0,99 + 4,22 = ~45,6 ct.
+- **Meetregister nr. 17 afgesloten → voorstel L-EMS-086**: ontlaadbanden schuiven 4-6 pt tussen twee helften van 40 dagen (meer dan hun onzekerheid); middenband van hoogste (24-11) naar laagste; <500 W (107 %) rust op data van vóór 13-11. Regel 'band alleen bij > 2x onzekerheid' → nu overal 98,9 %. Euro-effect nu niet aantoonbaar (0 fouten sinds 25-11).
+- Nr. 18 ijking: 168 blokken/7 dagen, **+7,8 %** (stabiel +10,8 %), oplopend; oordeel 03-12. Airco 01-12 8,1 kWh, 0,57 kWh/graad (18,0 / 3,9 °C).
+- PV-plan 10 d **-1,4 %** (30 d -2,5 %). Omvormer 01-12: 0 uitval. Stilstand 0. Terugval 0. Suite v5.271.0: 7316 groen. Geen release door de dagcontrole (v5.271.0 kwam vannacht uit een andere sessie).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, opdrachten gevolgd.
+
+laatste ronde: 02-12 07:10, gemeten t/m 02-12 06:45
