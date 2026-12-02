@@ -614,7 +614,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 
 
 ## L-EMS-086 · ontlaadbanden alleen gebruiken als ze aantoonbaar afwijken (sturing, meetregister nr. 17)
-- Status: **wacht op Ruud** (dagcontrole 02-12). Ruud 25-11: "eerst naspelen, dan pas wijzigen".
+- Status: **gebouwd in v5.272.0** (Ruud 02-12 "Akkoord"; geïnstalleerd, actief na herstart). Eerdere stand: wacht op Ruud (dagcontrole 02-12). Ruud 25-11: "eerst naspelen, dan pas wijzigen".
 - Onderbouwing: het waardeplan rekent per vermogensband met het gemeten ontlaadrendement (`band_voor_plan`): live 02-12 <500 W 106,9 % (±5,4), 500-1500 W 96,4 % (±2,7), >1500 W 98,5 % (±1,0); gewogen 98,9 %. Naspeling met `accukosten.rendement_per_band` op 40 dagen dagverloop in twee helften (24-10..12-11 / 13-11..02-12): 108,0/96,2 %, 99,4/94,8 %, 104,4/98,4 %. De banden verschuiven 4-6 pt tussen de helften, meer dan hun opgegeven onzekerheid; de middenband stond op 24-11 nog het hoogst (102,2 %) en gaf toen 2 FOUTEN (23-11 € 0,06, 24-11 € 0,13: verkopen op middelhoog vermogen leek goedkoper). Nu staat hij het laagst. De band <500 W (107 %, boven wat fysiek kan) rust voor 10 van 11 rondes op data van vóór 13-11.
 - Voorstel: een band alleen gebruiken als hij meer dan 2× zijn onzekerheid van het gewogen totaal afwijkt; anders het ene gemeten getal (nu 98,9 % voor alle banden). Test: banden binnen de grens → één getal; een band die wel afwijkt blijft.
 - Verwacht effect: klein en vooral risico-beperkend: voorkomt dagen als 23/24-11 (€ 0,06-0,13 per dag) als een band door ruis de verkeerde kant op schuift. 25-11..02-12 gaf de banden 0 fouten, dus geen besparing die nu al te tonen is.
