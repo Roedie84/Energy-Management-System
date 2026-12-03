@@ -619,3 +619,10 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Voorstel: een band alleen gebruiken als hij meer dan 2× zijn onzekerheid van het gewogen totaal afwijkt; anders het ene gemeten getal (nu 98,9 % voor alle banden). Test: banden binnen de grens → één getal; een band die wel afwijkt blijft.
 - Verwacht effect: klein en vooral risico-beperkend: voorkomt dagen als 23/24-11 (€ 0,06-0,13 per dag) als een band door ruis de verkeerde kant op schuift. 25-11..02-12 gaf de banden 0 fouten, dus geen besparing die nu al te tonen is.
 - Hoe gemeten: dagcontrole, gemist bedrag en FOUTEN met oorzaak 'ontlaadband'; `rendement_per_band` blijft als diagnose.
+
+## L-EMS-087 · airco-vermogen ijken op de P1-meter (meetregister nr. 18)
+- Status: **wacht op Ruud** (dagcontrole 03-12, besluitdatum nr. 18).
+- Onderbouwing: het EMS rekent het airco-vermogen uit de compressorfrequentie met 27,7 W/Hz - 159 W (geleerd van de Daikin-teller). Nameting op fase L2 (v5.265.0/v5.267.0): 220 blokken van 10 min over 8 dagen, meter 26,25 kWh tegen berekend 28,34 kWh = **+8,0 %** (stabiel draaien +12,4 %); de meter geeft 24,1 W/Hz - 93 W. De afwijking liep op van +5,8 % (30-11) naar +8,0 %. Boven de grens van 5 % uit het register.
+- Voorstel: de omrekening ijken op de meter (24,1 W/Hz - 93 W, of doorlopend geleerd uit `ijking_p1` zodra >= 30 blokken), de Daikin-teller alleen nog als terugval.
+- Verwacht effect: rapportage: airco-kWh, kosten per dag en kWh per graad ca. 8 % lager en juist (02-12: 8,4 -> ~7,8 kWh, ~EUR 0,25-0,30 per dag minder getoond bij 35-40 ct). Sturing: de airco-ochtend en het airco-profiel in de verbruiksverwachting van het plan ~0,6 kWh/dag lager; euro-effect daarvan niet aantoonbaar (alleen bij kwartieren op het randje tussen houden en dekken).
+- Hoe gemeten: `ijking_p1.afwijking_procent` moet na de ijking binnen +-3 % blijven; airco_kwh_dag in KPI.csv met een breuk op de datum van de release.

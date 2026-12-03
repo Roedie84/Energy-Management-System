@@ -555,3 +555,13 @@ laatste ronde: 01-12 07:45, gemeten t/m 01-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, opdrachten gevolgd.
 
 laatste ronde: 02-12 07:10, gemeten t/m 02-12 06:45
+
+## 03-12 06:45 · dagcontrole (02-12 06:45 t/m 03-12 06:45; v5.272.0 actief sinds herstart 02-12 22:57)
+- Accu de hele periode vol (100 -> 98 %), geen ontlading; knop verkopen-uit 02-12 12:09-24:00 (Ruud). Avond 02-12 7,0 kWh van het net op gem. 49,3 ct.
+- Vasthouden was terecht: prijzen 03-12 (bekend sinds 02-12 13:16) 60-125 ct; plan 03-12 verkoopt 08:30-09:15 (106-111 ct) en avond (117-126 ct), laadt 11:15-12:30 bij op 82-84 ct.
+- Achteraf (LP, laden 83 % zoals het plan, ontladen 99 %, slijtage 4,22 ct, eindstand 98 %): werkelijk € 0,01, optimum € -0,06 → **gemist € 0,07, 0 FOUT**; optimum dekt de avond op 50-51 ct en laadt 03:00-06:00 bij op 38-40 ct; break-even rond 86 % laadrendement (met 89 % € 0,15). Modelonzekerheid, geen fout. Knop verkopen-uit kostte < € 0,01.
+- **Nr. 18 besloten → voorstel L-EMS-087**: airco berekend +8,0 % boven de meter (220 blokken/8 dagen, stabiel +12,4 %). **Nr. 9 besloten → opruimen voorgesteld**: schaduw-aanwezigheid gaf 7 dagen +8 min thuis, zelfde 16 weg-periodes (de knop iedereen weg doet het werk; omschakelen afgewezen 26-11).
+- PV-plan 10 d **-2,0 %** (30 d -1,8 %). Omvormer 02-12: 0 uitval. Airco 02-12 8,4 kWh (berekend), 0,64 kWh/graad (19,0 / 5,9 °C). Eindprijs-toets 14 d -5,0 ct (03-12 open: 48,9 tegen 83,6). Stilstand 0 doen. Terugval 0. Geen release.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, opdrachten gevolgd (0 sinds herstart, accu stil).
+
+laatste ronde: 03-12 07:10, gemeten t/m 03-12 06:45
