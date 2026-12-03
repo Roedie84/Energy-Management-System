@@ -2159,7 +2159,9 @@ class KlimaatMixin:
             if hz is not None:
                 # alleen lezen: `_airco_ritme()` zou het ritme vervangen
                 # terwijl een ronde het bijwerkt
-                return airco_frequentie.vermogen_w((self.airco_ritme or {}).get("frequentie"), hz)
+                return airco_frequentie.vermogen_w(
+                    (self.airco_ritme or {}).get("frequentie"), hz, self._airco_meter_lijn()
+                )
         entiteit = self.config.get(CONF_AIRCO_POWER_SENSOR) or getattr(self, "_airco_vermogen_gevonden", None)
         if entiteit is None and not getattr(self, "_airco_vermogen_gezocht", False):
             self._airco_vermogen_gezocht = True
@@ -2171,6 +2173,36 @@ class KlimaatMixin:
         if waarde is None:
             return None
         return waarde * 1000 if toestand.attributes.get("unit_of_measurement") == "kW" else waarde
+
+    _airco_meter_cache: tuple | None = None
+
+    def _airco_meter_lijn(self) -> tuple[float, float] | None:
+        """L-EMS-087 (v5.273.0): de omrekening van de P1-meter (W per Hz,
+        basis-W) als er genoeg nametingen zijn, anders None (dan de Daikin-
+        teller). Per aantal blokken en laatste blok één keer berekend."""
+        try:
+            model = (self.airco_ritme or {}).get("ijking") or {}
+            blokken = model.get("blokken") or []
+            sleutel = (len(blokken), blokken[-1].get("t") if blokken else None)
+            bewaard = self._airco_meter_cache
+            if bewaard is not None and bewaard[0] == sleutel:
+                return bewaard[1]
+            meter = airco_ijking.meter_omrekening(model)
+            lijn = (meter["w_per_hz"], meter["basis_w"]) if meter else None
+            self._airco_meter_cache = (sleutel, lijn)
+            return lijn
+        except Exception:  # noqa: BLE001 - de omrekening mag nooit breken
+            return None
+
+    def _airco_teller_factor(self) -> float:
+        """L-EMS-087: de Daikin-teller omgerekend naar de meter (1 zonder ijking)."""
+        try:
+            ritme = self.airco_ritme or {}
+            a, b, _ = airco_frequentie.coefficienten(ritme.get("frequentie") or {})
+            factor = airco_ijking.teller_factor(ritme.get("ijking"), a, b)
+            return factor if factor is not None else 1.0
+        except Exception:  # noqa: BLE001
+            return 1.0
 
     _airco_bronnen: dict | None = None
 
@@ -2224,7 +2256,9 @@ class KlimaatMixin:
             model = (self.airco_ritme or {}).get("frequentie") or {}
             hz = self._airco_bron_waarde("frequentie")
             ingesteld = self.config.get(CONF_AIRCO_POWER_SENSOR)
-            a, b, geleerd = airco_frequentie.coefficienten(model)
+            a_teller, b_teller, geleerd = airco_frequentie.coefficienten(model)
+            lijn = self._airco_meter_lijn()
+            a, b = lijn if lijn is not None else (a_teller, b_teller)
             houd = airco_frequentie.houd_w_per_graad(model)
             opwarm = airco_frequentie.opwarm_kw(model)
             loop = self._airco_freq_loop
@@ -2240,6 +2274,14 @@ class KlimaatMixin:
                 "w_per_hz": round(a, 1),
                 "basis_w": round(b, 0),
                 "omrekening_geleerd": geleerd,
+                # L-EMS-087 (v5.273.0): rekent het EMS met de P1-meter of de Daikin-teller?
+                "omrekening_bron": (
+                    "P1-meter" if lijn is not None
+                    else "Daikin-teller" if geleerd else "startwaarden"
+                ),
+                "teller_w_per_hz": round(a_teller, 1),
+                "teller_basis_w": round(b_teller, 0),
+                "teller_factor": round(self._airco_teller_factor(), 3),
                 "meetvensters": len(model.get("vensters") or []),
                 "meetvensters_nodig": airco_frequentie.VENSTERS_MIN,
                 "opwarm_kw": round(opwarm, 2) if opwarm is not None else None,
@@ -2256,7 +2298,12 @@ class KlimaatMixin:
                     (self.airco_ritme or {}).get("ontdooi"), dt_util.now()
                 ),
                 # v5.265.0: het berekende vermogen nagemeten op de P1-meter
+                # L-EMS-087: tegen de omrekening waar nu mee gerekend wordt
+                # (met de meter hoort dat rond 0 te liggen) en tegen de teller.
                 "ijking_p1": airco_ijking.overzicht((self.airco_ritme or {}).get("ijking"), a, b),
+                "ijking_p1_daikin_teller_procent": airco_ijking.overzicht(
+                    (self.airco_ritme or {}).get("ijking"), a_teller, b_teller
+                ).get("afwijking_procent"),
             }
         except Exception as err:  # noqa: BLE001 - een overzicht mag nooit breken
             return {"vermogen_w": None, "fout": str(err)}
@@ -2297,6 +2344,7 @@ class KlimaatMixin:
             buiten_c=buiten,
             doel_c=float(doel) if isinstance(doel, (int, float)) else None,
             verwarmt=toestand is not None and toestand.state == "heat",
+            omrekening=self._airco_meter_lijn(),
         )
         # v5.256.0: vermoedelijke ontdooibeurten tellen (alleen meting)
         if self._airco_ontdooi_buffer is None:
@@ -2385,7 +2433,8 @@ class KlimaatMixin:
                 kwh_uur = vorige[1] + laatste
                 # v5.200.0: uit de energieteller als die het hele uur liep
                 if stand is not None and begin is not None and begin[0] == vorige[0] and stand >= begin[1]:
-                    kwh_uur = stand - begin[1]
+                    # L-EMS-087: de teller omgerekend naar de P1-meter
+                    kwh_uur = (stand - begin[1]) * self._airco_teller_factor()
                 airco_ritme.noteer_uur(ritme, vorige[0].hour, kwh_uur,
                                        buiten_c=self._airco_buiten_nu(now))
             self._airco_uur_stand = (uur, stand) if stand is not None else None

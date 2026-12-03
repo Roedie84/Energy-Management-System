@@ -1,3 +1,17 @@
+v5.273.0 (03-12-2026)
+- Airco-verbruik op de P1-meter (voorstel L-EMS-087, akkoord 03-12): het
+  EMS rekende het airco-vermogen uit de compressorfrequentie met een lijn
+  die het van de Daikin-teller leerde (27,7 W per Hz - 159 W). Nagemeten
+  op de eigen fase van de airco gaf de P1-meter over 8 dagen 26,3 kWh
+  tegen 28,3 kWh berekend: 8 % te hoog. Zodra er 30 nametingen van tien
+  minuten over minstens 4 dagen zijn, rekent het EMS nu met de lijn van de
+  meter (op 03-12: 24,1 W per Hz - 93 W) en stelt het het uurverbruik uit
+  de Daikin-teller met dezelfde verhouding bij. Daarmee kloppen de airco-
+  kWh, de kosten per dag en het verbruik per graad. Het opwarmvermogen en
+  het warm-houdverbruik leren vanaf nu met de meterlijn bij; de oudere
+  metingen schuiven er in een paar weken uit. Zonder genoeg nametingen
+  blijft de Daikin-teller de bron.
+
 v5.272.0 (02-12-2026)
 - Ontlaadrendement in het plan (voorstel L-EMS-086, akkoord 02-12): het
   plan rekende per vermogensband met een eigen ontlaadrendement (107 %

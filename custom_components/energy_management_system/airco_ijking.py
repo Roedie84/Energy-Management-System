@@ -12,8 +12,12 @@ geven de rustwaarde van elke fase; blokken met de compressor aan geven wat de
 fase boven die rustwaarde trok (rust binnen twee uur ervoor of erna). De fase die het meeste meebeweegt is de fase
 van de airco.
 
-Alleen een METING: de omrekening van het EMS verandert hier niet door. Het
-besluit om te ijken op de P1-meter staat in het meetregister.
+Tot v5.273.0 alleen een METING. L-EMS-087 (dagcontrole 03-12, akkoord Ruud):
+na 220 blokken over 8 dagen rekende het EMS 8 % te hoog (meter 24,1 W/Hz -
+93 W tegen 27,7 W/Hz - 159 W uit de Daikin-teller). Vanaf OMREKENING_MIN_BLOKKEN
+blokken over OMREKENING_MIN_DAGEN dagen rekent het EMS met de lijn van de
+meter (`meter_omrekening`) en schaalt het de Daikin-teller met
+`teller_factor`; zonder genoeg metingen blijft de teller de bron.
 
 Alleen pure functies; de toestand staat in het dagritme (`ritme["ijking"]`),
 het lopende blok in een dict die de coordinator vasthoudt.
@@ -42,6 +46,12 @@ STABIEL_HZ = 10.0
 #: De fase moet zo sterk met de frequentie meebewegen (vanaf zoveel blokken).
 FASE_SAMENHANG_MIN = 0.5
 FASE_SAMENHANG_VANAF = 5
+#: L-EMS-087: vanaf zoveel blokken over zoveel dagen rekent het EMS met de meter.
+OMREKENING_MIN_BLOKKEN = OORDEEL_MIN_BLOKKEN
+OMREKENING_MIN_DAGEN = 4
+#: De teller wordt hooguit zoveel bijgesteld (anders klopt er iets anders niet).
+TELLER_FACTOR_MIN = 0.7
+TELLER_FACTOR_MAX = 1.3
 
 
 def leeg() -> dict:
@@ -224,3 +234,57 @@ def overzicht(model, w_per_hz: float | None, basis_w: float | None) -> dict:
     uit["spreiding_w"] = round(math.sqrt(sum((max(w_per_hz * hz + basis_w, 0.0) - w) ** 2 for hz, w, _s in paren) / n), 0)
     uit["oordeel"] = "genoeg metingen" if n >= OORDEEL_MIN_BLOKKEN else "nog te weinig metingen"
     return uit
+
+
+def _paren(model) -> tuple[int | None, list]:
+    model = geldig(model)
+    blokken = model["blokken"]
+    fase = _fase(blokken)
+    if fase is None:
+        return None, []
+    return fase, [
+        (b["hz"], b["extra_w"][fase], b["t"][:10])
+        for b in blokken if len(b.get("extra_w") or []) > fase
+    ]
+
+
+def _redelijk(a: float, b: float) -> bool:
+    """Dezelfde grenzen als de eigen fit in airco_frequentie."""
+    return 10.0 <= a <= 60.0 and a * 16 + b >= 50.0 and 800.0 <= a * 66 + b <= 3500.0
+
+
+def meter_omrekening(model) -> dict | None:
+    """L-EMS-087 (v5.273.0): W per Hz en basis-W zoals de P1-meter ze ziet,
+    of None zolang er te weinig metingen zijn, de fase niet herkend is of de
+    lijn niet redelijk is."""
+    fase, paren = _paren(model)
+    if fase is None or len(paren) < OMREKENING_MIN_BLOKKEN:
+        return None
+    dagen = len({d for _hz, _w, d in paren})
+    if dagen < OMREKENING_MIN_DAGEN:
+        return None
+    n = len(paren)
+    gx = sum(hz for hz, _w, _d in paren) / n
+    gy = sum(w for _hz, w, _d in paren) / n
+    noemer = sum((hz - gx) ** 2 for hz, _w, _d in paren)
+    if noemer <= 0:
+        return None
+    a = sum((hz - gx) * (w - gy) for hz, w, _d in paren) / noemer
+    b = gy - a * gx
+    if not _redelijk(a, b):
+        return None
+    return {"w_per_hz": a, "basis_w": b, "fase": fase + 1, "blokken": n, "dagen": dagen}
+
+
+def teller_factor(model, w_per_hz: float | None, basis_w: float | None) -> float | None:
+    """L-EMS-087: meter gedeeld door wat de omrekening uit de Daikin-teller
+    voor dezelfde blokken geeft. Daarmee wordt het uurverbruik uit de teller
+    bijgesteld. None zolang `meter_omrekening` er niet is."""
+    if w_per_hz is None or basis_w is None or meter_omrekening(model) is None:
+        return None
+    _fase_, paren = _paren(model)
+    gemeten = sum(w for _hz, w, _d in paren)
+    berekend = sum(max(w_per_hz * hz + basis_w, 0.0) for hz, _w, _d in paren)
+    if gemeten <= 0 or berekend <= 0:
+        return None
+    return max(TELLER_FACTOR_MIN, min(TELLER_FACTOR_MAX, gemeten / berekend))

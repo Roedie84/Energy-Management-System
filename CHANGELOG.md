@@ -36208,3 +36208,8 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 
 ## v5.272.0 (02-12-2026)
 - `accukosten.band_voor_plan` via `_banden_naar_een_getal`: een ontlaadband met `onzekerheid_procentpunt` die binnen `BAND_AFWIJKING_FACTOR` (2,0) x zijn onzekerheid van het kWh-gewogen totaal van de bruikbare banden ligt, krijgt dat totaal (L-EMS-086). Zonder onzekerheid ongewijzigd; buurbanden nemen het samengevoegde cijfer.
+
+## v5.273.0 (03-12-2026)
+- L-EMS-087 (meetregister nr. 18): `airco_ijking.meter_omrekening` (lijn W per Hz + basis-W uit de P1-nameting, vanaf `OMREKENING_MIN_BLOKKEN` (30) blokken over `OMREKENING_MIN_DAGEN` (4) dagen, zelfde redelijkheidsgrenzen als de eigen fit) en `teller_factor` (meter / teller-omrekening, begrensd 0,7-1,3).
+- `airco_frequentie.vermogen_w(..., omrekening=)` en `ronde(..., omrekening=)`: opwarmvermogen en warm-houdverbruik met de meterlijn; de stand (teller + rest) blijft in tellereenheid.
+- `klimaat._airco_meter_lijn` / `_airco_teller_factor`: berekend vermogen met de meterlijn, uurverbruik uit de teller x factor. `get_airco_vermogen`: `omrekening_bron`, `teller_w_per_hz`, `teller_basis_w`, `teller_factor`, `ijking_p1_daikin_teller_procent`; `ijking_p1` vergelijkt met de omrekening die gebruikt wordt.

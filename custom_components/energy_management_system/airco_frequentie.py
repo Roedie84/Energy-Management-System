@@ -102,13 +102,17 @@ def coefficienten(model: dict) -> tuple[float, float, bool]:
     return STANDAARD_W_PER_HZ, STANDAARD_BASIS_W, False
 
 
-def vermogen_w(model: dict, hz: float | None) -> float | None:
-    """Het vermogen bij deze frequentie; 0 als de compressor stilstaat."""
+def vermogen_w(
+    model: dict, hz: float | None, omrekening: tuple[float, float] | None = None
+) -> float | None:
+    """Het vermogen bij deze frequentie; 0 als de compressor stilstaat.
+    `omrekening` (W per Hz, basis-W) gaat voor de eigen fit: L-EMS-087, de
+    lijn van de P1-meter (airco_ijking.meter_omrekening)."""
     if hz is None:
         return None
     if hz <= 0:
         return 0.0
-    a, b, _ = coefficienten(model)
+    a, b = omrekening if omrekening is not None else coefficienten(model)[:2]
     return max(a * hz + b, MIN_DRAAI_W)
 
 
@@ -132,17 +136,22 @@ def ronde(
     buiten_c: float | None = None,
     doel_c: float | None = None,
     verwarmt: bool = False,
+    omrekening: tuple[float, float] | None = None,
 ) -> None:
     """Eén ronde bijhouden. `uren` = tijd sinds de vorige ronde, `hz` de
     frequentie in die tijd. Werkt `model` (bewaard) en `loop` (lopend) bij."""
     if hz is None or uren <= 0 or uren > 0.25:
         _houd_stop(loop)
         return
-    p = vermogen_w(model, hz) or 0.0
-    kwh = p / 1000 * uren
+    # De stand (teller + rest) blijft in de eenheid van de Daikin-teller; de
+    # coordinator schaalt hem met airco_ijking.teller_factor (L-EMS-087).
+    kwh_teller = (vermogen_w(model, hz) or 0.0) / 1000 * uren
     loop["hz_uren"] += hz * uren
     loop["draai_uren"] += uren if hz > 0 else 0.0
-    loop["rest_kwh"] += kwh
+    loop["rest_kwh"] += kwh_teller
+    # Opwarmvermogen en warm-houdverbruik met de beste omrekening (de meter).
+    p = vermogen_w(model, hz, omrekening) or 0.0
+    kwh = p / 1000 * uren
     _punt2(model, loop, p, kwh, uren, binnen_c, buiten_c, doel_c, verwarmt and hz is not None)
     if teller_kwh is None:
         return
