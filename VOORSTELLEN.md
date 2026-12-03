@@ -621,7 +621,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Hoe gemeten: dagcontrole, gemist bedrag en FOUTEN met oorzaak 'ontlaadband'; `rendement_per_band` blijft als diagnose.
 
 ## L-EMS-087 · airco-vermogen ijken op de P1-meter (meetregister nr. 18)
-- Status: **wacht op Ruud** (dagcontrole 03-12, besluitdatum nr. 18).
+- Status: **gebouwd in v5.273.0** (Ruud 03-12 "Beide akkoord"; suite 7329 groen, 8 nieuwe tests; wacht op installatie via de Marketplace en herstart door Ruud). Eerdere stand: wacht op Ruud (dagcontrole 03-12, besluitdatum nr. 18).
 - Onderbouwing: het EMS rekent het airco-vermogen uit de compressorfrequentie met 27,7 W/Hz - 159 W (geleerd van de Daikin-teller). Nameting op fase L2 (v5.265.0/v5.267.0): 220 blokken van 10 min over 8 dagen, meter 26,25 kWh tegen berekend 28,34 kWh = **+8,0 %** (stabiel draaien +12,4 %); de meter geeft 24,1 W/Hz - 93 W. De afwijking liep op van +5,8 % (30-11) naar +8,0 %. Boven de grens van 5 % uit het register.
 - Voorstel: de omrekening ijken op de meter (24,1 W/Hz - 93 W, of doorlopend geleerd uit `ijking_p1` zodra >= 30 blokken), de Daikin-teller alleen nog als terugval.
 - Verwacht effect: rapportage: airco-kWh, kosten per dag en kWh per graad ca. 8 % lager en juist (02-12: 8,4 -> ~7,8 kWh, ~EUR 0,25-0,30 per dag minder getoond bij 35-40 ct). Sturing: de airco-ochtend en het airco-profiel in de verbruiksverwachting van het plan ~0,6 kWh/dag lager; euro-effect daarvan niet aantoonbaar (alleen bij kwartieren op het randje tussen houden en dekken).

@@ -564,4 +564,6 @@ laatste ronde: 02-12 07:10, gemeten t/m 02-12 06:45
 - PV-plan 10 d **-2,0 %** (30 d -1,8 %). Omvormer 02-12: 0 uitval. Airco 02-12 8,4 kWh (berekend), 0,64 kWh/graad (19,0 / 5,9 °C). Eindprijs-toets 14 d -5,0 ct (03-12 open: 48,9 tegen 83,6). Stilstand 0 doen. Terugval 0. Geen release.
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, opdrachten gevolgd (0 sinds herstart, accu stil).
 
+- 03-12 (chat, Ruud "Beide akkoord"): **v5.273.0** L-EMS-087 gebouwd (suite 7329 groen, wacht op installatie + herstart); schaduwproef in HA opgeruimd (3 onderdelen).
+
 laatste ronde: 03-12 07:10, gemeten t/m 03-12 06:45
