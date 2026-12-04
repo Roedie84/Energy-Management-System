@@ -567,3 +567,12 @@ laatste ronde: 02-12 07:10, gemeten t/m 02-12 06:45
 - 03-12 (chat, Ruud "Beide akkoord"): **v5.273.0** L-EMS-087 gebouwd (suite 7329 groen, wacht op installatie + herstart); schaduwproef in HA opgeruimd (3 onderdelen).
 
 laatste ronde: 03-12 07:10, gemeten t/m 03-12 06:45
+
+## 04-12 06:45 · dagcontrole (03-12 06:45 t/m 04-12 06:45; v5.273.0 actief sinds herstart 03-12 22:11)
+- 03-12: verkocht 08:30-09:00 1,79 kWh op 106-111 ct, bijgeladen 11:15-12:30 2,27 kWh op 83 ct (voor de geplande avondverkoop 117-126 ct). Knop verkopen-uit (Ruud) 13:52-13:57 en 14:16-24:00: avond alleen huis, 4,74 kWh op gem. 108 ct, leeg om 21:15 (16 %). Nacht 00:45 + 03:30-06:00 5,65 kWh op 44,2 ct naar 98 % voor 04-12 (76-101 ct).
+- Achteraf (LP, laden 83 %, rondrit gemeten 82,4 %, ontladen 99 %, slijtage 4,22 ct, eindstand 98 %; energie uit de 5-min-statistiek): werkelijk € -2,40, optimum € -3,22 → **gemist € 0,82, 0 FOUT**. Knop € 0,44 (avondverkoop € 0,34 + middaglading die voor die verkoop was € 0,10). **PECH € 0,38**: 14:15-16:00 net op 103-112 ct terwijl de accu 19:30-21:15 nog 66-104 ct dekte; verbruik 14:30-19:15 4,0 kWh tegen 5,8 kWh in het uurprofiel (laagste avond van de week). Planverwachting niet bewaard → **v5.274.0** (suite 7332 groen, workflow groen, Marketplace ververst): `h` in het ochtendplan, meetregister nr. 19 (besluit 18-12).
+- Regels c: verkoop + terugkoop met winst (108,6 tegen ~105,8 ct); import duurder dan later accukwartier = de pech hierboven; geen import bij lege accu na goedkoper laden; geen vastgehouden lading.
+- PV-plan 10 d **-1,0 %** (30 d -1,7 %). Omvormer 03-12: 0 uitval. Airco 03-12 3,9 kWh (berekend). IJking P1 na v5.273.0: 0,0 % (meter is bron). Zonneplan-sensoren 22:11-00:02 onbeschikbaar rond de herstart, prijzen uit de buffer: geen gevolg. Stilstand 0 doen. Terugval 0.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, planverbruik 03-12 (niet bewaard).
+
+laatste ronde: 04-12 07:30, gemeten t/m 04-12 06:45
