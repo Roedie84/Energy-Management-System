@@ -1,3 +1,12 @@
+v5.274.0 (04-12-2026)
+- Plan van 06:00 bewaart ook het verwachte verbruik: naast de accustand
+  per kwartier staat nu ook wat het plan dacht dat het huis zou gebruiken.
+  Aanleiding: op 03-12 hield de accu 's middags vast op 106-112 ct en
+  dekte hij 's avonds nog kwartieren van 66-104 ct, omdat het huis minder
+  gebruikte dan verwacht. Met dit getal ziet de dagcontrole voortaan of
+  zo'n besluit pech was of een fout. Alleen een meting; de sturing blijft
+  gelijk.
+
 v5.273.0 (03-12-2026)
 - Airco-verbruik op de P1-meter (voorstel L-EMS-087, akkoord 03-12): het
   EMS rekende het airco-vermogen uit de compressorfrequentie met een lijn

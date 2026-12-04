@@ -23326,6 +23326,10 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         modi: list[str] = []
         m: list[int] = []
         a: list[int | None] = []
+        # v5.274.0 (dagcontrole 04-12): het verwachte huisverbruik per kwartier,
+        # zodat achteraf te toetsen is of een vasthoudbesluit op een te hoge
+        # verbruiksverwachting rustte (pech) of niet (fout). Alleen meten.
+        h: list[int | None] = []
         tekort: list[int] = []
         for r, v in zip(plan, vermogens):
             try:
@@ -23347,6 +23351,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             m.append(modi.index(modus))
             accu_w = (v or {}).get("accu_w")
             a.append(int(round(accu_w)) if isinstance(accu_w, (int, float)) else None)
+            huis_w = (v or {}).get("huis_w")
+            h.append(int(round(huis_w)) if isinstance(huis_w, (int, float)) else None)
             if r.get("tekort"):
                 tekort.append(len(soc) - 1)
             vorige = start
@@ -23361,6 +23367,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             "modi": modi,
             "m": m,
             "a": a,
+            "h": h,
             "tekort": tekort,
         }
 

@@ -36213,3 +36213,6 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - L-EMS-087 (meetregister nr. 18): `airco_ijking.meter_omrekening` (lijn W per Hz + basis-W uit de P1-nameting, vanaf `OMREKENING_MIN_BLOKKEN` (30) blokken over `OMREKENING_MIN_DAGEN` (4) dagen, zelfde redelijkheidsgrenzen als de eigen fit) en `teller_factor` (meter / teller-omrekening, begrensd 0,7-1,3).
 - `airco_frequentie.vermogen_w(..., omrekening=)` en `ronde(..., omrekening=)`: opwarmvermogen en warm-houdverbruik met de meterlijn; de stand (teller + rest) blijft in tellereenheid.
 - `klimaat._airco_meter_lijn` / `_airco_teller_factor`: berekend vermogen met de meterlijn, uurverbruik uit de teller x factor. `get_airco_vermogen`: `omrekening_bron`, `teller_w_per_hz`, `teller_basis_w`, `teller_factor`, `ijking_p1_daikin_teller_procent`; `ijking_p1` vergelijkt met de omrekening die gebruikt wordt.
+
+## v5.274.0 (04-12-2026)
+- Ochtendplan: `h` = verwacht huisverbruik per kwartier (W, uit `planvolging.vermogens_per_kwartier`, dus het planverbruik incl. live correctie en apparaten), naast `soc`, `m`, `a` en `tekort`. Alleen meten (dagcontrole 04-12, meetregister nr. 19): toetsen of een vasthoudbesluit op een te hoge verbruiksverwachting rustte. Sturing ongewijzigd.
