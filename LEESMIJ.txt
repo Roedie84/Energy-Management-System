@@ -1,3 +1,25 @@
+v5.276.0 (05-12-2026)
+- Lokale aansturing SolarFlow Mix (nog steeds uit tot er een adres is
+  ingevuld): de regeling op de P1-meter zo snel mogelijk (Ruud 05-12).
+  * De P1-meter in Home Assistant ververst elke 5 seconden; dat is de rem.
+    Met het adres van de HomeWizard P1-meter ingevuld (nieuwe instelling)
+    leest het EMS de meter elke seconde zelf uit, tegelijk met de units.
+    In de nabootsing staat de opdracht na een lastsprong van 2,4 kW na
+    2 seconden bij de units; via Home Assistant duurt dat 2 tot 6 seconden.
+  * Zonder dat adres regelt het EMS meteen bij elke nieuwe meterwaarde uit
+    Home Assistant in plaats van op een vaste klok.
+  * De demping van het P1-regeldoel (grote afwijkingen maar voor de helft
+    doorgeven) geldt niet voor deze regeling: die rekent met wat de units
+    echt doen en heeft de demping niet nodig.
+  * Rust tussen laden en ontladen van 30 naar 10 seconden.
+- Opgelost voor het in gebruik was: liep de meterwaarde achter op de
+  units, dan telde een unit die net op gang was dubbel en schoot de
+  regeling door (in de nabootsing tot 3,6 kW terugleveren). Elke
+  meterwaarde wordt nu een keer gebruikt, en na een grote stap wacht de
+  regeling tot de units er zijn en er een nieuwere meterwaarde is.
+  Getoetst met trage, gewone en zeer snelle units en een meter die een
+  volle seconde achterloopt: geen doorschot.
+
 v5.275.0 (05-12-2026)
 - Voorbereiding op de SolarFlow 3000 Mix AC+ (Ruud 05-12: "voorbereiden
   zowel voor 1 anders 2 units"). De Zendure-integratie herkent de Mix niet;

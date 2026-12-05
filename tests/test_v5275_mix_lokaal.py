@@ -8,6 +8,7 @@ schrijven). Zonder ingestelde adressen gebeurt er niets.
 """
 import asyncio
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -160,8 +161,8 @@ def test_slim_laden_ontlaadt_nooit_en_slim_ontladen_laadt_nooit():
 def test_relais_wisselt_niet_voor_een_klein_of_snel_verschil():
     assert ml.relais_mag(500, 300, 5) == 500                 # zelfde richting
     assert ml.relais_mag(-30, 400, 100) == 0                 # te klein om te wisselen
-    assert ml.relais_mag(-500, 400, 10) == 0                 # te snel na de vorige wissel
-    assert ml.relais_mag(-500, 400, 31) == -500
+    assert ml.relais_mag(-500, 400, 5) == 0                  # te snel na de vorige wissel
+    assert ml.relais_mag(-500, 400, 11) == -500
     assert ml.relais_mag(-500, 400, None) == -500            # eerste wissel
     assert ml.relais_mag(-500, 0, 1) == -500                 # vanuit stilstand
 
@@ -241,23 +242,32 @@ class NepMix:
 
 
 class _Staat:
-    def __init__(self, waarde):
-        self.state, self.last_updated, self.last_reported = str(waarde), None, None
+    def __init__(self, waarde, attributen=None, moment=None):
+        self.state, self.last_updated, self.last_reported = str(waarde), moment, moment
+        self.attributes = attributen or {}
 
 
 class _Hass:
     def __init__(self):
         self.waarden = {}
+        self.attributen = {}
+        self.momenten = {}
         self.states = self
+        self.taken = []
 
     def get(self, entity_id):
         w = self.waarden.get(entity_id)
-        return None if w is None else _Staat(w)
+        return None if w is None else _Staat(w, self.attributen.get(entity_id), self.momenten.get(entity_id))
+
+    def async_create_task(self, coroutine):
+        self.taken.append(coroutine)
 
 
 class _Coordinator:
     p1_regeldoel_entity_id = "sensor.p1_regeldoel"
-    config = {}
+
+    def __init__(self):
+        self.config = {"consumption_power_sensor_entity": "sensor.p1_echt"}
 
     def p1_regeldoel_bron_entity(self):
         return None
@@ -452,12 +462,12 @@ def test_relais_krijgt_rust_tussen_laden_en_ontladen(monkeypatch):
     h.verbruik = 1000.0
     h.rond(6)
     h.verbruik = -1000.0
-    h.rond(6)                                                # eerste wissel mag
+    h.rond(2)                                                # eerste wissel mag
     assert m.eigenschappen["acMode"] == 1
     h.verbruik = 1000.0
-    h.rond(5)                                                # 10 s later: nog niet terug
+    h.rond(2)                                                # een paar seconden later: nog niet terug
     assert m.eigenschappen["acMode"] == 1 and m.eigenschappen["inputLimit"] == 0
-    h.rond(15)                                               # na de rust wel
+    h.rond(8)                                                # na de rust wel
     assert m.eigenschappen["acMode"] == 2 and abs(h.meter) < 20
 
 
@@ -490,6 +500,180 @@ def test_onbekende_stand_wordt_geweigerd(monkeypatch):
         h.doe(h.brug.async_zet_stand("turbo"))
 
 
+# --- v5.276.0: zo snel mogelijk regelen op de meter ---------------------------
+
+def test_nieuwe_meterwaarde_regelt_meteen_in_een_slimme_stand(monkeypatch):
+    h = Huis(monkeypatch, 1)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.verbruik = 1500.0
+    h.hass.waarden["sensor.p1_regeldoel"] = h.meter
+    h.klok += 0.5                                            # tussen twee vaste rondes
+    h.brug._bij_meter()
+    assert len(h.hass.taken) == 1                            # er is meteen een ronde gestart
+    asyncio.run(h.hass.taken.pop())
+    assert h.brug.snelle_rondes == 1
+    assert list(h.mixen.values())[0].eigenschappen["outputLimit"] == 1500
+
+
+def test_meterwaarde_doet_niets_in_handmatig_en_stapelt_niet(monkeypatch):
+    h = Huis(monkeypatch, 1)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_HANDMATIG))
+    h.brug._bij_meter()
+    assert h.hass.taken == []
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.verbruik = 800.0
+    h.hass.waarden["sensor.p1_regeldoel"] = h.meter
+    h.klok += 0.5
+    h.brug._bij_meter()
+    asyncio.run(h.hass.taken.pop())
+    # direct daarna nog een melding: te kort na de vorige ronde, de units worden niet overspoeld
+    h.brug._bij_meter()
+    asyncio.run(h.hass.taken.pop())
+    assert h.brug.snelle_rondes == 1
+
+
+def test_regelt_op_de_ongedempte_waarde(monkeypatch):
+    h = Huis(monkeypatch, 2)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    # het regeldoel geeft boven 150 W maar de helft door; de brug neemt het hele bedrag
+    h.hass.waarden["sensor.p1_regeldoel"] = 1075.0
+    h.hass.attributen["sensor.p1_regeldoel"] = {"ongedempt_w": 2000.0}
+    assert h.brug._meter_w() == 2000.0
+    del h.hass.attributen["sensor.p1_regeldoel"]
+    assert h.brug._meter_w() == 1075.0
+
+
+class HuisMetP1(Huis):
+    """De brug leest de P1-meter rechtstreeks; Home Assistant loopt 5 s achter."""
+
+    def __init__(self, monkeypatch, aantal=2, verschuiving=10.0):
+        super().__init__(monkeypatch, aantal)
+        self.verschuiving = verschuiving
+        self.p1_weg = False
+        self.brug.p1_adres = "p1meter.local"
+
+        # De slimme meter geeft elke seconde een telegram: wat de brug leest
+        # is de stand van een seconde geleden (het ongunstigste geval).
+        self.telegram = 0.0
+
+        async def haal_p1():
+            if self.p1_weg:
+                raise ConnectionError("geen verbinding")
+            return self.telegram
+
+        self.brug._haal_p1 = haal_p1
+        self.brug._utcnu = self.nu
+        self._ha_tik = 0
+        self.hoogste = self.laagste = 0.0
+
+    def nu(self):
+        return datetime(2026, 1, 1) + timedelta(seconds=self.klok)
+
+    def rond(self, rondes=1):
+        async def _loop():
+            for _ in range(rondes):
+                if self._ha_tik % 5 == 0:                    # Home Assistant ververst elke 5 s
+                    self.hass.waarden["sensor.p1_echt"] = self.telegram
+                    self.hass.waarden["sensor.p1_regeldoel"] = self.telegram + self.verschuiving
+                    self.hass.attributen["sensor.p1_regeldoel"] = {"ongedempt_w": self.telegram + self.verschuiving}
+                    self.hass.momenten["sensor.p1_regeldoel"] = self.nu()
+                self._ha_tik += 1
+                await self.brug._ronde()
+                self.telegram = self.meter
+                for m in self.mixen.values():
+                    m.tik(1.0)
+                self.klok += 1.0
+                self.hoogste, self.laagste = max(self.hoogste, self.meter), min(self.laagste, self.meter)
+        asyncio.run(_loop())
+
+
+@pytest.mark.parametrize("stap_w", [600.0, 1200.0, 6000.0])
+def test_p1_meter_rechtstreeks_regelt_binnen_een_paar_seconden(monkeypatch, stap_w):
+    """Trage, gewone en zeer snelle units: snel en zonder doorschieten."""
+    h = HuisMetP1(monkeypatch, 2)
+    for m in h.mixen.values():
+        m.stap = stap_w
+    h.rond(6)
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.rond(5)
+    h.laagste = 0.0
+    h.verbruik = 2400.0                                      # lastsprong
+    h.rond(2)                                                # een telegram later weet de brug het
+    assert sum(m.eigenschappen["outputLimit"] for m in h.mixen.values()) == pytest.approx(2400, abs=30)
+    h.rond(10)
+    # het doel is het regeldoel (meter + verschuiving) op 0, dus -10 W op de kale meter
+    assert h.meter == pytest.approx(-10, abs=25)
+    assert h.laagste > -80                                   # nooit merkbaar doorgeschoten
+    assert h.brug.attributen()["regelt_op"].startswith("P1-meter rechtstreeks")
+    # en terug: het huis valt weg
+    h.hoogste = 0.0
+    h.verbruik = 300.0
+    h.rond(12)
+    assert h.meter == pytest.approx(-10, abs=25)
+    assert h.hoogste < 80
+
+
+@pytest.mark.parametrize("stap_w", [600.0, 1200.0, 6000.0])
+def test_met_de_sensor_van_home_assistant_trager_maar_stabiel(monkeypatch, stap_w):
+    h = HuisMetP1(monkeypatch, 2)
+    for m in h.mixen.values():
+        m.stap = stap_w
+    h.p1_weg = True                                          # geen rechtstreekse meting
+    h.rond(6)
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.rond(5)
+    h.laagste = 0.0
+    h.verbruik = 2400.0
+    h.rond(1)
+    assert sum(m.eigenschappen["outputLimit"] for m in h.mixen.values()) == 0   # HA weet het nog niet
+    h.rond(20)
+    assert h.meter == pytest.approx(-10, abs=25)             # maar het komt goed
+    assert h.laagste > -80                                   # en een oude meterwaarde telt niet dubbel
+
+
+def test_valt_de_p1_meter_weg_dan_regelt_de_sensor_van_home_assistant(monkeypatch):
+    h = HuisMetP1(monkeypatch, 1)
+    h.rond(3)
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.verbruik = 900.0
+    h.rond(8)
+    assert h.meter == pytest.approx(-10, abs=25)
+    h.p1_weg = True
+    h.rond(4)                                                # de laatste meting veroudert
+    h.verbruik = 1700.0
+    h.rond(20)
+    assert h.meter == pytest.approx(-10, abs=25)
+    assert not h.brug.attributen()["regelt_op"].startswith("P1-meter rechtstreeks")
+    assert any(f["waar"] == "P1-meter" for f in h.brug.fouten)
+
+
+def test_zonder_gegevens_uit_home_assistant_regelt_de_kale_meter_naar_nul(monkeypatch):
+    h = HuisMetP1(monkeypatch, 1)
+    h.brug._coordinator.config = {}
+    h.brug._coordinator.p1_regeldoel_entity_id = None
+    h._ha_tik = 1                                            # Home Assistant levert niets
+    for _ in range(2):
+        h._ha_tik = 1
+        h.rond(1)
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.verbruik = 1200.0
+    for _ in range(8):
+        h._ha_tik = 1
+        h.rond(1)
+    assert abs(h.meter) < 25
+
+
+def test_unit_die_de_opdracht_niet_haalt_houdt_de_regeling_niet_vast():
+    assert ml.gestabiliseerd(2400, 2400, 0.5)
+    assert ml.gestabiliseerd(2330, 2400, 0.5)                # binnen 5 %
+    assert not ml.gestabiliseerd(1200, 2400, 1.0)            # nog op gang
+    assert ml.gestabiliseerd(1200, 2400, ml.STABIEL_MAX_S)   # na het maximum toch door
+    assert not ml.gestabiliseerd(None, 2400, 1.0)
+
+
 # --- uit zolang er niets is ingesteld ----------------------------------------
 
 def test_zonder_adressen_geen_entiteiten_en_geen_brug():
@@ -514,6 +698,7 @@ def test_de_rekenkern_praat_met_niets_en_alleen_de_brug_schrijft():
         assert verboden not in kern
     brug = (MAP / "mix_brug.py").read_text(encoding="utf-8")
     assert brug.count("properties/write") == 2               # de uitleg en de ene schrijfplek
+    assert brug.count(".post(") == 1                           # naar de P1-meter wordt nooit geschreven
     assert "homeassistant_stop" in brug                      # op 0 W als Home Assistant stopt
     # de meelezer van de oude accu blijft alleen lezen
     assert ".post(" not in (MAP / "zendure_lokaal.py").read_text(encoding="utf-8")
@@ -529,4 +714,6 @@ def test_instelling_platform_en_vertalingen():
     assert "_optioneel(CONF_MIX_ADRESSEN, defaults): selector.TextSelector()" in (
         MAP / "config_flow.py").read_text(encoding="utf-8")
     for bestand in ("strings.json", "translations/nl.json", "translations/en.json"):
-        assert (MAP / bestand).read_text(encoding="utf-8").count(f'"{CONF_MIX_ADRESSEN}"') == 2
+        tekst = (MAP / bestand).read_text(encoding="utf-8")
+        assert tekst.count(f'"{CONF_MIX_ADRESSEN}"') == 2
+        assert tekst.count('"mix_lokaal_p1_adres"') == 2

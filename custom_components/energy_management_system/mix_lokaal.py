@@ -42,9 +42,20 @@ DODE_BAND_W = 15.0
 #: Een nieuwe opdracht pas sturen als hij zoveel van de vorige afwijkt.
 MIN_STAP_W = 10.0
 #: Wisselen tussen laden en ontladen schakelt een relais. Pas wisselen als de
-#: vraag zo groot is en de vorige wissel zo lang geleden.
+#: vraag zo groot is en de vorige wissel zo lang geleden (v5.276.0: 10 s, was
+#: 30 s; Ruud 05-12: "regeling op de P1-meter moet zo snel mogelijk zijn").
 WISSEL_MIN_W = 60.0
-RELAIS_RUST_S = 30.0
+RELAIS_RUST_S = 10.0
+#: v5.276.0 - de regeling telt de meter en de units bij elkaar op; die twee
+#: moeten van hetzelfde moment zijn, anders telt een unit die net op gang is
+#: dubbel en schiet de regeling door. Daarom: na een grote stap wachten tot de
+#: units er zijn (of dit maximum), en een meterwaarde telt als zo oud als een
+#: telegram van de slimme meter kan zijn (DSMR 5: elke seconde een nieuwe).
+GROTE_STAP_W = 100.0
+STABIEL_W = 40.0
+STABIEL_FRACTIE = 0.05
+STABIEL_MAX_S = 4.0
+TELEGRAM_S = 1.0
 #: Handmatig: de verdeling pas herzien als het ideaal zoveel is verschoven.
 HERVERDEEL_FRACTIE = 0.15
 HERVERDEEL_MIN_W = 100.0
@@ -243,6 +254,17 @@ def relais_mag(nieuw_w: float, vorige_w: float, sinds_wissel_s: float | None) ->
     if sinds_wissel_s is not None and sinds_wissel_s < RELAIS_RUST_S:
         return 0.0
     return nieuw_w
+
+
+def gestabiliseerd(gemeten_w: float | None, opdracht_w: float, sinds_s: float) -> bool:
+    """Zijn de units na een grote stap aangekomen bij de opdracht (of duurt het te lang)?
+
+    Te lang: een unit die de opdracht niet haalt (vol, leeg, begrensd) mag de
+    regeling niet laten stilstaan.
+    """
+    if sinds_s >= STABIEL_MAX_S or gemeten_w is None:
+        return sinds_s >= STABIEL_MAX_S
+    return abs(gemeten_w - opdracht_w) <= max(STABIEL_W, STABIEL_FRACTIE * abs(opdracht_w))
 
 
 def herverdelen(huidig: dict[str, float], ideaal: dict[str, float]) -> bool:

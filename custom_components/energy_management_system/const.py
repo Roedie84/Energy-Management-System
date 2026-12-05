@@ -8295,3 +8295,8 @@ JAARAFREKENING_VERVERS_S = 3600
 # er worden dan geen entiteiten gemaakt en er wordt niets gelezen of gestuurd.
 # Zie `mix_lokaal` (rekenkern) en `mix_brug` (lezen en sturen).
 CONF_MIX_ADRESSEN = "mix_lokaal_adressen"
+# v5.276.0 (Ruud 05-12: "regeling op de P1-meter moet zo snel mogelijk zijn"):
+# het adres van de HomeWizard P1-meter. De brug leest hem dan elke seconde
+# zelf uit (lokale API v1) in plaats van te wachten op de sensor in Home
+# Assistant, die elke 5 s ververst. Leeg = de sensor in Home Assistant.
+CONF_MIX_P1_ADRES = "mix_lokaal_p1_adres"

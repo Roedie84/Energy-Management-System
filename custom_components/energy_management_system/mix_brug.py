@@ -33,27 +33,35 @@ from . import mix_lokaal as ml
 
 _LOGGER = logging.getLogger(__name__)
 
-INTERVAL = timedelta(seconds=2)
+#: De vaste ronde. De slimme standen wachten daar niet op: die regelen bij
+#: elke nieuwe meterwaarde meteen (v5.276.0), deze ronde is het vangnet.
+INTERVAL = timedelta(seconds=1)
 TIMEOUT_S = 3.0
+#: Tussen twee regelrondes minstens zoveel tijd, zodat de units niet worden
+#: overspoeld als de meter sneller meldt dan zij kunnen antwoorden.
+SNEL_MIN_TUSSEN_S = 0.2
 OPSLAG_SLEUTEL = "energy_management_system.mix_lokaal"
 OPSLAG_VERSIE = 1
-#: Elke zoveel rondes de tellers bewaren (5 minuten).
-BEWAAR_ELKE_RONDES = 150
-#: De sensoren elke zoveel rondes verversen (10 s); een wijziging van stand
+#: Elke zoveel vaste rondes de tellers bewaren (5 minuten).
+BEWAAR_ELKE_RONDES = 300
+#: De sensoren elke zoveel vaste rondes verversen (10 s); een wijziging van stand
 #: of vermogen meldt zich meteen.
-MELD_ELKE_RONDES = 5
+MELD_ELKE_RONDES = 10
 #: Een meterwaarde ouder dan dit is geen meting meer: de opdracht blijft staan.
 METER_MAX_LEEFTIJD_S = 60.0
 #: Tussen twee rondes telt de energieteller hooguit zoveel seconden.
 TELLER_MAX_STAP_S = 10.0
 LAATSTE_FOUTEN = 10
+#: De rechtstreeks gelezen P1-meter telt zolang hij zo vers is; anders valt de
+#: regeling terug op de sensor in Home Assistant (die elke 5 s ververst).
+P1_MAX_LEEFTIJD_S = 3.0
 
 
 class MixBrug:
     """Leest en stuurt een of twee Mix-units; één aanspreekpunt voor het EMS."""
 
     def __init__(self, hass, coordinator, adressen: list[str], *, max_w: float = ml.STANDAARD_MAX_W,
-                 capaciteit_kwh: float = ml.STANDAARD_KWH) -> None:
+                 capaciteit_kwh: float = ml.STANDAARD_KWH, p1_adres: str | None = None) -> None:
         self._hass = hass
         self._coordinator = coordinator
         self.adressen = list(adressen)
@@ -79,6 +87,21 @@ class MixBrug:
         self._opslag = None
         self._slot = asyncio.Lock()
         self._gestopt = False
+        # v5.276.0: regelen op elke nieuwe meterwaarde.
+        self._meter_entity: str | None = None
+        self._meter_afmelden: Callable[[], None] | None = None
+        self._ronde_t: float | None = None
+        self._nog_een = False
+        self.snelle_rondes = 0
+        # v5.276.0: de P1-meter (HomeWizard) rechtstreeks lezen, elke ronde.
+        self.p1_adres = (p1_adres or "").strip() or None
+        self._p1_direct: tuple[float, float] | None = None
+        self.p1_metingen = 0
+        # De regeling gebruikt elke meterwaarde één keer, en na een grote stap
+        # pas weer een waarde van nadat de units waren aangekomen.
+        self._monster_t = float("-inf")
+        self._stabiel_t = float("-inf")
+        self._bezig_sinds: float | None = None
 
     # -- verbinding met de units (los te vervangen in de tests) ------------
 
@@ -89,6 +112,26 @@ class MixBrug:
         async with asyncio.timeout(TIMEOUT_S):
             antwoord = await sessie.get(f"http://{adres}/properties/report")
             return json.loads(await antwoord.text())
+
+    async def _haal_p1(self) -> float:
+        """Het vermogen op de P1-meter, rechtstreeks van de HomeWizard (lokale API v1)."""
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        sessie = async_get_clientsession(self._hass)
+        async with asyncio.timeout(TIMEOUT_S):
+            antwoord = await sessie.get(f"http://{self.p1_adres}/api/v1/data")
+            return float(json.loads(await antwoord.text())["active_power_w"])
+
+    async def _lees_p1(self) -> None:
+        if not self.p1_adres:
+            return
+        try:
+            waarde = await self._haal_p1()
+        except Exception as fout:  # noqa: BLE001 - dan regelt de sensor in Home Assistant
+            self._noteer_fout("P1-meter", f"lezen: {type(fout).__name__}: {fout}")
+            return
+        self._p1_direct = (waarde, time.monotonic())
+        self.p1_metingen += 1
 
     async def _stuur(self, adres: str, bericht: dict) -> bool:
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -111,6 +154,7 @@ class MixBrug:
         except Exception:  # noqa: BLE001 - zonder opslag begint de brug leeg
             _LOGGER.debug("Opslag van de Mix-brug niet gelezen", exc_info=True)
         self._afmelden.append(async_track_time_interval(self._hass, self._ronde, INTERVAL))
+        self._abonneer_meter()
         self._afmelden.append(self._hass.bus.async_listen_once("homeassistant_stop", self._bij_stop))
 
     def herstel(self, bewaard: Any) -> None:
@@ -137,6 +181,69 @@ class MixBrug:
         except Exception:  # noqa: BLE001
             _LOGGER.debug("Opslag van de Mix-brug niet geschreven", exc_info=True)
 
+    def _meter_entity_id(self) -> str | None:
+        try:
+            return self._coordinator.p1_regeldoel_entity_id or self._coordinator.p1_regeldoel_bron_entity()
+        except Exception:  # noqa: BLE001
+            return getattr(self._coordinator, "p1_regeldoel_entity_id", None)
+
+    def _abonneer_meter(self) -> None:
+        """Luister naar de meter, zodat een nieuwe waarde meteen een regelronde geeft.
+
+        De sensor bestaat soms pas even na de start; de vaste ronde probeert
+        het daarom opnieuw tot het is gelukt (of de sensor is gewisseld).
+        """
+        entity_id = self._meter_entity_id()
+        if not entity_id or entity_id == self._meter_entity:
+            return
+        try:
+            from homeassistant.helpers.event import async_track_state_change_event
+
+            afmelden = async_track_state_change_event(self._hass, [entity_id], self._bij_meter)
+        except Exception:  # noqa: BLE001 - zonder abonnement regelt de vaste ronde
+            _LOGGER.debug("Meter van de Mix-brug niet gevolgd", exc_info=True)
+            return
+        vorige = self._meter_afmelden
+        if vorige is not None:
+            try:
+                vorige()
+            except Exception:  # noqa: BLE001
+                pass
+        self._meter_afmelden, self._meter_entity = afmelden, entity_id
+
+    def _bij_meter(self, _event=None) -> None:
+        """Een nieuwe meterwaarde: in een slimme stand meteen regelen."""
+        if self._gestopt or self.stand not in (ml.STAND_SLIM, ml.STAND_SLIM_LADEN, ml.STAND_SLIM_ONTLADEN):
+            return
+        if self._p1_vers() is not None:
+            # De meter wordt rechtstreeks gelezen: de vaste ronde regelt al elke seconde.
+            return
+        if self._slot.locked():
+            # Er loopt al een ronde: daarna nog één keer, met de nieuwste waarde.
+            self._nog_een = True
+            return
+        self._hass.async_create_task(self._snelle_ronde())
+
+    async def _snelle_ronde(self) -> None:
+        """Lezen en bijsturen, buiten de vaste ronde om."""
+        for _ in range(2):
+            if self._gestopt:
+                return
+            nu = time.monotonic()
+            if self._ronde_t is not None and nu - self._ronde_t < SNEL_MIN_TUSSEN_S:
+                return
+            self._nog_een = False
+            try:
+                async with self._slot:
+                    self._ronde_t = time.monotonic()
+                    await self._lees_alle()
+                    await self._stuur_bij()
+                self.snelle_rondes += 1
+            except Exception as fout:  # noqa: BLE001
+                self._noteer_fout("snelle ronde", f"{type(fout).__name__}: {fout}")
+            if not self._nog_een:
+                return
+
     async def _bij_stop(self, _event=None) -> None:
         await self.async_stop()
 
@@ -151,6 +258,12 @@ class MixBrug:
             except Exception:  # noqa: BLE001
                 pass
         self._afmelden.clear()
+        meter_af, self._meter_afmelden = self._meter_afmelden, None
+        if meter_af is not None:
+            try:
+                meter_af()
+            except Exception:  # noqa: BLE001
+                pass
         async with self._slot:
             for adres in self.adressen:
                 if self._doel.get(adres):
@@ -163,8 +276,10 @@ class MixBrug:
         """Eén ronde. Vangt alles af: dit mag het EMS nooit raken."""
         if self._gestopt:
             return
+        self._abonneer_meter()
         try:
             async with self._slot:
+                self._ronde_t = time.monotonic()
                 await self._lees_alle()
                 await self._stuur_bij()
         except Exception as fout:  # noqa: BLE001
@@ -190,7 +305,9 @@ class MixBrug:
         self._gelezen_t[adres] = time.monotonic()
 
     async def _lees_alle(self) -> None:
-        await asyncio.gather(*(self._lees_een(a) for a in self.adressen))
+        # Units en meter tegelijk: de regeling telt ze bij elkaar op, dus ze
+        # moeten van hetzelfde moment zijn.
+        await asyncio.gather(self._lees_p1(), *(self._lees_een(a) for a in self.adressen))
         nu = time.monotonic()
         for adres in self.adressen:
             gelezen = self._gelezen_t.get(adres)
@@ -210,32 +327,90 @@ class MixBrug:
             self.laden_kwh += max(0.0, float(unit.get("laden_w") or 0.0)) * stap / 3.6e6
             self.ontladen_kwh += max(0.0, float(unit.get("ontladen_w") or 0.0)) * stap / 3.6e6
 
-    def _meter_w(self) -> float | None:
-        """Wat de meter nog afwijkt (het P1-regeldoel van het EMS), of None."""
-        entity_id = None
-        try:
-            entity_id = self._coordinator.p1_regeldoel_entity_id or self._coordinator.p1_regeldoel_bron_entity()
-        except Exception:  # noqa: BLE001
-            entity_id = getattr(self._coordinator, "p1_regeldoel_entity_id", None)
-        if not entity_id:
+    def _p1_vers(self) -> float | None:
+        """De rechtstreeks gelezen meterwaarde als die vers is, anders None."""
+        if self._p1_direct is None:
             return None
-        staat = self._hass.states.get(entity_id)
+        waarde, moment = self._p1_direct
+        return waarde if time.monotonic() - moment <= P1_MAX_LEEFTIJD_S else None
+
+    def _getal_uit_staat(self, entity_id: str | None, attribuut: str | None = None) -> float | None:
+        staat = self._hass.states.get(entity_id) if entity_id else None
         if staat is None:
             return None
+        kandidaten = [staat.state]
+        if attribuut:
+            kandidaten.insert(0, (getattr(staat, "attributes", None) or {}).get(attribuut))
+        for kandidaat in kandidaten:
+            try:
+                return float(kandidaat)
+            except (TypeError, ValueError):
+                continue
+        return None
+
+    def _meter_verschuiving(self) -> float:
+        """Wat het P1-regeldoel afwijkt van de kale meter (in Home Assistant).
+
+        Het regeldoel van het EMS is de meter plus een vaste verschuiving, met
+        het Quooker-filter van het template en vanaf 2027 het doel op de
+        meter. Dat verschil wordt op de rechtstreeks gelezen waarde gezet,
+        zodat de snelle regeling op hetzelfde doel mikt.
+        """
+        doel = self._getal_uit_staat(self._meter_entity_id(), "ongedempt_w")
+        echt = None
         try:
-            waarde = float(staat.state)
-        except (TypeError, ValueError):
+            from .const import CONF_CONSUMPTION_POWER_SENSOR
+
+            echt = self._getal_uit_staat((self._coordinator.config or {}).get(CONF_CONSUMPTION_POWER_SENSOR))
+        except Exception:  # noqa: BLE001
+            echt = None
+        if doel is None or echt is None:
+            return 0.0
+        return doel - echt
+
+    @staticmethod
+    def _utcnu():
+        from homeassistant.util import dt as dt_util
+
+        return dt_util.utcnow()
+
+    def _meter_monster(self) -> tuple[float, float] | None:
+        """De afwijking op de meter en het moment waarop die gemeten kan zijn, of None.
+
+        Bij voorkeur de P1-meter zelf, elke ronde vers gelezen (v5.276.0:
+        Ruud 05-12 "regeling op de P1-meter moet zo snel mogelijk zijn"; de
+        sensor in Home Assistant ververst maar elke 5 s). Anders het
+        P1-regeldoel van het EMS, ongedempt: de demping (grote afwijkingen
+        maar voor een deel doorgeven) is bedoeld voor de regeling van de
+        Zendure-integratie en zou deze regeling alleen trager maken.
+
+        Het moment is voorzichtig: de waarde kan een telegram oud zijn.
+        """
+        nu = time.monotonic()
+        if self._p1_direct is not None:
+            waarde, gelezen = self._p1_direct
+            if nu - gelezen <= P1_MAX_LEEFTIJD_S:
+                return waarde + self._meter_verschuiving(), gelezen - ml.TELEGRAM_S
+        entity_id = self._meter_entity_id()
+        waarde = self._getal_uit_staat(entity_id, "ongedempt_w")
+        if waarde is None:
             return None
+        staat = self._hass.states.get(entity_id)
         moment = getattr(staat, "last_reported", None) or getattr(staat, "last_updated", None)
+        leeftijd = 0.0
         if moment is not None:
             try:
-                from homeassistant.util import dt as dt_util
+                leeftijd = max(0.0, (self._utcnu() - moment).total_seconds())
+            except Exception:  # noqa: BLE001 - zonder leeftijd telt de waarde als vers
+                leeftijd = 0.0
+        if leeftijd > METER_MAX_LEEFTIJD_S:
+            return None
+        return waarde, nu - leeftijd - ml.TELEGRAM_S
 
-                if (dt_util.utcnow() - moment).total_seconds() > METER_MAX_LEEFTIJD_S:
-                    return None
-            except Exception:  # noqa: BLE001 - zonder leeftijd telt de waarde
-                pass
-        return waarde
+    def _meter_w(self) -> float | None:
+        """Alleen de afwijking op de meter (voor de diagnose en de tests)."""
+        monster = self._meter_monster()
+        return None if monster is None else monster[0]
 
     def _gewenst(self) -> float | None:
         """Het totaalvermogen dat de stand nu vraagt; None = niets sturen."""
@@ -246,7 +421,21 @@ class MixBrug:
         if self.stand in (ml.STAND_SLIM, ml.STAND_SLIM_LADEN, ml.STAND_SLIM_ONTLADEN):
             if not s["bereikbaar"]:
                 return None
-            return ml.regel(self.stand, self._meter_w(), s["netto_w"], vorige,
+            monster = self._meter_monster()
+            if monster is None:
+                return None
+            meter_w, gemeten_t = monster
+            nu = time.monotonic()
+            if self._bezig_sinds is not None:
+                # Na een grote stap: wachten tot de units er zijn.
+                if not ml.gestabiliseerd(s["netto_w"], vorige, nu - self._bezig_sinds):
+                    return None
+                self._bezig_sinds, self._stabiel_t = None, nu
+            # Elke meterwaarde één keer, en alleen een waarde van na de laatste stap.
+            if gemeten_t <= self._monster_t or gemeten_t < self._stabiel_t:
+                return None
+            self._monster_t = gemeten_t
+            return ml.regel(self.stand, meter_w, s["netto_w"], vorige,
                             s["max_laden_w"], s["max_ontladen_w"])
         return None
 
@@ -270,6 +459,8 @@ class MixBrug:
                 continue
             await self._schrijf(adres, nieuw)
         totaal = sum(self._doel.values())
+        if self.stand != ml.STAND_HANDMATIG and abs(totaal - totaal_nu) >= ml.GROTE_STAP_W:
+            self._bezig_sinds = nu
         if totaal:
             richting = 1.0 if totaal > 0 else -1.0
             if self._richting_w and richting != self._richting_w:
@@ -380,6 +571,11 @@ class MixBrug:
             },
             "bereikbaar": s["bereikbaar"],
             "rondes": self.rondes,
+            "snelle_rondes": self.snelle_rondes,
+            "regelt_op": (f"P1-meter rechtstreeks ({self.p1_adres})" if self._p1_vers() is not None
+                          else self._meter_entity),
+            "p1_metingen": self.p1_metingen,
+            "meter_w": self._meter_w(),
             "schrijfacties": self.schrijfacties,
             "laatste_fouten": list(self.fouten[-5:]),
         }
