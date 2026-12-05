@@ -576,3 +576,14 @@ laatste ronde: 03-12 07:10, gemeten t/m 03-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, planverbruik 03-12 (niet bewaard).
 
 laatste ronde: 04-12 07:30, gemeten t/m 04-12 06:45
+
+## 05-12 06:45 · dagcontrole (04-12 06:45 t/m 05-12 06:45; v5.274.0 actief sinds herstart 04-12 10:53)
+- 04-12: verkocht 08:00, 09:45, 10:15 1,68 kWh op 96,9-98,1 ct (98 -> 67 %), middag vastgehouden, huis gedekt 14:45-20:00 (afgewisseld met 6 houdkwartieren op 84-93 ct), leeg (10 %) 20:00-03:15. Nacht 03:30-05:45 4,85 kWh op 39,7 ct naar 80 % voor 05-12 (verkoop 17:00-18:15 op 54-55 ct).
+- Achteraf (LP, laden 89 % = energie-sluitend met de SoC-daling, ontladen 99 %, slijtage 4,22 ct, vloer 10 %, eindstand 80 %): werkelijk € -2,85, optimum € -3,01 → **gemist € 0,16, 0 FOUT**; met 83 % laden € 0,00. PECH ca. € 0,05: houdkwartieren op 84-94 ct terwijl de accu 19:30-20:00 nog 0,35 kWh op 75-86 ct dekte; verbruik 14-22 u 6,28 kWh tegen 7,77 in het uurprofiel (-19 %), tweede avond op rij (03-12 -31 % op 14:30-19:15).
+- Regels c: verkoop + terugkoop met winst (97 tegen ~49 ct); import duurder dan later accukwartier = de pech hierboven; geen import bij lege accu na goedkoper laden (20:15-03:15 op 40-67 ct, eerder alleen 77-85 ct); geen vastgehouden lading.
+- **Meetgat nr. 19**: het ochtendplan van 06:00 vervangt dat van gisteren voordat de dagcontrole (06:45) leest, en de recorder bewaart het attribuut niet. Daarom bewaart de dagcontrole het plan nu zelf in OCHTENDPLAN.jsonl (05-12: verwacht 14-22 u 6,86 kWh); vanaf 06-12 te toetsen. 04-12 (plan van 10:53 na de herstart) is verloren.
+- Verkoopmarge live 2 ct: besluit Ruud 25-11 17:45 (HA-basis), geen afwijking.
+- PV-plan 10 d **-1,6 %** (30 d -2,7 %). Omvormer 04-12: 0 uitval. Airco 04-12 5,37 kWh, 0,43 kWh/graad (18,2 / 5,8 °C); ijking 0,0 %. Planvolging 04-12 67,7 %. Opdrachten 13/13. Stilstand 0 doen. Terugval 0. Zonneplan-sensoren 00:02-00:03 kort onbeschikbaar (buffer, geen gevolg). Geen release.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, kalenderdag 04-12 00:00-06:45 (zit in de ronde van gisteren).
+
+laatste ronde: 05-12 07:05, gemeten t/m 05-12 06:45
