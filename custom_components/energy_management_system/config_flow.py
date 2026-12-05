@@ -24,6 +24,7 @@ from .const import (
     CONF_VERKOOP_MIN_WINST_CT,
     DEFAULT_VERKOOP_MIN_WINST_CT,
     CONF_P1_REGELDOEL_FACTOR,
+    CONF_MIX_ADRESSEN,
     DEFAULT_P1_REGELDOEL_FACTOR,
     P1_REGELDOEL_FACTOR_MIN,
     CONF_LOW_SOLAR_THRESHOLD_KWH,
@@ -959,6 +960,8 @@ def _schema(defaults: dict | None = None) -> vol.Schema:
                     mode=selector.NumberSelectorMode.BOX,
                 )
             ),
+            # v5.275.0: adressen van een of twee SolarFlow Mix-units (leeg = uit).
+            _optioneel(CONF_MIX_ADRESSEN, defaults): selector.TextSelector(),
             # v5.142.0: hoeveel winst per kWh verkopen minstens moet opleveren
             # boven terugladen in het goedkope blok. Hoger = meer eigen gebruik.
             vol.Optional(

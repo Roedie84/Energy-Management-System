@@ -36216,3 +36216,10 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 
 ## v5.274.0 (04-12-2026)
 - Ochtendplan: `h` = verwacht huisverbruik per kwartier (W, uit `planvolging.vermogens_per_kwartier`, dus het planverbruik incl. live correctie en apparaten), naast `soc`, `m`, `a` en `tekort`. Alleen meten (dagcontrole 04-12, meetregister nr. 19): toetsen of een vasthoudbesluit op een te hoge verbruiksverwachting rustte. Sturing ongewijzigd.
+
+## v5.275.0 (05-12-2026)
+- Nieuw, standaard uit: `mix_lokaal` (rekenkern: `lees`, `verdeel`, `opdracht`, `regel`, `relais_mag`, `herverdelen`, `samenvatting`, `adressen`) en `mix_brug.MixBrug` (elke 2 s `GET /properties/report`, sturen met `POST /properties/write`, altijd `smartMode` 1) voor een of twee SolarFlow Mix-units via de lokale ZenSDK-API. Optie `mix_lokaal_adressen` (tekst, komma-gescheiden; leeg = geen brug, geen entiteiten).
+- Entiteiten (alleen met adressen): `select` Mix stand (manual/smart/smart_discharging/smart_charging), nieuw platform `number` (Mix handmatig vermogen, positief = ontladen; minimale en maximale laadstand), `mix_sensoren` (laadstand, vermogen, beschikbare energie, capaciteit, temperatuur, maximaal laad-/ontlaadvermogen, toestand, geladen en ontladen kWh). `PLATFORMS` + `number`, `PLATFORM_MINIMUM_ENTITEITEN["number"] = 0`.
+- Verdeling: tot `ENKEL_TOT_W` (800) een unit (bij voorkeur de lopende), daarboven naar ruimte in kWh; vol/leeg/onbereikbaar (rapport ouder dan 10 s of foutvlag) doet niet mee. Nulregeling: opdracht = gemeten vermogen + P1-regeldoel, dode band 15 W, minimale stap 10 W; wissel laden/ontladen pas vanaf 60 W en 30 s na de vorige.
+- Stoppen (`homeassistant_stop` en ontladen van de integratie): units op 0 W. Na een herstart regelt een slimme stand meteen; een handmatig vermogen pas na een nieuwe opdracht. Stand, handmatig vermogen en kWh-tellers in de opslag `energy_management_system.mix_lokaal`.
+- De coordinator is niet gewijzigd; omzetten gebeurt later via de entiteitsinstellingen. Getest tegen een nagebootste unit (`tests/test_v5275_mix_lokaal.py`), niet tegen een echte.

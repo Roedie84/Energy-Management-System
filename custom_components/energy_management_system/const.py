@@ -7789,13 +7789,15 @@ HANDMATIGE_STAND_VOL_PROCENT = 100.0
 # waren geweest.
 # De platforms die deze integratie opzet. Stond in __init__.py; hier
 # ook, zodat de platformcontrole er niet naast kan zitten (v3.81.0).
-PLATFORMS = ["switch", "sensor", "button", "select"]
+PLATFORMS = ["switch", "sensor", "button", "select", "number"]
 
 PLATFORM_MINIMUM_ENTITEITEN = {
     "sensor": 20,
     "switch": 5,
     "button": 1,
     "select": 1,
+    # v5.275.0: getallen bestaan alleen met de lokale Mix-aansturing aan.
+    "number": 0,
 }
 
 # Waarschuwen als de prijs stijgt terwijl er handmatig geladen wordt
@@ -8286,3 +8288,10 @@ DEFAULT_GAS_NIEUW_VASTRECHT_MND = 8.33
 DEFAULT_GAS_NIEUW_KORTING_JAAR = 210.0
 #: Zo vaak worden de dagtotalen opnieuw uit de langetermijnstatistiek gelezen.
 JAARAFREKENING_VERVERS_S = 3600
+
+# --- Lokale aansturing SolarFlow Mix (v5.275.0) ------------------------------
+# Ruud 05-12: "voorbereiden zowel voor 1 anders 2 units". De adressen (IP of
+# hostnaam) van een of twee Mix-units, gescheiden door een komma. Leeg = uit:
+# er worden dan geen entiteiten gemaakt en er wordt niets gelezen of gestuurd.
+# Zie `mix_lokaal` (rekenkern) en `mix_brug` (lezen en sturen).
+CONF_MIX_ADRESSEN = "mix_lokaal_adressen"

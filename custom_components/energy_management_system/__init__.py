@@ -200,6 +200,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.async_on_unload(luchtreiniger.async_stop)
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Luchtreiniger-meelezen niet gestart: %s", err)
+    await _start_mix_brug(hass, entry, coordinator, config)
     # v5.219.0: het detaildashboard is vervallen; alleen de oude kopie opruimen.
     await hass.async_add_executor_job(_verwijder_oude_dashboardkopie, hass)
 
@@ -224,6 +225,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _async_register_profiel_service(hass)
 
     return True
+
+
+async def _start_mix_brug(hass: HomeAssistant, entry: ConfigEntry, coordinator, config: dict) -> None:
+    """v5.275.0: een of twee SolarFlow Mix-units lokaal aansturen.
+
+    Alleen als er adressen zijn ingesteld; een fout hier mag het EMS nooit
+    tegenhouden.
+    """
+    try:
+        from . import mix_lokaal
+        from .const import CONF_MIX_ADRESSEN
+        from .mix_brug import MixBrug
+
+        mix_adressen = mix_lokaal.adressen(config.get(CONF_MIX_ADRESSEN))
+        if mix_adressen:
+            mix_brug = MixBrug(hass, coordinator, mix_adressen)
+            await mix_brug.async_start()
+            coordinator.mix_brug = mix_brug
+            entry.async_on_unload(mix_brug.async_stop)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("Lokale aansturing van de Mix niet gestart: %s", err)
 
 
 async def _ruim_schaduwopslag_op(hass: HomeAssistant) -> None:

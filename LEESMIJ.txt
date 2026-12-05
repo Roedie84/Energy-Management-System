@@ -1,3 +1,30 @@
+v5.275.0 (05-12-2026)
+- Voorbereiding op de SolarFlow 3000 Mix AC+ (Ruud 05-12: "voorbereiden
+  zowel voor 1 anders 2 units"). De Zendure-integratie herkent de Mix niet;
+  het EMS kan hem nu zelf aansturen over het lokale netwerk, met een of
+  twee units als een accu. STAAT UIT zolang er bij de instellingen geen
+  adres is ingevuld ("Lokale aansturing SolarFlow Mix"); er verandert nu
+  niets aan de sturing van de huidige accu.
+- Met een adres ingevuld (en na een herstart) maakt het EMS een eigen
+  bediening: de stand (manual, smart, smart_discharging, smart_charging),
+  het handmatige vermogen, de laadgrenzen en sensoren voor laadstand,
+  vermogen, beschikbare energie, toestand en geladen/ontladen kWh. Het EMS
+  schrijft daarnaar zoals nu naar de Zendure-integratie.
+- Twee units: een klein vermogen (tot 800 W) draait op een unit, daarboven
+  wordt verdeeld naar ruimte, zodat de laadstanden naar elkaar toe lopen.
+  Is een unit vol, leeg of onbereikbaar, dan neemt de andere het over.
+- De slimme standen regelen de meter zelf naar nul op het P1-regeldoel van
+  het EMS, elke 2 seconden, zonder door te schieten na een lastsprong.
+  Wisselen tussen laden en ontladen krijgt 30 seconden rust (relais).
+- Veiligheid: elke opdracht staat in het werkgeheugen van de unit (geen
+  slijtage van het flashgeheugen); stopt Home Assistant, dan gaan de units
+  eerst op 0 W. Valt Home Assistant hard uit, dan blijft de laatste
+  opdracht staan tot de unit zijn eigen laadgrens bereikt: de lokale
+  aansluiting kent geen verlooptijd.
+- Getest tegen een nagebootste Mix, nog niet tegen een echte. Bij de komst
+  van de units: adressen invullen, de entiteiten van het EMS omzetten en
+  capaciteit, rendement en kalibratie opnieuw bepalen.
+
 v5.274.0 (04-12-2026)
 - Plan van 06:00 bewaart ook het verwachte verbruik: naast de accustand
   per kwartier staat nu ook wat het plan dacht dat het huis zou gebruiken.

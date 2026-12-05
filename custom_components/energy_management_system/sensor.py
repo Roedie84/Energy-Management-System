@@ -236,6 +236,11 @@ async def async_setup_entry(
     if tracker.enabled:
         entities.append(PvForecastAccuracySensor(tracker, entry.entry_id))
 
+    # v5.275.0: de lokaal aangestuurde SolarFlow Mix, alleen als die is ingesteld.
+    from . import mix_sensoren
+
+    entities.extend(mix_sensoren.maak(coordinator, entry.entry_id))
+
     async_add_entities(entities)
 
 
