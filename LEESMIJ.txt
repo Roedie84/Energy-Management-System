@@ -1,3 +1,14 @@
+v5.277.0 (06-12-2026)
+- Airco: het EMS zet de airco niet meer uit, en houdt hem niet meer uit,
+  omdat gas op dat moment goedkoper verwarmt (Ruud 06-12: "Haal er maar
+  uit"). De cv is oud en analoog en neemt het niet vanzelf over; op 03-12
+  ging de airco daardoor om 07:45 uit en koelde de woonkamer af. Ook als
+  er even geen gas- of stroomprijs is, verwarmt de airco gewoon door.
+- De vergelijking airco tegen cv blijft in de cockpit staan en staat bij
+  het airco-besluit als uitleg; ze stuurt alleen niet meer.
+- Getoetst met de dagsimulatie: een werkdag met dure stroom van 07:30 tot
+  19:00: de airco blijft aan, gaat om 16:00 naar 21 graden en om 22:00 uit.
+
 v5.276.1 (06-12-2026)
 - Correctie (dagcontrole 06-12): de slijtage per kWh telde de verwijderde
   accumodule 01029 nog mee. Sinds 27-11 zitten er twee modules in het

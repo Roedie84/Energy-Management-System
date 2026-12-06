@@ -2725,7 +2725,7 @@ class KlimaatMixin:
             verwacht_bij_warm_om=self._woonkamer_verwacht_om,
             tempo_c_per_uur=self._airco_ochtend_tempo(now),
             aanwezigheid=self.presence_state,
-            advies=(self.get_verwarmingsadvies() or {}).get("advies"),
+            advies=self._airco_advies(),
             airco_stand=stand,
             bedtijd_vast=airco_ritme.minuten_uit_klok(self.instelling(CONF_AIRCO_UIT_OM, DEFAULT_AIRCO_UIT_OM)),
             kost_per_uur=self._airco_kost_per_uur(now, ritme),
@@ -2739,7 +2739,7 @@ class KlimaatMixin:
                 verwacht_om=self._woonkamer_verwacht_om,
                 tempo_c_per_uur=self._airco_ochtend_tempo(now),
                 aanwezigheid=self.presence_state,
-                advies=(self.get_verwarmingsadvies() or {}).get("advies"),
+                advies=self._airco_advies(),
                 airco_stand=stand,
                 kost_per_uur=self._airco_kost_per_uur(now, ritme),
             )
@@ -2758,7 +2758,7 @@ class KlimaatMixin:
         if (
             vraag["actie"] == "uit" and nacht is not None and self.airco_automaat_aan
             and self.presence_state != "weg" and not getattr(self, "vacation_mode", False)
-            and (self.get_verwarmingsadvies() or {}).get("advies") == "airco"
+            and self._airco_advies() == "airco"
         ):
             # v5.255.0 (Ruud 24-11): 's nachts niet uit maar terug naar de
             # nachttemperatuur; 's ochtends is het dan sneller warm.
@@ -2989,9 +2989,17 @@ class KlimaatMixin:
                     redenen_tekst=" · ".join(redenen),
                     tekst=f"Niemand thuis sinds {uren:g} uur: terug naar {vast_c:.0f} °C tot jullie terug zijn.")
 
+    def _airco_advies(self) -> str | None:
+        """Het verwarmingsadvies zoals de airco-sturing het meeweegt (v5.277.0).
+
+        Sinds Ruud 06-12 ("Haal er maar uit") stuurt de prijsvergelijking met
+        gas de airco niet meer: zie `airco_sturing.advies_voor_sturing`.
+        """
+        return airco_sturing.advies_voor_sturing((self.get_verwarmingsadvies() or {}).get("advies"))
+
     def _airco_weg_bereken(self, now: datetime, uit: dict) -> dict:
         try:
-            if (self.get_verwarmingsadvies() or {}).get("advies") != "airco":
+            if self._airco_advies() != "airco":
                 return {"keuze": "uit", "reden": "gas is nu goedkoper dan de airco"}
             terug = self._verwachte_thuiskomst(now)
             if terug is None:
@@ -3043,7 +3051,7 @@ class KlimaatMixin:
             woonkamer_c=self.living_room_current_temp_c,
             doel_c=uit.get("doel_c"),
             tempo_c_per_uur=self._airco_tempo_nu(),
-            advies=(self.get_verwarmingsadvies() or {}).get("advies"),
+            advies=self._airco_advies(),
             airco_stand=stand,
             door_ems=self.airco_door_ems,
         )

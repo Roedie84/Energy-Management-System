@@ -125,7 +125,8 @@ def test_om_tien_uur_niet_uit_maar_naar_de_nachttemperatuur(make_coordinator, ha
 def test_zonder_instelling_of_bij_een_leeg_huis_gewoon_uit(make_coordinator, hass, monkeypatch):
     assert _avond(make_coordinator, monkeypatch, {})["actie"] == "uit"
     assert _avond(make_coordinator, monkeypatch, {"airco_nacht_c": 18.0}, aanwezigheid="weg")["actie"] == "uit"
-    assert _avond(make_coordinator, monkeypatch, {"airco_nacht_c": 18.0}, advies="cv")["actie"] == "uit"
+    # v5.277.0: gas goedkoper is geen reden meer; de nachttemperatuur geldt dan ook
+    assert _avond(make_coordinator, monkeypatch, {"airco_nacht_c": 18.0}, advies="cv")["actie"] == "verwarmen"
 
 
 def test_op_de_nachtstand_zet_iedereen_slaapt_hem_niet_uit():

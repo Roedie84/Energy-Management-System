@@ -345,3 +345,39 @@ def test_wie_de_airco_bediende_wordt_vastgelegd(make_coordinator, hass):
     assert [r["oorzaak"] for r in regels] == ["ems", "apparaat"], regels
     assert regels[0]["naar"] == ["heat", 19.0] and regels[1]["naar"] == ["heat", 23.0], regels
     assert huis.stand() == ("heat", 23.0)       # de sturing zelf is niet veranderd
+
+
+# --- v5.277.0: gas goedkoper is geen reden meer om de airco uit te zetten ------
+
+def _dag_met_dure_stroom(make_coordinator, hass, advies_bij_duur):
+    huis = Huis(make_coordinator, hass, datetime(2026, 11, 25, 5, 0, tzinfo=TZ), 16.5, lambda t: "thuis",
+                instellingen=lambda t: {"airco_middag_vanaf": "16:00"})
+    # Van 07:30 tot 19:00 is de stroom zo duur dat de cv goedkoper zou verwarmen.
+    huis.c.get_verwarmingsadvies = lambda: {
+        "advies": advies_bij_duur if "07:30" <= huis.nu.strftime("%H:%M") < "19:00" else "airco"
+    }
+    return huis.speel_tot(datetime(2026, 11, 25, 23, 0, tzinfo=TZ))
+
+
+@pytest.mark.parametrize("advies_bij_duur", ["cv", None])
+def test_bij_dure_stroom_blijft_de_airco_aan_en_gaat_om_vier_uur_naar_het_dagdoel(
+        make_coordinator, hass, advies_bij_duur):
+    """Ruud 06-12: "Haal er maar uit" - de cv neemt het niet vanzelf over (03-12 07:45 ging hij uit)."""
+    huis = _dag_met_dure_stroom(make_coordinator, hass, advies_bij_duur)
+    ochtend = _tussen(huis.log, "06:30", "07:30")
+    assert ochtend and ochtend[0][1:3] == ("heat", 19.0), huis.log
+    duur = _tussen(huis.log, "07:30", "19:00")
+    assert not any(r[1] == "off" for r in duur), huis.log           # niet uit omdat gas goedkoper is
+    om_vier = _tussen(huis.log, "16:00", "19:00")
+    assert om_vier and om_vier[0][1:3] == ("heat", 21.0) and om_vier[0][0] <= "16:02", huis.log
+    assert huis.stand()[0] == "off"                                  # om 22:00 gaat hij gewoon uit
+
+
+def test_de_oude_regel_zette_hem_bij_dure_stroom_wel_uit(make_coordinator, hass, monkeypatch):
+    """De regel is uitgezet, niet weggehaald: met de schakelaar aan doet hij wat hij deed."""
+    from custom_components.energy_management_system import airco_sturing
+
+    monkeypatch.setattr(airco_sturing, "AIRCO_UIT_BIJ_GAS_GOEDKOPER", True)
+    huis = _dag_met_dure_stroom(make_coordinator, hass, "cv")
+    duur = _tussen(huis.log, "07:30", "19:00")
+    assert any(r[1] == "off" for r in duur), huis.log

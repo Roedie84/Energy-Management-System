@@ -75,7 +75,15 @@ def test_vooruit_niet_als_niemand_thuis_is():
     assert uit["actie"] == "niets"
 
 
-def test_vooruit_niet_als_gas_goedkoper_is():
+def test_vooruit_ook_als_gas_goedkoper_is():
+    """v5.277.0: gas goedkoper is geen reden meer om niet te verwarmen."""
+    assert _besluit(advies="gas", vooruit={"verwacht_c": 18.0})["actie"] == "verwarmen"
+
+
+def test_vooruit_niet_als_gas_goedkoper_is_met_de_oude_regel(monkeypatch):
+    from custom_components.energy_management_system import airco_sturing
+
+    monkeypatch.setattr(airco_sturing, "AIRCO_UIT_BIJ_GAS_GOEDKOPER", True)
     assert _besluit(advies="gas", vooruit={"verwacht_c": 18.0})["actie"] == "niets"
 
 

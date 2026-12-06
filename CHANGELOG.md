@@ -36231,3 +36231,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 
 ## v5.276.1 (06-12-2026)
 - `get_wear_cost_overview`: aanschafwaarde = modules in het systeem x moduleprijs; `_modules_in_systeem` telt de module-SoC-sensoren (`battery_module_soc_sensor_entities`) met een getal (staat zelf, niet de bronbuffer), anders (geen sensoren of geen enkele leesbaar) het ingestelde aantal. Kenmerk `modules_ingesteld`. Dagcontrole 06-12: module 01029 sinds 27-11 weg gaf 6,33 in plaats van 4,22 ct/kWh slijtage in het waardeplan.
+
+## v5.277.0 (06-12-2026)
+- `airco_sturing.AIRCO_UIT_BIJ_GAS_GOEDKOPER = False` en `advies_voor_sturing()`: het verwarmingsadvies ("cv" of onbekend) is geen reden meer voor uit of niet verwarmen. `besluit()` zet in plaats daarvan een regel in de redenen; `klimaat._airco_advies()` geeft het advies voor de sturing aan het dagritme, de werkdagochtend, de nachttemperatuur, het terugzetten bij weg en het voorverwarmen bij thuiskomst. `get_verwarmingsadvies()` zelf is ongewijzigd (cockpit, diagnose).
+- Dagsimulatie: dure stroom 07:30-19:00 met advies "cv" en zonder advies; en de oude regel met de schakelaar aan.

@@ -104,9 +104,32 @@ def test_jullie_bedienen_hem_zelf_dan_niets():
     assert "zelf" in uit["tekst"]
 
 
-def test_gas_goedkoper_dan_niet_met_de_airco():
+def test_gas_goedkoper_is_geen_reden_meer_om_niet_te_verwarmen():
+    """v5.277.0 (Ruud 06-12: "Haal er maar uit"): de cv neemt het niet vanzelf over."""
+    koud = _besluit(advies="cv")
+    assert koud["actie"] == _besluit(advies="airco")["actie"] != "uit"
+    assert "daarvoor gaat de airco niet uit" in koud["redenen_tekst"]
+    aan = _besluit(advies="cv", airco_stand="heat", door_ems_aan=True)
+    assert aan["actie"] != "uit"
+    # geen prijs bekend is ook geen reden
+    assert _besluit(advies=None, airco_stand="heat", door_ems_aan=True)["actie"] != "uit"
+    assert "goedkoper" not in _besluit(advies=None)["redenen_tekst"]
+
+
+def test_met_de_schakelaar_aan_werkt_de_oude_regel_nog(monkeypatch):
+    from custom_components.energy_management_system import airco_sturing
+
+    monkeypatch.setattr(airco_sturing, "AIRCO_UIT_BIJ_GAS_GOEDKOPER", True)
     assert _besluit(advies="cv")["actie"] == "niets"
     assert _besluit(advies="cv", airco_stand="heat", door_ems_aan=True)["actie"] == "uit"
+    assert airco_sturing.advies_voor_sturing("cv") == "cv"
+
+
+def test_advies_voor_de_sturing_is_altijd_airco():
+    from custom_components.energy_management_system import airco_sturing
+
+    assert airco_sturing.AIRCO_UIT_BIJ_GAS_GOEDKOPER is False
+    assert [airco_sturing.advies_voor_sturing(a) for a in ("cv", "airco", None)] == ["airco"] * 3
 
 
 def test_warm_genoeg_dan_niets():

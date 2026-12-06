@@ -183,6 +183,31 @@ def in_nachtrust(minuut_nu: int, uit_om_min: int | None, tot_min: int = NACHTRUS
 #: 'iedereen slaapt' blijven. Daarmee vervallen kort-weg (v5.69) en uit of
 #: 18 °C vasthouden (v5.199.0) zolang dit False is.
 AIRCO_UIT_BIJ_WEG = False
+# v5.277.0 (Ruud 06-12: "Haal er maar uit"): de airco gaat niet meer uit, en
+# blijft niet meer uit, omdat gas op dat moment goedkoper verwarmt. De cv is
+# oud en analoog: die neemt het niet vanzelf over, dus koelde de woonkamer af
+# (03-12 07:45 uit bij een stroomprijs boven het omslagpunt). Het advies
+# zelf blijft in de cockpit staan; het stuurt alleen niet meer.
+AIRCO_UIT_BIJ_GAS_GOEDKOPER = False
+
+
+def _reden_bij_advies(advies: str | None) -> list[str]:
+    """De uitlegregel bij de prijsvergelijking met gas (stuurt niet meer)."""
+    if advies == "airco":
+        return ["de airco is goedkoper dan gas"]
+    if advies is None:
+        return []
+    return ["gas is nu goedkoper, maar daarvoor gaat de airco niet uit (de cv neemt het niet over)"]
+
+
+def advies_voor_sturing(advies: str | None) -> str | None:
+    """Het verwarmingsadvies zoals de airco-sturing het meeweegt.
+
+    Zolang `AIRCO_UIT_BIJ_GAS_GOEDKOPER` uit staat telt de prijsvergelijking
+    met gas niet mee (ook niet als er even geen prijs is): de airco is dan
+    altijd de warmtebron.
+    """
+    return advies if AIRCO_UIT_BIJ_GAS_GOEDKOPER else "airco"
 
 
 def besluit(
@@ -208,7 +233,8 @@ def besluit(
     2. jullie bedienen hem zelf          -> niets, tot de aanwezigheid verandert
     3. nog niet geleerd wanneer of waarop -> niets ("leert nog")
     4. niemand thuis, of iedereen slaapt -> uit, als het EMS hem aanzette
-    5. gas is nu goedkoper               -> uit, als het EMS hem aanzette
+    5. gas is nu goedkoper               -> sinds v5.277.0 geen reden meer
+       (alleen nog met AIRCO_UIT_BIJ_GAS_GOEDKOPER: uit, als het EMS hem aanzette)
     6. kouder dan de aanzettemperatuur   -> verwarmen tot de gewenste temperatuur
     7. over een uur kouder dan de aanzettemperatuur volgens een projectie
        die nauwkeurig genoeg is (v5.64)  -> vooruit verwarmen
@@ -284,9 +310,9 @@ def besluit(
             return _uitkomst("niets", "Niemand thuis.", redenen, doel_c, aanzet_c)
         return uit_of_niets(stand)
     redenen.append("er is iemand thuis")
-    if advies != "airco":
+    if advies != "airco" and AIRCO_UIT_BIJ_GAS_GOEDKOPER:
         return uit_of_niets("gas is nu goedkoper dan de airco")
-    redenen.append("de airco is goedkoper dan gas")
+    redenen.extend(_reden_bij_advies(advies))
     if nachtrust:
         redenen.append("nachtrust: na de vaste uit en vóór 04:00 niet verwarmen")
         return _uitkomst(
