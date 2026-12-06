@@ -587,3 +587,14 @@ laatste ronde: 04-12 07:30, gemeten t/m 04-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, NILM, kalenderdag 04-12 00:00-06:45 (zit in de ronde van gisteren).
 
 laatste ronde: 05-12 07:05, gemeten t/m 05-12 06:45
+
+## 06-12 06:45 · dagcontrole (05-12 06:45 t/m 06-12 06:45; v5.276.0 actief sinds herstart 05-12 14:04)
+- 05-12: accu 80 % hele dag vastgehouden (41-53 ct), plan van 06:00 verkocht 17:00-18:15 op 2,4 kW; knop verkopen-uit (Ruud) 14:33-24:00 -> alleen huis gedekt 17:00-18:15 (0,34 kWh), daarna 18:30-21:15 net op 50-54 ct met 73 % in de accu. Nacht geen netladen; plan 06-12 houdt 73 % de hele dag vast voor 07-12 (verwachting 52-56 ct).
+- Achteraf (LP, laden 83 %, ontladen 99 %, slijtage 4,22 ct, eindstand 73 %): werkelijk € -0,17, optimum € -0,29 -> **gemist € 0,13: knop € 0,08, 1 FOUT € 0,04** (avond vastgehouden; optimum dekt huis 18:30-21:15 en laadt 04:15-06:15 bij op 39 ct). Oorzaak: slijtage in het plan 6,33 i.p.v. 4,22 ct - de aanschafwaarde telde module 01029 (sinds 27-11 weg) nog mee over de capaciteit van 2 modules. **v5.276.1** (suite 7395 groen, workflow groen, Marketplace ververst). Met 89 % laden zou gemist € 0,26.
+- Regels c: geen verlieslatende verkoop (0,02 kWh); geen import duurder dan later accukwartier; geen import bij lege accu; vastgehouden lading = de FOUT hierboven (voorlopig: of vasthouden voor 07-12 loonde blijkt morgen).
+- Nr. 19 eerste toetsdag 05-12: plan 06:00 verwacht 14-22 u 6,86 kWh, werkelijk 3,37 (-51 %); niemand thuis 15:14-19:49 en airco uit 14:27-18:54 (Airco automaat uit sinds 04-12 14:30). Plan 06-12 bewaard (14-22 u 6,52 kWh).
+- PV-plan 7 d **-10,9 %** (29-11..05-12: 9,42 tegen 8,39 kWh, 0,15 kWh/d), 10 d -8,9 %, 30 d -3,5 %; gedreven door 05-12 (1,16 -> 0,28 kWh). Omvormer 05-12: 0. Opdrachten 98/98. Planvolging 05-12 84,4 %. Stilstand 0 doen. Terugval 0. Zonneplan-kostensensoren 00:03 kort onbeschikbaar (buffer, geen gevolg).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier (sensor unknown), SoC-voorspelling, NILM.
+
+laatste ronde: 06-12 07:40, gemeten t/m 06-12 06:45
+

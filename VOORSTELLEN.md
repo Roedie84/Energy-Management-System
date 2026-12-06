@@ -626,3 +626,11 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Voorstel: de omrekening ijken op de meter (24,1 W/Hz - 93 W, of doorlopend geleerd uit `ijking_p1` zodra >= 30 blokken), de Daikin-teller alleen nog als terugval.
 - Verwacht effect: rapportage: airco-kWh, kosten per dag en kWh per graad ca. 8 % lager en juist (02-12: 8,4 -> ~7,8 kWh, ~EUR 0,25-0,30 per dag minder getoond bij 35-40 ct). Sturing: de airco-ochtend en het airco-profiel in de verbruiksverwachting van het plan ~0,6 kWh/dag lager; euro-effect daarvan niet aantoonbaar (alleen bij kwartieren op het randje tussen houden en dekken).
 - Hoe gemeten: `ijking_p1.afwijking_procent` moet na de ijking binnen +-3 % blijven; airco_kwh_dag in KPI.csv met een breuk op de datum van de release.
+
+## L-EMS-088 · slijtage telt alleen de accumodules die in het systeem zitten (bug)
+- Status: **gebouwd in v5.276.1** (dagcontrole 06-12; suite 7395 groen, 4 nieuwe tests; workflow groen, Marketplace ververst) — wacht op installatie en herstart door Ruud.
+- Onderbouwing: `get_wear_cost_overview` telde de modules uit de instellingen (3, incl. 01029 dat sinds 27-11 15:26 onbeschikbaar is) en de capaciteit live (5,76 kWh): 3 x 729 / (6000 x 5,76) = 6,33 ct/kWh in plaats van 4,22. Het waardeplan rekent hiermee; 05-12 avond hield het daardoor 73 % vast (marge huis dekken + nacht bijladen 2,3 -> 0,2 ct/kWh), LP-verschil € 0,04. 06-12: plan houdt de hele dag 73 % vast; ontladen op 53 ct gaf in rekenprijs 34,8 ct tegen eindwaarde 35,0 ct (met 4,22 ct: 36,9).
+- Bouw: `_modules_in_systeem` (module-SoC-sensoren met een getal; geen enkele -> ingesteld aantal); kenmerk `modules_ingesteld`.
+- Verwacht effect: slijtage weer 4,22 ct; plan dekt vaker het huis/cyclust bij 2-6 ct spread. Grootte: enkele centen per dag zolang 01029 weg is.
+- Hoe gemeten: `wear_cost.slijtage_ct_per_kwh` = 4,22 en `modules` 2 na de herstart; gemist bedrag dagcontrole.
+
