@@ -14082,6 +14082,32 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             return None
         return doorzet / dagen * 365
 
+    def _modules_in_systeem(self) -> int | None:
+        """v5.276.1: hoeveel accumodules geven nu een SoC (zitten in het systeem).
+
+        None als er geen SoC-sensoren per module zijn ingesteld of geen
+        enkele een getal geeft (dan weet het EMS het niet en geldt het
+        ingestelde aantal). Leest de staat zelf, niet de bronbuffer: een
+        module die weg is, mag niet op een oude waarde blijven meetellen.
+        """
+        sensoren = list(
+            (getattr(self, "config", None) or {}).get(CONF_BATTERY_MODULE_SOC_SENSORS) or []
+        )
+        staat = getattr(self, "_staat", None)
+        if not sensoren or staat is None:
+            return None
+        aantal = 0
+        for entity_id in sensoren:
+            s = staat(entity_id)
+            if s is None or s.state in (None, "unknown", "unavailable"):
+                continue
+            try:
+                float(s.state)
+            except (TypeError, ValueError):
+                continue
+            aantal += 1
+        return aantal or None
+
     def get_wear_cost_overview(self) -> dict:
         """Wat kost het om een kWh door de accu te sturen? (v1.38.0)
 
@@ -14107,10 +14133,27 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         Er wordt hier nog niets op gestuurd. Eerst zichtbaar maken en
         naast de werkelijke marges leggen; sturen is een volgende stap.
         """
-        modules = len(
+        modules_ingesteld = len(
             self.config.get(CONF_BATTERY_MODULE_TEMPERATURE_SENSORS) or []
         )
-        moduleprijs = self.instelling(CONF_BATTERY_MODULE_PRICE_EUR, DEFAULT_BATTERY_MODULE_PRICE_EUR)
+        # v5.276.1: alleen de modules die in het systeem zitten.
+        #
+        # Gevonden bij de dagcontrole van 06-12: module 01029 is sinds
+        # 27-11 uit het systeem (gesmolten connector), staat nog in de
+        # instellingen en telde mee in de aanschafwaarde (3 x 729), terwijl
+        # de capaciteit live 5,76 kWh (2 modules) gaf. Slijtage daardoor
+        # 6,33 in plaats van 4,22 ct/kWh: de prijs van een module die niet
+        # meedraait, uitgesmeerd over de kWh's van de andere twee. Een
+        # module telt mee als zijn SoC-sensor een getal geeft; geeft geen
+        # enkele dat (de Zendure-integratie even weg), dan het ingestelde
+        # aantal.
+        modules_in_systeem = self._modules_in_systeem()
+        modules = (
+            modules_in_systeem
+            if modules_in_systeem and modules_in_systeem < modules_ingesteld
+            else modules_ingesteld
+        )
+        moduleprijs =self.instelling(CONF_BATTERY_MODULE_PRICE_EUR, DEFAULT_BATTERY_MODULE_PRICE_EUR)
         cycli = self.instelling(CONF_BATTERY_CYCLE_LIFE, DEFAULT_BATTERY_CYCLE_LIFE)
         capaciteit = self._read_sensor_float(
             self.config.get(CONF_BATTERY_TOTAL_CAPACITY_SENSOR)
@@ -14204,6 +14247,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         return {
             "beschikbaar": True,
             "modules": modules,
+            "modules_ingesteld": modules_ingesteld,
             "moduleprijs_eur": moduleprijs,
             "aanschafwaarde_eur": round(aanschaf, 2),
             "cycli_verwacht": cycli,

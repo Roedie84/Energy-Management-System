@@ -58,6 +58,7 @@ class _Slijtage:
         return 10.0
 
     _gemeten_jaardoorzet_kwh = C._gemeten_jaardoorzet_kwh
+    _modules_in_systeem = C._modules_in_systeem
     get_wear_cost_overview = C.get_wear_cost_overview
 
 

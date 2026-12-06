@@ -1,3 +1,15 @@
+v5.276.1 (06-12-2026)
+- Correctie (dagcontrole 06-12): de slijtage per kWh telde de verwijderde
+  accumodule 01029 nog mee. Sinds 27-11 zitten er twee modules in het
+  systeem (5,76 kWh), maar de aanschafwaarde rekende met drie (3 x 729
+  euro). Daardoor rekende het waardeplan 6,33 in plaats van 4,22 ct per
+  kWh slijtage en hield het lading vast die bij de juiste slijtage het
+  huis had gedekt (05-12 avond: ca. 0,04 euro; vandaag hield het plan de
+  hele 73 % vast voor maandag). Nu tellen alleen de modules die een
+  laadstand geven; geeft geen enkele module iets (Zendure even weg), dan
+  het ingestelde aantal. Komt module 01029 terug, dan telt hij vanzelf
+  weer mee. Nieuw kenmerk `modules_ingesteld` naast `modules`.
+
 v5.276.0 (05-12-2026)
 - Lokale aansturing SolarFlow Mix (nog steeds uit tot er een adres is
   ingevuld): de regeling op de P1-meter zo snel mogelijk (Ruud 05-12).
