@@ -126,6 +126,8 @@ def test_nilm_not_configured(make_coordinator, hass):
 
 def test_nilm_maturity_across_devices(make_coordinator, hass):
     coordinator = make_coordinator({})
+    hass.states.set("sensor.a", "1")
+    hass.states.set("sensor.b", "1")
     coordinator.nilm_confirmed_devices = {
         "sensor.a": {"friendly_name": "A", "daily_avg_history": [1.0] * 30},
         "sensor.b": {"friendly_name": "B", "daily_avg_history": [1.0] * 5},

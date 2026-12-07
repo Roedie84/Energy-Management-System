@@ -1,3 +1,17 @@
+v5.277.1 (07-12-2026)
+- Correctie (dagcontrole 07-12): de televisie stond als "mogelijk defect,
+  +80 %". Het daggemiddelde steeg (22, 25 en 30 W tegen 16 W normaal)
+  omdat er langer gekeken werd; aan trok hij gewoon 112-124 W, net als
+  altijd. Het EMS houdt bij apparaten die je zelf aanzet nu ook het
+  vermogen als ze aan staan en in rust bij. Ligt dat allebei binnen het
+  normale, dan is een hoger daggemiddelde gebruik en geen defect. Dit
+  werkt na 7 dagen eigen meting; tot dan blijft de melding staan.
+- Correctie: drie bevestigde apparaten (koffiezetapparaat, woonkamer_power_3,
+  houten lamp zithoek) bestaan niet meer in HA en hielden de gereedheid
+  sinds eind november op "49/52 volgroeid" vast. Ze tellen niet meer mee
+  en staan bij naam in de gereedheid; weghalen kan met reject_nilm_device.
+- Sturing ongewijzigd.
+
 v5.277.0 (06-12-2026)
 - Airco: het EMS zet de airco niet meer uit, en houdt hem niet meer uit,
   omdat gas op dat moment goedkoper verwarmt (Ruud 06-12: "Haal er maar

@@ -6067,6 +6067,15 @@ NILM_DRIFT_MIN_REFERENCE_W = 5.0
 # beginnend defect maar ruis.
 NILM_DRIFT_MIN_ABSOLUTE_W = 5.0
 
+# v5.277.1 (dagcontrole 07-12): bij een apparaat dat de gebruiker zelf
+# aanzet (tv) is een hoger daggemiddelde met een gewoon aan- en
+# rustvermogen langer gebruik, geen defect. Band boven de eigen mediaan,
+# speling in rust (standby schommelt in tienden van watts), en hoeveel
+# dagen eigen geschiedenis nodig zijn voor het oordeel.
+NILM_GEBRUIK_MARGE = 0.15
+NILM_GEBRUIK_RUST_SPELING_W = 1.0
+NILM_GEBRUIK_MIN_DAGEN = 7
+
 # --- Zelfevaluatie (v1.14.0) -----------------------------------------
 # Gevraagd: "Kun je een mechanisme bedenken waardoor de integratie
 # zichzelf verbetert? Dus tips geeft welke verbetermogelijkheden er

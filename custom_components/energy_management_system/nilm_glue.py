@@ -36,6 +36,9 @@ from .const import (
     NILM_CUSUM_RESET_STREAK_DAYS,
     NILM_CUSUM_SLACK_FRACTION,
     NILM_DRIFT_MIN_ABSOLUTE_W,
+    NILM_GEBRUIK_MARGE,
+    NILM_GEBRUIK_MIN_DAGEN,
+    NILM_GEBRUIK_RUST_SPELING_W,
     NILM_DRIFT_MIN_REFERENCE_W,
     NILM_DUPLICATE_MIN_ACTIVE_W,
     NILM_DUPLICATE_MIN_SHARED_DAYS,
@@ -969,6 +972,80 @@ class NilmMixin:
                 entity_id, marge * 100, oud, cusum,
             )
 
+    @staticmethod
+    def _nilm_koel_reeksen(device: dict, aan: int, inschakelduur: float) -> None:
+        """Inschakelduur en draaivermogen van een koelapparaat per dag
+        (v1.50.0; v5.277.1 uit `_finalize_nilm_device_day` gehaald)."""
+        device["inschakelduur_procent"] = round(inschakelduur * 100, 1)
+        device["draaivermogen_w"] = (
+            round(device.get("_today_on_sum", 0.0) / aan, 1) if aan else None
+        )
+        reeks = device.setdefault("duty_cycle_history", [])
+        reeks.append(device["inschakelduur_procent"])
+        device["duty_cycle_history"] = reeks[-CUSUM_BASELINE_HISTORY_DAYS:]
+        vermogens = device.setdefault("draaivermogen_history", [])
+        if device["draaivermogen_w"] is not None:
+            vermogens.append(device["draaivermogen_w"])
+            device["draaivermogen_history"] = vermogens[
+                -CUSUM_BASELINE_HISTORY_DAYS:
+            ]
+
+    def _nilm_gebruiksdag(self, device: dict, aan: int, totaal: int) -> bool:
+        """Aan- en rustvermogen van een apparaat dat de gebruiker zelf
+        aanzet bijhouden, en zeggen of een hoger daggemiddelde vandaag
+        gebruik is (v5.277.1). Het daggemiddelde is bij een tv vooral
+        kijkduur: hij stond 05/06-12 als "mogelijk defect, +80 %" terwijl
+        hij aan gewoon 112-124 W trok, net als altijd."""
+        aan_sum = device.get("_today_on_sum", 0.0) or 0.0
+        dag_sum = device.get("_today_sum", 0.0) or 0.0
+        aanvermogen = (aan_sum / aan) if aan else None
+        rustvermogen = (dag_sum - aan_sum) / (totaal - aan) if totaal > aan else None
+        aan_reeks = list(device.get("aanvermogen_history", []))
+        rust_reeks = list(device.get("rustvermogen_history", []))
+        gebruik = self._nilm_rise_is_gebruik(
+            aanvermogen, rustvermogen, aan_reeks, rust_reeks
+        )
+        if aanvermogen is not None:
+            aan_reeks.append(round(aanvermogen, 2))
+            device["aanvermogen_history"] = aan_reeks[-CUSUM_BASELINE_HISTORY_DAYS:]
+        if rustvermogen is not None:
+            rust_reeks.append(round(rustvermogen, 2))
+            device["rustvermogen_history"] = rust_reeks[-CUSUM_BASELINE_HISTORY_DAYS:]
+        device["aan_procent_vandaag"] = round(100 * aan / max(totaal, 1), 1)
+        return gebruik
+
+    @staticmethod
+    def _nilm_tel_gebruiksdag(device: dict) -> None:
+        """Een dag met een hoger gemiddelde dat gebruik bleek (v5.277.1)."""
+        device["gebruik_verklaard_dagen"] = device.get("gebruik_verklaard_dagen", 0) + 1
+        dag = device.get("_check_date")
+        device["laatste_gebruiksdag"] = (
+            dag.isoformat() if hasattr(dag, "isoformat") else str(dag)
+        )
+
+    @staticmethod
+    def _nilm_rise_is_gebruik(
+        aanvermogen, rustvermogen, aan_reeks: list, rust_reeks: list
+    ) -> bool:
+        """Is een hoger daggemiddelde te verklaren door langer gebruik
+        (v5.277.1)? Alleen met een eigen geschiedenis van minstens
+        NILM_GEBRUIK_MIN_DAGEN dagen, en alleen als het apparaat vandaag
+        aan heeft gestaan: het vermogen als hij aan staat en in rust ligt
+        dan binnen de normale band. Een defect laat juist een van die
+        twee stijgen."""
+        if aanvermogen is None or rustvermogen is None:
+            return False
+        if len(aan_reeks) < NILM_GEBRUIK_MIN_DAGEN or len(rust_reeks) < NILM_GEBRUIK_MIN_DAGEN:
+            return False
+        aan_ref = statistics.median(aan_reeks)
+        rust_ref = statistics.median(rust_reeks)
+        if aan_ref <= 0:
+            return False
+        return (
+            aanvermogen <= aan_ref * (1 + NILM_GEBRUIK_MARGE)
+            and rustvermogen <= rust_ref * (1 + NILM_GEBRUIK_MARGE) + NILM_GEBRUIK_RUST_SPELING_W
+        )
+
     def _finalize_nilm_device_day(
         self, entity_id: str, device: dict, daily_avg_w: float
     ) -> None:
@@ -1011,19 +1088,16 @@ class NilmMixin:
                     totaal,
                 )
                 return
-            device["inschakelduur_procent"] = round(inschakelduur * 100, 1)
-            device["draaivermogen_w"] = (
-                round(device.get("_today_on_sum", 0.0) / aan, 1) if aan else None
-            )
-            reeks = device.setdefault("duty_cycle_history", [])
-            reeks.append(device["inschakelduur_procent"])
-            device["duty_cycle_history"] = reeks[-CUSUM_BASELINE_HISTORY_DAYS:]
-            vermogens = device.setdefault("draaivermogen_history", [])
-            if device["draaivermogen_w"] is not None:
-                vermogens.append(device["draaivermogen_w"])
-                device["draaivermogen_history"] = vermogens[
-                    -CUSUM_BASELINE_HISTORY_DAYS:
-                ]
+            self._nilm_koel_reeksen(device, aan, inschakelduur)
+
+        # v5.277.1 (dagcontrole 07-12): ook bij apparaten die de gebruiker
+        # zelf aanzet (tv) het vermogen als hij AAN staat en in rust apart
+        # bijhouden - zie `_nilm_gebruiksdag`.
+        gebruik_verklaard = (
+            not self._is_koelapparaat(device)
+            and kan_oordelen
+            and self._nilm_gebruiksdag(device, aan, totaal)
+        )
 
         history = device.setdefault("daily_avg_history", [])
         history.append(round(daily_avg_w, 2))
@@ -1078,7 +1152,13 @@ class NilmMixin:
         # slechts "iets minder ver boven de marge".
         # v5.152.0: "normaal" is binnen de eigen schommeling van het
         # apparaat, niet strikt op of onder de mediaan - zie `_nilm_marge`.
-        if daily_avg_w <= reference_avg_w * (1 + self._nilm_marge(device, reference_samples)):
+        # v5.277.1: hoger daggemiddelde bij een gewoon aan- en rustvermogen
+        # is langer gebruik, geen defect: telt als normale dag.
+        if gebruik_verklaard and daily_avg_w > reference_avg_w:
+            self._nilm_tel_gebruiksdag(device)
+        if gebruik_verklaard or daily_avg_w <= reference_avg_w * (
+            1 + self._nilm_marge(device, reference_samples)
+        ):
             device["_normal_streak_days"] = device.get("_normal_streak_days", 0) + 1
         else:
             device["_normal_streak_days"] = 0
@@ -1112,6 +1192,8 @@ class NilmMixin:
         deviation_fraction = min(
             deviation_fraction, NILM_CUSUM_MAX_DAILY_CONTRIBUTION
         )
+        if gebruik_verklaard:
+            deviation_fraction = min(deviation_fraction, 0.0)
         device["cusum_accumulator"] = max(
             0.0, device.get("cusum_accumulator", 0.0) + deviation_fraction
         )

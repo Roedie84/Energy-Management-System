@@ -37863,22 +37863,45 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
                 "reden": "Nog geen apparaten bevestigd via confirm_nilm_device.",
             }
         else:
+            # v5.277.1 (dagcontrole 07-12): een bevestigd apparaat waarvan de
+            # entiteit niet meer in HA bestaat (hernoemd of verwijderd) krijgt
+            # nooit meer een dag erbij. Drie zulke apparaten hielden de telling
+            # sinds eind november op "49/52 volgroeid" vast. Ze tellen niet
+            # meer mee en worden bij naam genoemd; weghalen blijft een keuze
+            # van de gebruiker (reject_nilm_device).
+            verdwenen = sorted(
+                e for e in self.nilm_confirmed_devices
+                if self.hass.states.get(e) is None
+            )
+            bestaand = {
+                e: d for e, d in self.nilm_confirmed_devices.items()
+                if e not in verdwenen
+            } or dict(self.nilm_confirmed_devices)
+            if len(bestaand) == len(self.nilm_confirmed_devices):
+                verdwenen = []
             mature_devices = sum(
                 1
-                for d in self.nilm_confirmed_devices.values()
+                for d in bestaand.values()
                 if len(d.get("daily_avg_history", [])) >= CUSUM_BASELINE_HISTORY_DAYS
             )
-            total_devices = len(self.nilm_confirmed_devices)
+            total_devices = len(bestaand)
+            extra = (
+                f" {len(verdwenen)} bevestigde apparaten bestaan niet meer in HA"
+                f" en tellen niet mee: {', '.join(verdwenen)}."
+                if verdwenen else ""
+            )
             if mature_devices == total_devices:
                 readiness["nilm"] = {
                     "status": "klaar",
-                    "reden": f"Alle {total_devices} bevestigde apparaten hebben een volledige referentie.",
+                    "reden": f"Alle {total_devices} bevestigde apparaten hebben een volledige referentie." + extra,
                 }
             else:
                 readiness["nilm"] = {
                     "status": "bijna_klaar",
-                    "reden": f"{mature_devices}/{total_devices} bevestigde apparaten volledig volgroeid.",
+                    "reden": f"{mature_devices}/{total_devices} bevestigde apparaten volledig volgroeid." + extra,
                 }
+            if verdwenen:
+                readiness["nilm"]["verdwenen"] = verdwenen
 
         # 9. Extra-dip-laadmarge (v0.63.87) - genuine maturity signal:
         # `_compute_trend_summary` zelf vereist minimaal 3 punten voor
