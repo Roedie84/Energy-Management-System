@@ -628,9 +628,16 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Hoe gemeten: `ijking_p1.afwijking_procent` moet na de ijking binnen +-3 % blijven; airco_kwh_dag in KPI.csv met een breuk op de datum van de release.
 
 ## L-EMS-088 · slijtage telt alleen de accumodules die in het systeem zitten (bug)
-- Status: **gebouwd in v5.276.1** (dagcontrole 06-12; suite 7395 groen, 4 nieuwe tests; workflow groen, Marketplace ververst) — wacht op installatie en herstart door Ruud.
+- Status: **geverifieerd 07-12** (gebouwd in v5.276.1; live wear_cost.slijtage_ct_per_kwh 4,22, plan 4,22; geen herhaling van de FOUT van 05-12).
 - Onderbouwing: `get_wear_cost_overview` telde de modules uit de instellingen (3, incl. 01029 dat sinds 27-11 15:26 onbeschikbaar is) en de capaciteit live (5,76 kWh): 3 x 729 / (6000 x 5,76) = 6,33 ct/kWh in plaats van 4,22. Het waardeplan rekent hiermee; 05-12 avond hield het daardoor 73 % vast (marge huis dekken + nacht bijladen 2,3 -> 0,2 ct/kWh), LP-verschil € 0,04. 06-12: plan houdt de hele dag 73 % vast; ontladen op 53 ct gaf in rekenprijs 34,8 ct tegen eindwaarde 35,0 ct (met 4,22 ct: 36,9).
 - Bouw: `_modules_in_systeem` (module-SoC-sensoren met een getal; geen enkele -> ingesteld aantal); kenmerk `modules_ingesteld`.
 - Verwacht effect: slijtage weer 4,22 ct; plan dekt vaker het huis/cyclust bij 2-6 ct spread. Grootte: enkele centen per dag zolang 01029 weg is.
 - Hoe gemeten: `wear_cost.slijtage_ct_per_kwh` = 4,22 en `modules` 2 na de herstart; gemist bedrag dagcontrole.
+
+## L-EMS-089 · NILM: langer gebruik is geen defect; verdwenen apparaten tellen niet in de gereedheid (classificatie)
+- Status: **gebouwd in v5.277.1** (dagcontrole 07-12; suite 7409 groen, 8 nieuwe tests; workflow groen, Marketplace ververst) — wacht op installatie en herstart door Ruud.
+- Onderbouwing: aandachtspunt "Televisie mogelijk defect, +80 %" (07-12 00:00). Daggemiddelde 21,7 / 24,8 / 29,6 W tegen referentie 16,4 W, CUSUM 1,2; maximum per dag 112-124 W, gelijk aan de weken ervoor: langer kijken. Gereedheid nilm sinds >= 28-11 "49/52": sensor.koffiezetapparaat_vermogen, sensor.woonkamer_power_3 en sensor.houten_lamp_zithoek_vermogen bestaan niet meer in HA.
+- Bouw: aan- en rustvermogen per dag voor niet-koelapparaten; hoger daggemiddelde met aanvermogen <= mediaan x 1,15 en rust <= mediaan x 1,15 + 1 W telt als gebruik (na 7 dagen eigen geschiedenis). Gereedheid telt alleen bestaande entiteiten en noemt de verdwenen.
+- Verwacht effect: geen valse defectmelding bij tv; nilm-gereedheid 'klaar'. De staande tv-melding verdwijnt pas na 7 dagen meting + 5 normale dagen (of eerder met accept_nilm_device_drift door Ruud).
+- Hoe gemeten: advies_gereedheid nilm na herstart (verwacht 'klaar' met 3 verdwenen); tv `gebruik_verklaard_dagen` > 0 vanaf ~7 dagen na herstart.
 

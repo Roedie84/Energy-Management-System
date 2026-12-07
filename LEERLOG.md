@@ -598,3 +598,14 @@ laatste ronde: 05-12 07:05, gemeten t/m 05-12 06:45
 
 laatste ronde: 06-12 07:40, gemeten t/m 06-12 06:45
 
+
+## 07-12 06:45 · dagcontrole (06-12 06:45 t/m 07-12 06:45; v5.277.0 actief sinds herstart 06-12 12:01)
+- 06-12: 73 % vastgehouden, 09:45 bijgeladen tot 79 % (39,9 ct), verkocht 17:00-18:30 3,0 kWh op 52,3-53 ct, leeg 18:45-01:45 (net 43-52 ct), nacht 02:00-05:15 6,29 kWh op 40,1 ct naar 97 % voor de verkoop 07-12 08:00-10:15 op 78-96 ct.
+- Achteraf (LP in SoC-%, laden gemeten 0,068 kWh/% onder en 0,079 boven 80 %, ontladen 0,056, slijtage 4,22 ct): werkelijk € 0,83, optimum € 0,85 -> **gemist € 0,00, 0 FOUT, 0 PECH**. Met één vast laadrendement (78 %) € 0,14, maar dat bijladen boven 80 % loont volgens de gemeten band niet. Regels c: verkoop 52,6 ct tegen terugkoop 40 ct = break-even (-€ 0,01 bandmodel); geen import duurder dan later accukwartier; geen import bij lege accu na goedkoper laden; niets onnodig vastgehouden.
+- Waarneming voor nr. 14 (oordeel 08-12): laden boven 80 % kostte deze nacht +16 % stroom per %-punt (plan: +4,5/+7,5 %); 1 nacht, SoC-afronding.
+- **v5.277.1** (classificatie): tv "mogelijk defect +80 %" was langer kijken (aan 112-124 W ongewijzigd); 3 verdwenen NILM-apparaten hielden "49/52 volgroeid" vast. Suite 7409 groen, workflow groen, Marketplace ververst. L-EMS-088 geverifieerd: slijtage live 4,22 ct.
+- Nr. 19, 06-12: plan 06:00 14-22 u 6,52 kWh, werkelijk 5,24 (-19,5 %), geen euro-gevolg. Plan 07-12 bewaard (8,83 kWh).
+- PV-plan 7 d **-16,7 %** (9,64 tegen 8,03 kWh, 0,23 kWh/d; december, euro-effect < € 0,05/d); 30 d -3,5 %. Omvormer 0. Opdrachten 31/31. Planvolging 06-12 94,8 %. Terugval 0. Forecast.Solar (2e voorspelling) sinds 06:04 onbeschikbaar; Zonneplan-kosten 00:01 kort (buffer).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 07-12 07:40, gemeten t/m 07-12 06:45
