@@ -651,7 +651,15 @@ def uitval_samenvatting(tellingen: dict, nu: float) -> dict:
     u = tellingen.get("uitval") if isinstance(tellingen.get("uitval"), dict) else lege_uitval()
     per_dag = dict(u.get("per_dag") or {})
     dag = _lokale_dag(nu)
-    week = sorted(per_dag)[-7:]
+    # v5.278.0 (dagcontrole 08-12): de zeven KALENDERdagen t/m vandaag. Het
+    # waren de laatste zeven dagen MET uitval: 08-12 stond er nog "20 in 7
+    # dagen" voor 27 en 28-11.
+    try:
+        from datetime import date as _date
+        grens = (_date.fromisoformat(dag) - timedelta(days=6)).isoformat()
+        week = [d for d in per_dag if grens <= d <= dag]
+    except (TypeError, ValueError):
+        week = sorted(per_dag)[-7:]
     lopend = u.get("lopend") if isinstance(u.get("lopend"), dict) else None
 
     def _regel(g: dict) -> dict:

@@ -1002,7 +1002,12 @@ class NilmMixin:
         rustvermogen = (dag_sum - aan_sum) / (totaal - aan) if totaal > aan else None
         aan_reeks = list(device.get("aanvermogen_history", []))
         rust_reeks = list(device.get("rustvermogen_history", []))
-        gebruik = self._nilm_rise_is_gebruik(
+        extra = self._nilm_extra_verbruiker(
+            aanvermogen, rustvermogen, aan_reeks, rust_reeks,
+            list(device.get("daily_avg_history", [])),
+        )
+        device["extra_verbruiker_vandaag"] = extra
+        gebruik = extra or self._nilm_rise_is_gebruik(
             aanvermogen, rustvermogen, aan_reeks, rust_reeks
         )
         if aanvermogen is not None:
@@ -1021,6 +1026,42 @@ class NilmMixin:
         dag = device.get("_check_date")
         device["laatste_gebruiksdag"] = (
             dag.isoformat() if hasattr(dag, "isoformat") else str(dag)
+        )
+
+    @staticmethod
+    def _nilm_extra_verbruiker(
+        aanvermogen, rustvermogen, aan_reeks: list, rust_reeks: list,
+        dag_reeks: list,
+    ) -> bool:
+        """Iets extra's aan dezelfde stekker (v5.278.0, dagcontrole 08-12).
+
+        Een stekker met een vast laag verbruik (Hoge kast, ~9,5 W, nooit
+        boven 15 W) trok 06-12 15:00-22:00 en 07-12 16:00-22:00 45-54 W en
+        stond 08-12 om 00:00 als "mogelijk defect, +119 %"; 's nachts en de
+        rest van de dag lag hij gewoon op 9,7 W. Dat is een extra apparaat
+        dat aan- en uitgaat (verlichting op een tijdschakelaar), geen
+        slijtend apparaat: een defect laat juist de rust stijgen.
+
+        Alleen voor een apparaat zonder eigen aan-niveau (minder dan
+        NILM_GEBRUIK_MIN_DAGEN dagen met een aan-stand) en waarvan de
+        normale dag onder de aan-drempel blijft; de rust moet binnen de
+        normale band liggen. Referentie voor de rust: de eigen rustreeks,
+        anders de mediaan van de daggemiddelden (die zijn bij zo'n
+        apparaat de rust)."""
+        if aanvermogen is None or rustvermogen is None:
+            return False
+        if len(aan_reeks) >= NILM_GEBRUIK_MIN_DAGEN:
+            return False
+        if len(rust_reeks) >= NILM_GEBRUIK_MIN_DAGEN:
+            rust_ref = statistics.median(rust_reeks)
+        elif len(dag_reeks) >= NILM_GEBRUIK_MIN_DAGEN:
+            rust_ref = statistics.median(dag_reeks)
+        else:
+            return False
+        if rust_ref <= 0 or rust_ref >= NILM_COMPRESSOR_ON_THRESHOLD_W:
+            return False
+        return rustvermogen <= (
+            rust_ref * (1 + NILM_GEBRUIK_MARGE) + NILM_GEBRUIK_RUST_SPELING_W
         )
 
     @staticmethod
@@ -1224,8 +1265,12 @@ class NilmMixin:
         if boven_verwachting and verklaard_w > 0:
             verschil_w = max(0.0, verschil_w - verklaard_w)
 
+        # v5.278.0: een dag met alleen een extra verbruiker naast de gewone
+        # rust houdt geen defectmelding open (de CUSUM blijft wel staan).
+        extra_vandaag = gebruik_verklaard and device.get("extra_verbruiker_vandaag")
         device["anomaly_detected"] = (
-            device["cusum_accumulator"] >= NILM_CUSUM_ALARM_THRESHOLD
+            not extra_vandaag
+            and device["cusum_accumulator"] >= NILM_CUSUM_ALARM_THRESHOLD
             and groot_genoeg
             and verschil_w >= NILM_DRIFT_MIN_ABSOLUTE_W
         )

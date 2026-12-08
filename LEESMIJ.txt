@@ -1,3 +1,16 @@
+v5.278.0 (08-12-2026)
+- Correctie (dagcontrole 08-12): "Hoge kast mogelijk defect, +119 %"
+  was geen defect. De stekker trekt normaal 9,5 W; op 6 en 7 december
+  kwam er 's avonds tot 22:00 45-54 W bij, de rest van de dag bleef hij
+  op 9,7 W. Dat is iets extra's aan dezelfde stekker (bijvoorbeeld
+  verlichting), geen slijtend apparaat: een defect laat juist het
+  verbruik in rust stijgen. Bij zo'n stekker telt een dag met gewone
+  rust nu als gebruik, en de melding gaat op zo'n dag uit.
+- Correctie: "uitval omvormer, laatste 7 dagen" telde de laatste zeven
+  dagen MET uitval en toonde daardoor nog 20 (27 en 28 november). Nu de
+  zeven kalenderdagen: 0.
+- Sturing ongewijzigd.
+
 v5.277.1 (07-12-2026)
 - Correctie (dagcontrole 07-12): de televisie stond als "mogelijk defect,
   +80 %". Het daggemiddelde steeg (22, 25 en 30 W tegen 16 W normaal)
