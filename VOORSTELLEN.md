@@ -635,9 +635,24 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Hoe gemeten: `wear_cost.slijtage_ct_per_kwh` = 4,22 en `modules` 2 na de herstart; gemist bedrag dagcontrole.
 
 ## L-EMS-089 · NILM: langer gebruik is geen defect; verdwenen apparaten tellen niet in de gereedheid (classificatie)
-- Status: **gebouwd in v5.277.1** (dagcontrole 07-12; suite 7409 groen, 8 nieuwe tests; workflow groen, Marketplace ververst) — wacht op installatie en herstart door Ruud.
+- Status: **gebouwd in v5.277.1, actief sinds 07-12 08:47**; deels geverifieerd 08-12: nilm-gereedheid "klaar" (41 bevestigd, 11 verdwenen tellen niet mee). Tv-deel: na 7 dagen eigen meting (vanaf ~14-12) `gebruik_verklaard_dagen` nakijken.
 - Onderbouwing: aandachtspunt "Televisie mogelijk defect, +80 %" (07-12 00:00). Daggemiddelde 21,7 / 24,8 / 29,6 W tegen referentie 16,4 W, CUSUM 1,2; maximum per dag 112-124 W, gelijk aan de weken ervoor: langer kijken. Gereedheid nilm sinds >= 28-11 "49/52": sensor.koffiezetapparaat_vermogen, sensor.woonkamer_power_3 en sensor.houten_lamp_zithoek_vermogen bestaan niet meer in HA.
 - Bouw: aan- en rustvermogen per dag voor niet-koelapparaten; hoger daggemiddelde met aanvermogen <= mediaan x 1,15 en rust <= mediaan x 1,15 + 1 W telt als gebruik (na 7 dagen eigen geschiedenis). Gereedheid telt alleen bestaande entiteiten en noemt de verdwenen.
 - Verwacht effect: geen valse defectmelding bij tv; nilm-gereedheid 'klaar'. De staande tv-melding verdwijnt pas na 7 dagen meting + 5 normale dagen (of eerder met accept_nilm_device_drift door Ruud).
 - Hoe gemeten: advies_gereedheid nilm na herstart (verwacht 'klaar' met 3 verdwenen); tv `gebruik_verklaard_dagen` > 0 vanaf ~7 dagen na herstart.
+
+## L-EMS-090 · telling vermoedelijke ontdooibeurten en plotselinge stops airco uit de code (opruimen, meetregister nr. 15)
+- Status: **open — wacht op Ruud** (dagcontrole 08-12, besluitdatum nr. 15).
+- Onderbouwing: de telling (v5.256.0, strenger v5.259.0, stops apart v5.266.1) is nooit geijkt. Van de 4 getelde beurten (24-11 15:38 en 18:19, 26-11 07:16 en 20:30) vielen de twee van 24-11 af als te ruim en was 26-11 20:22-20:30 volgens Ruud geen ontdooien (geen water onder de buitenunit). Sinds 26-11 0 beurten. 'Plotselinge stops' 10 sinds 28-11 (laatste 07-12 18:36), oorzaak onbekend. Het EMS stuurt er niet op en er is geen waarneming om het tegen te leggen.
+- Bouw: `airco_ontdooi.py`, het attribuut `ontdooien` op Airco vermogen (berekend) en de bijbehorende tests eruit. Sturing ongewijzigd.
+- Verwacht effect: minder code en geen ongeijkte cijfers op de sensor; geen euro-effect.
+- Alternatief: laten tellen tot Ruud een ontdooibeurt buiten ziet (tijdstip doorgeven) en dan ijken; dan nieuwe besluitdatum.
+- Hoe gemeten: bedradingstoets en suite groen; attribuut weg na de herstart.
+
+## L-EMS-091 · extra verbruiker op een stekker is geen defect; uitval omvormer per kalenderweek (classificatie)
+- Status: **gebouwd in v5.278.0** (dagcontrole 08-12) — wacht op installatie en herstart door Ruud.
+- Onderbouwing: aandachtspunt "Hoge kast Vermogen mogelijk defect, +119 %" (08-12 00:00). Uurstatistiek: normaal 9,5 W (max nooit boven 12 W); 06-12 15-22 u en 07-12 16-22 u 44-54 W, daarbuiten 9,7 W; 08-12 weer 9,5 W. Een extra apparaat op dezelfde stekker (vermoedelijk verlichting), geen slijtend apparaat. v5.277.1 hielp niet: dit apparaat heeft geen eigen aan-niveau. Daarnaast toonde `omvormer_uitval.laatste_7_dagen` 20 voor 27/28-11 (de laatste zeven dagen MET uitval).
+- Bouw: `_nilm_extra_verbruiker` (geen eigen aan-niveau, normale dag < 15 W, rust binnen mediaan x 1,15 + 1 W -> gebruik; zo'n dag zet de defectmelding uit, CUSUM blijft); uitval: zeven kalenderdagen. 6 nieuwe tests.
+- Verwacht effect: geen "mogelijk defect" op dagen met de avondverbruiker; een stijgende rust blijft melden. Omvormertelling 7 dagen = 0.
+- Hoe gemeten: na de herstart verdwijnt het aandachtspunt Hoge kast op de eerste middernacht met gewone rust; `extra_verbruiker_vandaag` true op avonden met de 45-54 W; `laatste_7_dagen` 0.
 

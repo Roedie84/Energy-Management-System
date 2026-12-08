@@ -609,3 +609,14 @@ laatste ronde: 06-12 07:40, gemeten t/m 06-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 07-12 07:40, gemeten t/m 07-12 06:45
+
+
+## 08-12 06:45 · dagcontrole (07-12 06:45 t/m 08-12 06:45; v5.277.1 actief sinds 07-12 08:47)
+- 07-12: 97 % vastgehouden tot 08:00 (huis op 53-67 ct van het net), verkocht 08:00-10:00 4,41 kWh op 78-96 ct, leeg vanaf 10:15 (13 %; rest 18:30 op 63 ct), nacht 02:15-06:30 5,62 kWh op 30-34 ct naar 92 % voor de verkoop 08-12 15:45-18:45 op 55-56 ct.
+- Achteraf (LP in SoC-%, gemeten: laden 0,0675/0,0702 kWh per % onder/boven 80, ontladen 0,0586, slijtage 4,22 ct): werkelijk € 2,36, optimum € 2,46 -> **gemist € 0,10, 0 FOUT, 0 PECH**; zelfde verkoop- en laadkwartieren. Rest modelgrenzen: plan stopt op 97-99 % (07:00 bijladen op 54,9 ct had ~€ 0,05 opgeleverd) en verkoop stopte op 13 % (~€ 0,04). Regels c: niets.
+- Meetregister: nr. 14 gesloten -> vaste bewaking (geen 'ochtend verkopen, middag vol bijladen'-FOUT sinds 26-11; laden boven 80 % +4 % deze nacht, +16 % vorige); nr. 15 -> voorstel L-EMS-090 (ontdooitelling eruit, nooit geijkt); nr. 19 07-12 -15 %, plan 08-12 bewaard.
+- **v5.278.0** (classificatie, L-EMS-091): "Hoge kast mogelijk defect +119 %" was een extra avondverbruiker (45-54 W tot 22:00, rust 9,7 W ongewijzigd); omvormer 'laatste 7 dagen' telde 20 voor 27/28-11. Suite 7415 groen (6 nieuwe tests), workflow groen.
+- PV-plan 7 d **-16,9 %** (8,97 tegen 7,45 kWh, 0,22 kWh/d; mediaan per dag -4,8 %, december, < € 0,05/d); 30 d -4,7 %. Omvormer 0 (11 dagen). Opdrachten 26/26. Planvolging 07-12 90,6 %. Terugval 0. Zonneplan-kostensensoren 00:02 kort weg (buffer), Forecast.Solar 's nachts onbeschikbaar.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 08-12 07:30, gemeten t/m 08-12 06:45
