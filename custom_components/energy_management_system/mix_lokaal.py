@@ -133,6 +133,17 @@ def _ruimte_kwh(unit: dict, ontladen: bool) -> float:
     return max(0.0, deel) / 100.0 * kwh
 
 
+def max_per_unit(waarde) -> float:
+    """v5.279.0: het ingestelde vermogen per unit, binnen 100-3000 W (leeg of onzin = 3000)."""
+    try:
+        w = float(waarde)
+    except (TypeError, ValueError):
+        return STANDAARD_MAX_W
+    if w != w or w <= 0:
+        return STANDAARD_MAX_W
+    return max(100.0, min(STANDAARD_MAX_W, w))
+
+
 def verdeel(doel_w: float, units: dict[str, dict], actief: set | frozenset = frozenset()) -> dict[str, float]:
     """Verdeel `doel_w` (positief = ontladen) over de units die meedoen.
 

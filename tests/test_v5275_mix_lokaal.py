@@ -276,12 +276,12 @@ class _Coordinator:
 class Huis:
     """Brug, units en een huis met een meter: alles in stappen van 2 seconden."""
 
-    def __init__(self, monkeypatch, aantal=2, soc=(50.0, 50.0)):
+    def __init__(self, monkeypatch, aantal=2, soc=(50.0, 50.0), max_w=ml.STANDAARD_MAX_W):
         self.klok = 1000.0
         monkeypatch.setattr(mb.time, "monotonic", lambda: self.klok)
         self.mixen = {f"10.0.0.{i + 1}": NepMix(f"MIX{i + 1}", soc[i]) for i in range(aantal)}
         self.hass = _Hass()
-        self.brug = mb.MixBrug(self.hass, _Coordinator(), list(self.mixen))
+        self.brug = mb.MixBrug(self.hass, _Coordinator(), list(self.mixen), max_w=max_w)
 
         async def haal(adres):
             return json.loads(json.dumps(self.mixen[adres].rapport()))
@@ -717,3 +717,61 @@ def test_instelling_platform_en_vertalingen():
         tekst = (MAP / bestand).read_text(encoding="utf-8")
         assert tekst.count(f'"{CONF_MIX_ADRESSEN}"') == 2
         assert tekst.count('"mix_lokaal_p1_adres"') == 2
+
+
+# --- v5.279.0: grens per unit (Ruud 08-12: 2 x 2400 W op aparte groepen) ------
+
+def test_grens_per_unit_uit_de_instelling():
+    assert ml.max_per_unit(2400) == 2400
+    assert ml.max_per_unit("2400") == 2400
+    assert ml.max_per_unit(None) == ml.max_per_unit("") == ml.max_per_unit("onzin") == 3000
+    assert ml.max_per_unit(0) == ml.max_per_unit(-5) == 3000
+    assert ml.max_per_unit(5000) == 3000 and ml.max_per_unit(50) == 100
+
+
+@pytest.mark.parametrize("vraag", [5000, -5000])
+def test_handmatig_twee_units_begrensd_op_2400_per_unit(monkeypatch, vraag):
+    h = Huis(monkeypatch, 2, max_w=2400)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_HANDMATIG))
+    h.doe(h.brug.async_zet_handmatig(vraag))
+    h.rond(5)
+    assert h.brug.handmatig_w == pytest.approx(4800 if vraag > 0 else -4800)
+    for m in h.mixen.values():
+        assert abs(m.netto) <= 2400 + 1
+        assert max(m.eigenschappen["outputLimit"], m.eigenschappen["inputLimit"]) <= 2400
+    assert sum(m.netto for m in h.mixen.values()) == pytest.approx(vraag * 4800 / 5000, abs=5)
+
+
+def test_valt_een_unit_weg_dan_blijft_de_andere_onder_2400(monkeypatch):
+    h = Huis(monkeypatch, 2, max_w=2400)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_HANDMATIG))
+    h.doe(h.brug.async_zet_handmatig(4000))
+    h.rond(5)
+    list(h.mixen.values())[0].weg = True
+    h.rond(10)
+    over = list(h.mixen.values())[1]
+    assert over.netto == pytest.approx(2400, abs=5)
+
+
+def test_slim_met_2400_per_unit_regelt_een_grote_last_tot_4800(monkeypatch):
+    h = Huis(monkeypatch, 2, max_w=2400)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
+    h.verbruik = 6000.0
+    h.rond(20)
+    assert sum(m.netto for m in h.mixen.values()) == pytest.approx(4800, abs=10)
+    assert all(m.netto <= 2401 for m in h.mixen.values())
+
+
+def test_grens_per_unit_in_instellingen_start_en_vertalingen():
+    from custom_components.energy_management_system.const import CONF_MIX_MAX_W, DEFAULT_MIX_MAX_W
+
+    assert CONF_MIX_MAX_W == "mix_lokaal_max_w" and DEFAULT_MIX_MAX_W == 3000.0
+    start = (MAP / "__init__.py").read_text(encoding="utf-8")
+    assert "max_w=mix_lokaal.max_per_unit(config.get(CONF_MIX_MAX_W))" in start
+    assert "CONF_MIX_MAX_W, default=defaults.get(CONF_MIX_MAX_W, DEFAULT_MIX_MAX_W)" in (
+        MAP / "config_flow.py").read_text(encoding="utf-8")
+    for bestand in ("strings.json", "translations/nl.json", "translations/en.json"):
+        assert (MAP / bestand).read_text(encoding="utf-8").count('"mix_lokaal_max_w"') == 2

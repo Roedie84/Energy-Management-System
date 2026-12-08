@@ -36243,3 +36243,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.278.0 (08-12-2026)
 - `nilm_glue._nilm_extra_verbruiker`: een apparaat zonder eigen aan-niveau (minder dan NILM_GEBRUIK_MIN_DAGEN dagen met aan-metingen) waarvan de normale dag onder NILM_COMPRESSOR_ON_THRESHOLD_W (15 W) blijft, krijgt een hoger daggemiddelde als gebruik wanneer het rustvermogen binnen de normale band ligt (mediaan x 1,15 + 1 W; referentie de eigen rustreeks, anders de mediaan van de daggemiddelden). Zo'n dag houdt ook geen staande defectmelding open (`extra_verbruiker_vandaag`; de CUSUM blijft staan). Dagcontrole 08-12: "Hoge kast Vermogen mogelijk defect, +119 %" - 06-12 15-22 u en 07-12 16-22 u 45-54 W extra, rust 9,7 W tegen normaal 9,5 W.
 - `zendure_lokaal.uitval_samenvatting`: `laatste_7_dagen` telt de zeven kalenderdagen t/m vandaag; het waren de laatste zeven dagen met uitval (08-12 nog 20 voor 27 en 28-11).
+
+## v5.279.0 (08-12-2026)
+- `CONF_MIX_MAX_W` (`mix_lokaal_max_w`, standaard 3000 W, 100-3000) in de opties; `mix_lokaal.max_per_unit()` leest hem; `_start_mix_brug` geeft hem als `max_w` aan `MixBrug`. Vertalingen in strings.json, nl.json en en.json.
+- Tests: grens uit de instelling, handmatig 2 x 2400 W laden en ontladen, uitval van een unit, slimme stand tot 4800 W.

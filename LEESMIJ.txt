@@ -1,3 +1,13 @@
+v5.279.0 (08-12-2026)
+- SolarFlow Mix: nieuwe instelling "hoogste laad- en ontlaadvermogen per
+  unit" (mix_lokaal_max_w, 100-3000 W, standaard 3000). Ruud 08-12: twee
+  units op aparte groepen, elk begrensd op 2400 W, samen 4800 W. De brug
+  stuurt een unit nooit boven deze grens, ook niet als de andere unit
+  wegvalt of vol/leeg is.
+- Getest tegen de nagebootste Mix: handmatig 5000 W laden en ontladen
+  wordt 2 x 2400 W; een grote last in de slimme stand wordt tot 4800 W
+  gevolgd; valt een unit weg dan levert de andere 2400 W, niet meer.
+
 v5.278.0 (08-12-2026)
 - Correctie (dagcontrole 08-12): "Hoge kast mogelijk defect, +119 %"
   was geen defect. De stekker trekt normaal 9,5 W; op 6 en 7 december

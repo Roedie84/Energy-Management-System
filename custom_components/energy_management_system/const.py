@@ -8309,3 +8309,10 @@ CONF_MIX_ADRESSEN = "mix_lokaal_adressen"
 # zelf uit (lokale API v1) in plaats van te wachten op de sensor in Home
 # Assistant, die elke 5 s ververst. Leeg = de sensor in Home Assistant.
 CONF_MIX_P1_ADRES = "mix_lokaal_p1_adres"
+# v5.279.0 (Ruud 08-12: twee Mix-units op aparte groepen, "per unit begrensd op
+# 2400W"): het hoogste laad- en ontlaadvermogen per unit. De brug stuurt een
+# unit nooit boven deze grens; met twee units is het totaal twee keer zoveel.
+CONF_MIX_MAX_W = "mix_lokaal_max_w"
+DEFAULT_MIX_MAX_W = 3000.0
+MIX_MAX_W_MIN = 100.0
+MIX_MAX_W_MAX = 3000.0

@@ -235,13 +235,14 @@ async def _start_mix_brug(hass: HomeAssistant, entry: ConfigEntry, coordinator, 
     """
     try:
         from . import mix_lokaal
-        from .const import CONF_MIX_ADRESSEN, CONF_MIX_P1_ADRES
+        from .const import CONF_MIX_ADRESSEN, CONF_MIX_MAX_W, CONF_MIX_P1_ADRES
         from .mix_brug import MixBrug
 
         mix_adressen = mix_lokaal.adressen(config.get(CONF_MIX_ADRESSEN))
         if mix_adressen:
             p1 = mix_lokaal.adressen(config.get(CONF_MIX_P1_ADRES))
-            mix_brug = MixBrug(hass, coordinator, mix_adressen, p1_adres=p1[0] if p1 else None)
+            mix_brug = MixBrug(hass, coordinator, mix_adressen, p1_adres=p1[0] if p1 else None,
+                               max_w=mix_lokaal.max_per_unit(config.get(CONF_MIX_MAX_W)))
             await mix_brug.async_start()
             coordinator.mix_brug = mix_brug
             entry.async_on_unload(mix_brug.async_stop)
