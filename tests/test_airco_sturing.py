@@ -228,3 +228,21 @@ def test_handmatig_geldt_tot_de_aanwezigheid_verandert(make_coordinator, hass):
     c._airco_ronde(NU + timedelta(hours=2))
 
     assert c._airco_handmatig_bij is None
+
+
+def test_vaste_stap_voorbij():
+    from datetime import datetime, timedelta, timezone
+    from custom_components.energy_management_system.airco_sturing import vaste_stap_voorbij
+
+    tz = timezone(timedelta(hours=1))
+    d = lambda h, m, dag=8: datetime(2026, 12, dag, h, m, tzinfo=tz)
+    stappen = [16 * 60, 22 * 60]
+    assert vaste_stap_voorbij(d(14, 16), d(15, 59), stappen) is False
+    assert vaste_stap_voorbij(d(14, 16), d(16, 0), stappen) is True
+    assert vaste_stap_voorbij(d(16, 0), d(16, 5), stappen) is False      # zelf bediend precies op de stap
+    assert vaste_stap_voorbij(d(17, 0), d(21, 59), stappen) is False
+    assert vaste_stap_voorbij(d(17, 0), d(22, 0), stappen) is True
+    assert vaste_stap_voorbij(d(23, 0), d(15, 0, 9), stappen) is False   # over middernacht, nog geen stap
+    assert vaste_stap_voorbij(d(23, 0), d(16, 1, 9), stappen) is True
+    assert vaste_stap_voorbij(None, d(16, 1), stappen) is False
+    assert vaste_stap_voorbij(d(14, 0), d(16, 1), []) is False

@@ -1,3 +1,14 @@
+v5.280.0 (08-12-2026)
+- Airco: zelf bedienen geldt nu tot de volgende vaste stap (dagdoel vanaf,
+  bijvoorbeeld 16:00, en de vaste uit om 22:00), of tot de aanwezigheid
+  verandert. Daarna neemt het EMS de airco weer over zoals hij staat en
+  stelt hem bij naar het doel van dat moment (Ruud 08-12: "Alleen 2").
+- Aanleiding: 08-12 14:16 zette iemand de airco zelf aan op 19 graden;
+  het EMS bleef eraf en sloeg de stap van 16:00 naar 21 graden over.
+- Getoetst met de dagsimulatie: om 13:00 zelf uit, om 14:16 zelf aan op
+  19 graden -> tot 16:00 blijft het EMS eraf, om 16:00 naar 21, om 22:00
+  uit. Na 16:00 zelf op 20 graden gezet blijft staan tot de vaste uit.
+
 v5.279.0 (08-12-2026)
 - SolarFlow Mix: nieuwe instelling "hoogste laad- en ontlaadvermogen per
   unit" (mix_lokaal_max_w, 100-3000 W, standaard 3000). Ruud 08-12: twee

@@ -381,3 +381,39 @@ def test_de_oude_regel_zette_hem_bij_dure_stroom_wel_uit(make_coordinator, hass,
     huis = _dag_met_dure_stroom(make_coordinator, hass, "cv")
     duur = _tussen(huis.log, "07:30", "19:00")
     assert any(r[1] == "off" for r in duur), huis.log
+
+
+# --- v5.280.0: zelf bedienen geldt tot de volgende vaste stap (Ruud 08-12: "Alleen 2") ---
+
+def _middag_thuis(t: datetime) -> str:
+    return "thuis"
+
+
+def _met_hand(make_coordinator, hass, handgrepen):
+    huis = Huis(make_coordinator, hass, datetime(2026, 11, 25, 12, 0, tzinfo=TZ), 17.0, _middag_thuis,
+                instellingen=lambda t: {"airco_middag_vanaf": "16:00"})
+    eind = datetime(2026, 11, 25, 23, 0, tzinfo=TZ)
+    while huis.nu < eind:
+        klok = huis.nu.strftime("%H:%M")
+        if klok in handgrepen:
+            huis.zet_met_de_hand(*handgrepen[klok])
+        huis.minuut()
+    return huis
+
+
+def test_zelf_aangezet_om_14_16_en_om_vier_uur_toch_naar_21(make_coordinator, hass):
+    """08-12: om 14:16 zette iemand de airco zelf aan op 19 °C; om 16:00 bleef hij op 19."""
+    # om 13:00 zet iemand hem uit, om 14:16 zelf weer aan op 19 °C
+    huis = _met_hand(make_coordinator, hass, {"13:00": ("off", 19.0), "14:16": ("heat", 19.0)})
+    tussendoor = _tussen(huis.log, "13:01", "16:00")
+    assert tussendoor == [], huis.log                                  # tot 16:00 blijft het EMS eraf
+    om_vier = _tussen(huis.log, "16:00", "16:03")
+    assert om_vier and om_vier[0][1:3] == ("heat", 21.0), huis.log
+    assert _tussen(huis.log, "22:00", "22:02")[0][1] == "off", huis.log
+
+
+def test_na_vieren_zelf_ingesteld_blijft_staan_tot_de_vaste_uit(make_coordinator, hass):
+    huis = _met_hand(make_coordinator, hass, {"13:00": ("off", 19.0), "17:00": ("heat", 20.0)})
+    assert _tussen(huis.log, "17:01", "22:00") == [], huis.log           # 20 °C blijft staan
+    uit = _tussen(huis.log, "22:00", "22:02")
+    assert uit and uit[0][1] == "off", huis.log

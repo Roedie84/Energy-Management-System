@@ -26,6 +26,8 @@ sturen.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 import math
 import statistics
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
@@ -200,6 +202,32 @@ def _reden_bij_advies(advies: str | None) -> list[str]:
     return ["gas is nu goedkoper, maar daarvoor gaat de airco niet uit (de cv neemt het niet over)"]
 
 
+def vaste_stap_voorbij(sinds: datetime | None, nu: datetime, stappen_min) -> bool:
+    """v5.280.0 (Ruud 08-12: "Alleen 2"): is er sinds `sinds` een vaste stap
+    van de airco voorbijgekomen (bijvoorbeeld 16:00 naar het dagdoel of de
+    vaste uit)? Dan houdt zelf bedienen op en neemt het EMS het weer over.
+
+    `stappen_min` zijn minuten na middernacht (lokale tijd van `nu`); een
+    stap precies op het moment van zelf bedienen telt niet, een stap op `nu`
+    wel. Ook stappen op tussenliggende dagen tellen.
+    """
+    if sinds is None:
+        return False
+    stappen = sorted({int(m) for m in stappen_min if m is not None and 0 <= int(m) < 24 * 60})
+    if not stappen or nu <= sinds:
+        return False
+    if sinds.tzinfo is not None and nu.tzinfo is not None:
+        sinds = sinds.astimezone(nu.tzinfo)
+    dag = sinds.date()
+    while dag <= nu.date():
+        for m in stappen:
+            moment = datetime(dag.year, dag.month, dag.day, m // 60, m % 60, tzinfo=nu.tzinfo)
+            if sinds < moment <= nu:
+                return True
+        dag += timedelta(days=1)
+    return False
+
+
 def advies_voor_sturing(advies: str | None) -> str | None:
     """Het verwarmingsadvies zoals de airco-sturing het meeweegt.
 
@@ -230,7 +258,8 @@ def besluit(
 
     Volgorde van voorrang:
     1. geen meting                       -> niets
-    2. jullie bedienen hem zelf          -> niets, tot de aanwezigheid verandert
+    2. jullie bedienen hem zelf          -> niets, tot de volgende vaste stap
+                                            (v5.280.0) of de aanwezigheid verandert
     3. nog niet geleerd wanneer of waarop -> niets ("leert nog")
     4. niemand thuis, of iedereen slaapt -> uit, als het EMS hem aanzette
     5. gas is nu goedkoper               -> sinds v5.277.0 geen reden meer
@@ -270,7 +299,7 @@ def besluit(
         return _uitkomst(
             "niets",
             "Jullie bedienen de airco zelf; het EMS blijft eraf tot de "
-            "aanwezigheid verandert.",
+            "volgende vaste stap of tot de aanwezigheid verandert.",
             redenen, doel_c, aanzet_c,
         )
     if aanzet_c is None:

@@ -1819,6 +1819,7 @@ class KlimaatMixin:
             # aanwezigheid verandert - en wat hij nu doet is niet meer van het
             # EMS.
             self._airco_handmatig_bij = self.presence_state
+            self._airco_handmatig_sinds = now
             self.airco_door_ems = False
             # v5.65: en het dagritme leert ervan - zie `airco_ritme`.
             airco_ritme.noteer_bediening(self._airco_ritme(), now, stand, doel_nu)
@@ -1828,6 +1829,7 @@ class KlimaatMixin:
                 ]
         if self._airco_handmatig_bij is not None and self.presence_state != self._airco_handmatig_bij:
             self._airco_handmatig_bij = None
+        self._airco_vaste_stap_ronde(now, stand, doel_nu)
         bakjes = (self.get_airco_kansen_per_bakje() or {}).get("bakjes") or {}
         stand_besluit = "off" if self._airco_op_nachtstand(stand, doel_nu) else stand
         uit = airco_sturing.besluit(
@@ -2043,6 +2045,36 @@ class KlimaatMixin:
             )
         except (TypeError, ValueError):
             return False
+
+    def _airco_vaste_stap_ronde(self, now: datetime, stand: str | None, doel_nu) -> None:
+        """v5.280.0 (Ruud 08-12: "Alleen 2"): zelf bedienen geldt tot de
+        volgende vaste stap (dagdoel vanaf, vaste uit); daarna neemt het EMS
+        het weer over. 08-12 14:16 zette iemand de airco zelf aan op 19 °C en
+        sloeg het EMS de stap van 16:00 naar 21 °C over.
+
+        Het EMS neemt de airco over zoals hij staat: verwarmt hij, dan stelt
+        het EMS hem bij naar het doel van dit moment (zie
+        `_airco_buffer_ronde`); staat hij uit, dan gelden de gewone regels.
+        """
+        if self._airco_handmatig_bij is None or not airco_sturing.vaste_stap_voorbij(
+            getattr(self, "_airco_handmatig_sinds", None), now, self._airco_vaste_stappen(),
+        ):
+            return
+        self._airco_handmatig_bij = None
+        self._airco_handmatig_sinds = None
+        if stand == "heat" and doel_nu is not None:
+            self.airco_door_ems = True
+            self._airco_laatste_ems = {"stand": "heat", "doel": doel_nu, "basis": doel_nu}
+
+    def _airco_vaste_stappen(self) -> list[int]:
+        """De vaste momenten van de airco in minuten na middernacht (v5.280.0):
+        'dagdoel vanaf' (bijvoorbeeld 16:00) en de vaste uit."""
+        return [
+            m for m in (
+                airco_ritme.minuten_uit_klok(self.instelling(CONF_AIRCO_MIDDAG_VANAF, "")),
+                airco_ritme.minuten_uit_klok(self.instelling(CONF_AIRCO_UIT_OM, DEFAULT_AIRCO_UIT_OM)),
+            ) if m is not None
+        ]
 
     def _airco_doel_nu(self, now: datetime) -> float | None:
         """Het doel van dit moment: overdag het ingestelde, anders het geleerde."""

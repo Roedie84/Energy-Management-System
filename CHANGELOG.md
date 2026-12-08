@@ -36247,3 +36247,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.279.0 (08-12-2026)
 - `CONF_MIX_MAX_W` (`mix_lokaal_max_w`, standaard 3000 W, 100-3000) in de opties; `mix_lokaal.max_per_unit()` leest hem; `_start_mix_brug` geeft hem als `max_w` aan `MixBrug`. Vertalingen in strings.json, nl.json en en.json.
 - Tests: grens uit de instelling, handmatig 2 x 2400 W laden en ontladen, uitval van een unit, slimme stand tot 4800 W.
+
+## v5.280.0 (08-12-2026)
+- `airco_sturing.vaste_stap_voorbij(sinds, nu, stappen)`; `klimaat._airco_vaste_stappen()` (airco_middag_vanaf, airco_uit_om). In `_airco_ronde` vervalt handbediening zodra een vaste stap voorbij is; staat de airco op verwarmen, dan neemt het EMS hem over (`airco_door_ems`, `_airco_laatste_ems`) zodat `_airco_buffer_ronde` hem bijstelt naar het dagdoel. Nieuw veld `_airco_handmatig_sinds` (niet bewaard, net als `_airco_handmatig_bij`).
+- Tests: `test_vaste_stap_voorbij`, dagsimulatie 14:16 zelf aan -> 16:00 naar 21, en na 16:00 zelf ingesteld tot de vaste uit.
