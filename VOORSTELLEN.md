@@ -650,9 +650,16 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Hoe gemeten: bedradingstoets en suite groen; attribuut weg na de herstart.
 
 ## L-EMS-091 · extra verbruiker op een stekker is geen defect; uitval omvormer per kalenderweek (classificatie)
-- Status: **gebouwd in v5.278.0** (dagcontrole 08-12) — wacht op installatie en herstart door Ruud.
+- Status: **gebouwd in v5.278.0, actief sinds herstart 08-12 09:05** (v5.279.0); 09-12: geen device_drift-melding meer, omvormer laatste_7_dagen 0 (klopt).
 - Onderbouwing: aandachtspunt "Hoge kast Vermogen mogelijk defect, +119 %" (08-12 00:00). Uurstatistiek: normaal 9,5 W (max nooit boven 12 W); 06-12 15-22 u en 07-12 16-22 u 44-54 W, daarbuiten 9,7 W; 08-12 weer 9,5 W. Een extra apparaat op dezelfde stekker (vermoedelijk verlichting), geen slijtend apparaat. v5.277.1 hielp niet: dit apparaat heeft geen eigen aan-niveau. Daarnaast toonde `omvormer_uitval.laatste_7_dagen` 20 voor 27/28-11 (de laatste zeven dagen MET uitval).
 - Bouw: `_nilm_extra_verbruiker` (geen eigen aan-niveau, normale dag < 15 W, rust binnen mediaan x 1,15 + 1 W -> gebruik; zo'n dag zet de defectmelding uit, CUSUM blijft); uitval: zeven kalenderdagen. 6 nieuwe tests.
 - Verwacht effect: geen "mogelijk defect" op dagen met de avondverbruiker; een stijgende rust blijft melden. Omvormertelling 7 dagen = 0.
 - Hoe gemeten: na de herstart verdwijnt het aandachtspunt Hoge kast op de eerste middernacht met gewone rust; `extra_verbruiker_vandaag` true op avonden met de 45-54 W; `laatste_7_dagen` 0.
 
+
+## L-EMS-092 · prijsmodel-varianten 'kort' uit de code (meetregister nr. 6)
+- Status: **open — wacht op Ruud** (dagcontrole 09-12, besluitdatum nr. 6).
+- Onderbouwing: terugtoets 21 dagen (opzet_scores_ct 09-12): vertraging_ver_gas_kort 6,197 ct en vertraging_ver_gas_kort_kracht 6,270 ct tegen de gekozen opzet vertraging_ver 5,980 ct (3,6 en 4,8 % slechter); sinds de invoering (18-11) nooit gekozen. Ze sturen niets, alleen rekentijd in de dagelijkse terugtoets.
+- Wat: de twee opzetten en `niveau_kort` uit prijsmodel.py halen, met hun tests. Sturing ongewijzigd (de gekozen opzet blijft).
+- Euro: geen direct effect (de varianten worden niet gebruikt). Kanttekening: ook de 'kracht'-varianten (wind, v5.239.0) winnen nu niet (6,163 tegen 5,980); daarover geen besluit nodig, ze staan niet in het meetregister.
+- Meten: na de release opzet_scores_ct zonder de twee kort-sleutels, gekozen opzet ongewijzigd.

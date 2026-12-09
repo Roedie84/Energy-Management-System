@@ -620,3 +620,13 @@ laatste ronde: 07-12 07:40, gemeten t/m 07-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 08-12 07:30, gemeten t/m 08-12 06:45
+
+## 09-12 06:45 · dagcontrole (08-12 06:45 t/m 09-12 06:45; v5.279.0 actief sinds 08-12 09:05, v5.280.0 geïnstalleerd en wacht op herstart)
+- 08-12: 07:00 bijgeladen tot 98 % (32,4 ct), vastgehouden tot 15:45 (huis op 37-54 ct van het net), verkocht 15:45-18:45 op 55-56 ct (2,23 kWh export uit accu), leeg 19:00-23:15 (net 36-55 ct), nacht 23:30-23:45 + 03:15-06:15 5,90 kWh op 30-33 ct naar 97 %.
+- Achteraf (DP in SoC-%, laden 0,0675/0,0702, ontladen 0,0586 kWh/%, slijtage 4,22 ct): werkelijk € 0,57, optimum € 0,66 -> **gemist € 0,09, 0 FOUT, 0 PECH**; zelfde verkoop- en laadkwartieren. Regels c: niets.
+- Voorlopig (open): 09-12 heeft vlakke prijzen (33-41 ct), het plan houdt 97 % vast voor 10-12 (verwachting piek 66-69 ct, nacht 10-12 26-27 ct). Of laden op 32 ct beter op 10-12 's nachts had gekund blijkt na ~13:00 (prijzen 10-12): morgen beoordelen.
+- Meetregister: nr. 5 -> vaste bewaking (20 d -4,6 ct, maar zonder de schokdagen 03/04-12 -1,5 ct en laatste 5 d +1,5 ct; 20 d gemist samen € 2,43 zonder eindprijs-FOUT); nr. 6 -> voorstel L-EMS-092 ('kort' 6,20/6,27 tegen gekozen 5,98 ct); nr. 19 08-12 +3,3 % (8,40 -> 8,68 kWh), plan 09-12 bewaard (8,12 kWh).
+- PV-plan 10 d -14,0 % (12,0 tegen 10,3 kWh, 0,17 kWh/d, december); 30 d -2,5 %. Omvormer 0 (sinds 28-11). Opdrachten 29/29. Planvolging 08-12 83,3 %. Terugval 0. Zonneplan-kostensensoren 00:00 kort weg (buffer).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 09-12 07:30, gemeten t/m 09-12 06:45
