@@ -23520,6 +23520,12 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             samenvatting = self.get_quarter_plan_summary(now, tot=middernacht)
             if not samenvatting.get("beschikbaar"):
                 return
+            # v5.280.1: de laagste stand telt vanaf de opname, net als
+            # de dagtellers hieronder. Dagcontrole 10-12: 09-12 "accu
+            # zakte naar 22% terwijl 97% was voorspeld" - de 22% was de
+            # stand om 00:00, vóór de nachtlading; het plan van 08:00
+            # ging over de rest van de dag (laagste werkelijk 67%).
+            self.laagste_soc_vandaag_procent = None
             self.plan_snapshot = {
                 "datum": vandaag.isoformat(),
                 "opgenomen_om": now.strftime("%H:%M"),
@@ -23576,7 +23582,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         # ochtend die met uitstellen begint. Juist dán zakt de accu het
         # diepst, dus juist dán zou de laagste stand niet gemeten zijn.
         soc = self.accustand_procent()
-        if soc is not None:
+        opname_vandaag = (self.plan_snapshot or {}).get("datum") == vandaag.isoformat()
+        if soc is not None and opname_vandaag:
             if (
                 self.laagste_soc_vandaag_procent is None
                 or soc < self.laagste_soc_vandaag_procent

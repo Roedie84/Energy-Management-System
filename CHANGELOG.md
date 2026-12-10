@@ -36251,3 +36251,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.280.0 (08-12-2026)
 - `airco_sturing.vaste_stap_voorbij(sinds, nu, stappen)`; `klimaat._airco_vaste_stappen()` (airco_middag_vanaf, airco_uit_om). In `_airco_ronde` vervalt handbediening zodra een vaste stap voorbij is; staat de airco op verwarmen, dan neemt het EMS hem over (`airco_door_ems`, `_airco_laatste_ems`) zodat `_airco_buffer_ronde` hem bijstelt naar het dagdoel. Nieuw veld `_airco_handmatig_sinds` (niet bewaard, net als `_airco_handmatig_bij`).
 - Tests: `test_vaste_stap_voorbij`, dagsimulatie 14:16 zelf aan -> 16:00 naar 21, en na 16:00 zelf ingesteld tot de vaste uit.
+
+## v5.280.1 (10-12-2026)
+- Plantoetsing: `laagste_soc_vandaag_procent` telt alleen nog als er een opname van vandaag is (`plan_snapshot.datum`), en gaat bij de opname terug op None. Voorheen telde hij vanaf de dagwissel, terwijl het plan pas vanaf de opname (08:00) loopt; 09-12 gaf dat "accu zakte naar 22% terwijl 97% was voorspeld" met de 22 % van 00:00, voor de nachtlading (dagcontrole 10-12). Alleen rapportage.
+- Tests: `tests/test_v5280_1_laagste_soc_vanaf_opname.py` (3).

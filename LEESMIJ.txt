@@ -1,3 +1,10 @@
+v5.280.1 (10-12-2026)
+- Plantoetsing: de laagste accustand van de dag telt nu vanaf het moment
+  dat het plan wordt vastgelegd (08:00), net als zon en import. Op 09-12
+  meldde hij "accu zakte naar 22% terwijl 97% was voorspeld"; die 22 %
+  was de stand om middernacht, voor de nachtlading. Alleen rapportage,
+  de sturing is ongewijzigd.
+
 v5.280.0 (08-12-2026)
 - Airco: zelf bedienen geldt nu tot de volgende vaste stap (dagdoel vanaf,
   bijvoorbeeld 16:00, en de vaste uit om 22:00), of tot de aanwezigheid
