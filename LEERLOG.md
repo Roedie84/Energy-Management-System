@@ -630,3 +630,15 @@ laatste ronde: 08-12 07:30, gemeten t/m 08-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 09-12 07:30, gemeten t/m 09-12 06:45
+
+## 10-12 06:45 · dagcontrole (09-12 06:45 t/m 10-12 06:45; v5.280.0 actief, v5.280.1 uitgebracht)
+- 09-12: 97 % vastgehouden in een vlakke dag (33-39 ct, huis van het net), verkocht 17:15-17:45 op 40,2-40,8 ct (de duurste kwartieren; 1,80 kWh uit, 1,02 export), daarna 66-67 % vastgehouden; nacht 09/10-12 niet geladen (30-36 ct).
+- Achteraf (DP in SoC-%, laden 0,0675/0,0702, ontladen 0,0586 kWh/%, slijtage 4,22 ct, eind >= 66 %): werkelijk € 0,68, optimum € 0,66 -> **gemist € 0,00, 0 FOUT, 0 PECH**. Regels c: niets. Open punt van 09-12 afgerond: de nachtlading op 30-33 ct was niet duurder dan de nacht erna (30-36 ct).
+- Voorlopig (open): 10-12 bleek vlak (verwacht gem. 46,1 ct, echt 34,6; plan 06:00 houdt 66 % de hele dag) en de 3,2 kWh wachten op 11-12 (verwachte avondpiek 51,9 ct). Beoordelen zodra de prijzen van 11-12 er zijn.
+- **v5.280.1** (rapportage, L-EMS-093): plantoetsing 09-12 "accu zakte naar 22 % terwijl 97 % voorspeld" telde de stand van 00:00 mee; laagste SoC telt nu vanaf de opname. Suite 7427 groen (3 nieuwe tests), workflow groen.
+- Meetregister nr. 19: 09-12 -7,5 % (8,12 -> 7,51 kWh), geen euro-gevolg; plan 10-12 bewaard (7,96 kWh). Prijsmodel kiest nu opzet 'basis' (6,19 ct); 'kort' 6,58/6,57 blijft slechter (L-EMS-092 ongewijzigd).
+- PV-plan 10 d -13,5 % (12,1 tegen 10,4 kWh, 0,17 kWh/d, december); 30 d -4,1 %. Omvormer 0. Opdrachten 5/5. Terugval 0. EnergyZero (2e prijsbron) sinds 09-12 17:39 onbereikbaar (externe dienst; Zonneplan werkt). Zendure-integratie 25 verbindingsfouten 09/10-12 (o.a. DNS-uitval 00:09), opdrachten wel gevolgd.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 10-12 07:00, gemeten t/m 10-12 06:45
+

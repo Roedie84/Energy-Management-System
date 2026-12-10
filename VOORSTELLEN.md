@@ -663,3 +663,11 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Wat: de twee opzetten en `niveau_kort` uit prijsmodel.py halen, met hun tests. Sturing ongewijzigd (de gekozen opzet blijft).
 - Euro: geen direct effect (de varianten worden niet gebruikt). Kanttekening: ook de 'kracht'-varianten (wind, v5.239.0) winnen nu niet (6,163 tegen 5,980); daarover geen besluit nodig, ze staan niet in het meetregister.
 - Meten: na de release opzet_scores_ct zonder de twee kort-sleutels, gekozen opzet ongewijzigd.
+
+## L-EMS-093 · plantoetsing: laagste accustand telt vanaf de opname (rapportage)
+- Status: **gebouwd v5.280.1** (dagcontrole 10-12; zelf te bouwen: rapportage). Suite 7427 groen, `test_v5280_1_laagste_soc_vanaf_opname.py` (3).
+- Onderbouwing: plantoetsing 09-12 "Afwijking: zon +34%, accu zakte naar 22% terwijl 97% was voorspeld". Dagverloop: 22-23 % was 00:00-03:00, voor de nachtlading; het plan van de opname (08:00) liep vanaf 97 %, laagste werkelijk daarna 67 %. `laagste_soc_vandaag_procent` telde vanaf de dagwissel, de dagtellers van zon en import al sinds v1.37.2 vanaf de opname.
+- Bouw: laagste stand alleen bijhouden met een opname van vandaag; bij de opname terug op None.
+- Verwacht effect: geen valse 'accu zakte'-oordelen na een nachtlading; een echte daling na 08:00 blijft gemeld.
+- Hoe gemeten: na installatie de plantoetsing van de eerste volle dag nakijken (laagste werkelijk >= stand bij 08:00 of een echte daling).
+
