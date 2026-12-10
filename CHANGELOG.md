@@ -36255,3 +36255,8 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.280.1 (10-12-2026)
 - Plantoetsing: `laagste_soc_vandaag_procent` telt alleen nog als er een opname van vandaag is (`plan_snapshot.datum`), en gaat bij de opname terug op None. Voorheen telde hij vanaf de dagwissel, terwijl het plan pas vanaf de opname (08:00) loopt; 09-12 gaf dat "accu zakte naar 22% terwijl 97% was voorspeld" met de 22 % van 00:00, voor de nachtlading (dagcontrole 10-12). Alleen rapportage.
 - Tests: `tests/test_v5280_1_laagste_soc_vanaf_opname.py` (3).
+
+## v5.281.0 (10-12-2026)
+- `mix_brug._gewenst`: in de slimme standen geeft een ontbrekende meterwaarde (`_meter_monster()` None) nu 0.0 in plaats van None, zodat `_stuur_bij` de units op 0 W zet. Nieuwe velden `_meter_weg` en `meter_weg_keren` (ook in de attributen); bij terugkeer van de meter begint de regeling opnieuw (`_stabiel_t`). Eén foutregel per uitval.
+- `prijsverwachting.verbruik_dagtype(dag)`: weekend of feestdag -> "weekend". Gebruikt in de opstart van het dagtypeprofiel, `_finalize_hourly_bucket` en `verbruik_uur_kw`.
+- Tests: `test_zonder_meterwaarde_gaan_de_units_naar_0_w` (laden en ontladen, 2 units, meter terug), `test_zonder_meterwaarde_doet_handmatig_niets_anders` (vervangt `test_zonder_meterwaarde_blijft_de_opdracht_staan`); `tests/test_v5281_feestdag_verbruik.py` (3).

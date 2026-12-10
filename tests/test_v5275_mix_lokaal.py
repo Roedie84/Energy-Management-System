@@ -441,17 +441,40 @@ def test_na_een_herstart_regelt_een_slimme_stand_meteen_weer(monkeypatch):
     assert abs(h.meter) < 20
 
 
-def test_zonder_meterwaarde_blijft_de_opdracht_staan(monkeypatch):
-    h = Huis(monkeypatch, 1)
+@pytest.mark.parametrize("verbruik", [1000.0, -1500.0])
+def test_zonder_meterwaarde_gaan_de_units_naar_0_w(monkeypatch, verbruik):
+    """v5.281.0 (akkoord Ruud 10-12): valt de meter weg, dan niet doorgaan op
+    de laatste opdracht (ontladen naar het net of laden uit het net), maar 0 W."""
+    h = Huis(monkeypatch, 2)
     h.rond()
     h.doe(h.brug.async_zet_stand(ml.STAND_SLIM))
-    h.verbruik = 1000.0
-    h.rond(6)
-    schrijf = h.brug.schrijfacties
+    h.verbruik = verbruik
+    h.rond(8)
+    assert abs(sum(m.netto for m in h.mixen.values())) > 500
+    echte = h.brug._coordinator.p1_regeldoel_entity_id
     h.brug._coordinator.p1_regeldoel_entity_id = "sensor.bestaat_niet"
-    h.verbruik = 2500.0
-    h.rond(5)
-    assert h.brug.schrijfacties == schrijf
+    h.rond(3)
+    assert all(abs(m.netto) < 1 for m in h.mixen.values())
+    assert h.brug.attributen()["meter_weg"] is True
+    assert h.brug.meter_weg_keren == 1
+    schrijf = h.brug.schrijfacties
+    h.rond(5)                                               # blijft 0 W, niet elke ronde schrijven
+    assert h.brug.schrijfacties == schrijf and h.brug.meter_weg_keren == 1
+    # De meter is terug: de regeling pakt het weer op.
+    h.brug._coordinator.p1_regeldoel_entity_id = echte
+    h.rond(10)
+    assert h.brug.attributen()["meter_weg"] is False
+    assert abs(h.meter) < 20
+
+
+def test_zonder_meterwaarde_doet_handmatig_niets_anders(monkeypatch):
+    h = Huis(monkeypatch, 1)
+    h.rond()
+    h.doe(h.brug.async_zet_stand(ml.STAND_HANDMATIG))
+    h.doe(h.brug.async_zet_handmatig(800.0))
+    h.brug._coordinator.p1_regeldoel_entity_id = "sensor.bestaat_niet"
+    h.rond(3)
+    assert h.brug.meter_weg_keren == 0
 
 
 def test_relais_krijgt_rust_tussen_laden_en_ontladen(monkeypatch):

@@ -100,6 +100,9 @@ class MixBrug:
         # De regeling gebruikt elke meterwaarde één keer, en na een grote stap
         # pas weer een waarde van nadat de units waren aangekomen.
         self._monster_t = float("-inf")
+        # v5.281.0: meter weggevallen -> units op 0 W (zie _gewenst).
+        self._meter_weg = False
+        self.meter_weg_keren = 0
         self._stabiel_t = float("-inf")
         self._bezig_sinds: float | None = None
 
@@ -423,7 +426,20 @@ class MixBrug:
                 return None
             monster = self._meter_monster()
             if monster is None:
-                return None
+                # v5.281.0 (akkoord Ruud 10-12): zonder verse meterwaarde (P1
+                # en sensor ouder dan een minuut) niet doorgaan op de laatste
+                # opdracht, maar de units op 0 W. Anders kan 4800 W ontladen
+                # ongemerkt naar het net gaan, of laden uit het net blijven.
+                if not self._meter_weg:
+                    self._meter_weg = True
+                    self.meter_weg_keren += 1
+                    self._noteer_fout("meter", "geen verse meterwaarde: units op 0 W")
+                self._bezig_sinds = None
+                return 0.0
+            if self._meter_weg:
+                # De meter is terug: opnieuw beginnen vanaf 0 W.
+                self._meter_weg = False
+                self._stabiel_t = time.monotonic()
             meter_w, gemeten_t = monster
             nu = time.monotonic()
             if self._bezig_sinds is not None:
@@ -575,6 +591,8 @@ class MixBrug:
             "regelt_op": (f"P1-meter rechtstreeks ({self.p1_adres})" if self._p1_vers() is not None
                           else self._meter_entity),
             "p1_metingen": self.p1_metingen,
+            "meter_weg": self._meter_weg,
+            "meter_weg_keren": self.meter_weg_keren,
             "meter_w": self._meter_w(),
             "schrijfacties": self.schrijfacties,
             "laatste_fouten": list(self.fouten[-5:]),

@@ -64,6 +64,7 @@ from homeassistant.helpers.storage import Store
 from . import slimme_bronnen, planvolging, dipplan
 from . import thuiskomst as thuiskomst_mod
 from . import witgoedplanning
+from .prijsverwachting import verbruik_dagtype
 from . import witgoedprofiel
 from . import waterkosten
 from . import kalibratie_plan as kalibratie_plan_mod
@@ -2615,7 +2616,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             for (day, hour), values in by_day_hour.items():
                 if not values:
                     continue
-                soort = "weekend" if day.weekday() >= 5 else "werkdag"
+                soort = verbruik_dagtype(day)
                 per_dagtype.setdefault(f"{soort}-{hour}", []).append(
                     round((sum(values) / len(values)) / 1000, 4)
                 )
@@ -19525,8 +19526,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             # Gevraagd: "Misschien eerst integreren totdat ze daadwerkelijk
             # gaan meebewegen? Dus een extra onzichtbaar tabblad waar
             # waardes zichtbaar zijn hoe betrouwbaar etc."
-            dag = (moment or dt_util.now()).weekday()
-            soort = "weekend" if dag >= 5 else "werkdag"
+            # v5.281.0: een feestdag telt als weekend.
+            soort = verbruik_dagtype((moment or dt_util.now()).date())
             sleutel = f"{soort}-{self._current_tracked_hour}"
             reeks = self.daytype_consumption_profile.setdefault(sleutel, [])
             reeks.append(round(avg_power_kw, 4))
@@ -19578,7 +19579,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         wat de reserve met één profiel misrekent op € 0,21 per dag. Ook hier
         het gemiddelde (energiesom, v5.74).
         """
-        soort = "weekend" if moment.weekday() >= 5 else "werkdag"
+        soort = verbruik_dagtype(moment.date())  # v5.281.0: feestdag = weekend
         # v5.226.0: 1.461 aanroepen per ronde voor hooguit 48 uitkomsten.
         return self._per_ronde(
             ("verbruik_uur", soort, hour), lambda: self._bereken_verbruik_uur_kw(soort, hour)

@@ -798,6 +798,12 @@ def vrije_dag(dag: date) -> bool:
     return dag in feestdagen(dag.year)
 
 
+def verbruik_dagtype(dag: date) -> str:
+    """Het dagtype voor het verbruiksprofiel (v5.281.0, akkoord Ruud 10-12):
+    een feestdag telt als weekend, net als bij de prijzen."""
+    return "weekend" if dag.weekday() >= 5 or vrije_dag(dag) else "werkdag"
+
+
 #: De gassprong: de gasprijs van de dag tegen het gemiddelde van zoveel dagen ervoor.
 GAS_DAGEN = 7
 

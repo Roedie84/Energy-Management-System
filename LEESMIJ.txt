@@ -1,3 +1,17 @@
+v5.281.0 (10-12-2026)
+- SolarFlow Mix: valt de meter weg (P1 en de sensor in Home Assistant
+  langer dan een minuut zonder verse waarde), dan gaan de units in de
+  slimme stand naar 0 W. Voorheen bleven ze doen wat ze het laatst
+  moesten doen, bijvoorbeeld 4800 W ontladen naar het net. Komt de meter
+  terug, dan regelt de brug weer vanaf 0 W. De handmatige stand blijft
+  zoals hij was. Bij het stoppen van Home Assistant gingen de units al
+  naar 0 W.
+- Verbruiksprofiel: een feestdag telt als weekenddag, net als bij de
+  prijsverwachting. Voorheen telde bijvoorbeeld eerste kerstdag op een
+  vrijdag als werkdag.
+- Akkoord Ruud 10-12 (ideeen uit ZEPHYR naast het EMS gelegd; slijtage
+  bij laden uit het net zat er al in).
+
 v5.280.1 (10-12-2026)
 - Plantoetsing: de laagste accustand van de dag telt nu vanaf het moment
   dat het plan wordt vastgelegd (08:00), net als zon en import. Op 09-12
