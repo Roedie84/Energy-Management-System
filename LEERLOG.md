@@ -652,3 +652,13 @@ laatste ronde: 10-12 07:00, gemeten t/m 10-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, opdrachten 10-12 (telling na herstart opnieuw).
 
 laatste ronde: 11-12 07:05, gemeten t/m 11-12 06:45
+
+## 12-12 06:45 · dagcontrole (11-12 06:45 t/m 12-12 06:45; v5.281.0 actief)
+- 11-12: 82 % vastgehouden in een vlakke dag (31-39 ct), zon 82 -> 89 % opgeslagen, verkocht 16:45/17:45/18:45/19:00 op 39,1 ct (duurste kwartieren) naar 51 %, 12-12 00:00 nog 51 -> 40 % op 39,1 ct; 40 % vastgehouden voor 12-12 08:45-09:15 (39,2-39,7 ct). Nacht 11/12-12 niet geladen (33-37 ct).
+- Achteraf (DP in SoC-%, laden 0,0675/0,0702, ontladen 0,0586 kWh/%, slijtage 4,22 ct, eind >= 40 %): model-werkelijk € -0,84 (meter -0,79), optimum € -0,86 -> **gemist € 0,02, 0 FOUT, 0 PECH** (verschil: 0,5 kWh zon opgeslagen op 31-36 ct). Regels c: niets.
+- Open punt 11-12 afgerond: laadverhouding nacht 10/11-12 0,0755 kWh/% ligt binnen de spreiding van de nachtblokken 03..09-12 (0,058-0,079); geen meetfout aantoonbaar. Ontladen 11-12 0,057 kWh/% (model 0,0586).
+- Meetregister nr. 19: 11-12 +14,8 % (7,30 -> 8,38 kWh), geen euro-gevolg; plan 12-12 bewaard (5,92 kWh). Reeks wisselt van teken; besluit 18-12.
+- PV-plan 10 d -8,6 % (12,2 tegen 11,1 kWh, 0,11 kWh/d, december); 29 d -1,0 %. Omvormer 0. Opdrachten 10/10. Planvolging 11-12 86,5 %. Terugval 0. Zonneplan-kostensensoren 00:00 kort weg (buffer).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 12-12 07:00, gemeten t/m 12-12 06:45
