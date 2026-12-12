@@ -697,3 +697,40 @@ def weg_keuze(
         f"uit is goedkoper (€ {kosten_uit:.2f} tegen € {kosten_vast:.2f} voor "
         f"vasthouden op {vast_c:.0f} °C)"
     ))
+
+
+def wacht_op_beneden(
+    uit: dict,
+    *,
+    ochtend: bool,
+    airco_verwarmt: bool,
+    ingesteld: bool,
+    beneden_gezien: bool,
+    vaste_ochtend: bool,
+) -> dict:
+    """'s Ochtends de airco pas aanzetten na beweging beneden (v5.282.0).
+
+    Ruud 12-12: "Waarom ging de airco vanmorgen aan?" - een wc-bezoek boven
+    om 06:49 beeindigde de nacht en de airco ging verwarmen, terwijl er tot
+    07:20 niemand beneden kwam. Alleen het AANZETTEN 's ochtends wacht; een
+    airco die al verwarmt, uitzetten, en een ingestelde werkdagochtend
+    (die juist vooraf opwarmt) blijven zoals ze waren. Zonder ingestelde
+    sensoren beneden verandert er niets.
+    """
+    if (
+        not ingesteld
+        or not ochtend
+        or airco_verwarmt
+        or vaste_ochtend
+        or beneden_gezien
+        or uit.get("actie") != "verwarmen"
+    ):
+        return uit
+    redenen = list(uit.get("redenen") or []) + ["nog geen beweging beneden"]
+    return dict(
+        uit,
+        actie="niets",
+        redenen=redenen,
+        redenen_tekst=" · ".join(redenen),
+        tekst="Er is boven iemand wakker, maar nog niemand beneden; de airco wacht tot er beneden beweging is.",
+    )

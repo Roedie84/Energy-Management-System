@@ -1,3 +1,13 @@
+v5.282.0 (12-12-2026)
+- Airco: 's ochtends gaat de airco pas aan na beweging beneden. Nieuwe
+  instelling "Bewegingssensoren en deuren beneden". Op 12-12 zette een
+  wc-bezoek boven (overloop 06:49) de airco aan, terwijl er tot 07:20
+  niemand beneden kwam. Beweging boven telt nog wel voor de aanwezigheid.
+  Een airco die al verwarmt blijft verwarmen, uitzetten werkt zoals
+  voorheen, en een ingestelde werkdagochtend warmt nog steeds vooraf op.
+  Zonder ingestelde sensoren beneden verandert er niets.
+- Akkoord Ruud 12-12.
+
 v5.281.0 (10-12-2026)
 - SolarFlow Mix: valt de meter weg (P1 en de sensor in Home Assistant
   langer dan een minuut zonder verse waarde), dan gaan de units in de

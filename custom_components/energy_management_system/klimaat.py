@@ -51,6 +51,7 @@ from .const import (
     CONF_AIRCO_CLIMATE_ENTITY,
     CONF_AIRCO_POWER_SENSOR,
     CONF_AIRCO_RAAM_ENTITIES,
+    CONF_AIRCO_BENEDEN_ENTITIES,
     CONF_AIRCO_COP_BIJ_7C,
     CONF_AIRCO_COP_PER_GRAAD,
     CONF_AIRCO_EXTERN_ENTITY,
@@ -1875,6 +1876,7 @@ class KlimaatMixin:
                 uit, actie="niets", redenen=redenen, redenen_tekst=" · ".join(redenen),
                 tekst="Een eigen automatisering bedient de airco; het EMS wacht tot die klaar is.",
             )
+        uit = self._airco_beneden_ronde(now, uit, stand_besluit)
         # v5.195.0: niet kort schakelen (vóór de raamregel: een open raam gaat voor)
         uit = airco_sturing.niet_kort_schakelen(uit, getattr(self, "_airco_geschakeld", None), now)
         # v5.77: als laatste - een raam open en de airco gaat nooit aan.
@@ -1943,6 +1945,47 @@ class KlimaatMixin:
             duur = (now - gewijzigd).total_seconds()
             sinds = duur if sinds is None else max(sinds, duur)
         return sinds
+
+    def _airco_beneden_gezien(self, now: datetime) -> bool:
+        """Was er vanochtend (vanaf 04:00) beweging beneden? (v5.282.0)
+
+        Uit de live bewegingen (`_beweging_per_sensor`), plus een sensor
+        beneden die nu aan staat. Na een herstart is de lijst leeg: dan
+        wacht de airco tot de volgende beweging beneden.
+        """
+        sensoren = self.config.get(CONF_AIRCO_BENEDEN_ENTITIES) or []
+        if isinstance(sensoren, str):
+            sensoren = [sensoren]
+        begin = now.replace(
+            hour=airco_ritme.OCHTEND_VAN // 60, minute=airco_ritme.OCHTEND_VAN % 60,
+            second=0, microsecond=0,
+        )
+        gezien = getattr(self, "_beweging_per_sensor", None) or {}
+        for entiteit in sensoren:
+            moment = gezien.get(entiteit)
+            if moment is not None and moment >= begin:
+                return True
+            toestand = self.hass.states.get(entiteit)
+            if toestand is not None and str(toestand.state).lower() in ("on", "true"):
+                return True
+        return False
+
+    def _airco_beneden_ronde(self, now: datetime, uit: dict, stand: str | None) -> dict:
+        """'s Ochtends pas aan na beweging beneden (v5.282.0, Ruud 12-12)."""
+        sensoren = self.config.get(CONF_AIRCO_BENEDEN_ENTITIES) or []
+        if not sensoren or uit.get("actie") != "verwarmen":
+            return uit
+        vast = (self._airco_ritme().get("vast_ochtend") or {}).get(
+            airco_ritme.dagsoort(now.date())
+        )
+        return airco_sturing.wacht_op_beneden(
+            uit,
+            ochtend=airco_ritme.is_ochtend(now),
+            airco_verwarmt=stand == "heat",
+            ingesteld=True,
+            beneden_gezien=self._airco_beneden_gezien(now),
+            vaste_ochtend=bool(vast),
+        )
 
     def _airco_ritme(self) -> dict:
         """Het geleerde dagritme, altijd in een bruikbare vorm (v5.65)."""

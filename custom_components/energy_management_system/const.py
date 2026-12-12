@@ -8104,6 +8104,12 @@ P1_HISTORIE_MIN_METINGEN = 12
 # sensor mag de airco niet blokkeren), maar staat wel in de redenen. Leeg =
 # geen blokkade.
 CONF_AIRCO_RAAM_ENTITIES = "airco_raam_entities"
+# v5.282.0 (Ruud 12-12, akkoord): 's ochtends gaat de airco pas aan na
+# beweging BENEDEN. Op 12-12 zette een wc-bezoek boven (overloop 06:49) de
+# airco aan, terwijl er tot 07:20 niemand beneden kwam. Deze sensoren (en
+# deuren) zijn beneden; leeg = zoals voorheen (elke beweging telt). Een
+# ingestelde werkdagochtend (warm om) gaat voor: die warmt juist vooraf op.
+CONF_AIRCO_BENEDEN_ENTITIES = "airco_beneden_entities"
 # v5.78: zo lang mag een raam open staan voor het EMS een door hem aangezette
 # airco uitzet (gelijk met de HA-automatisering, Ruud 10-10).
 AIRCO_RAAM_UITSTEL_S = 300

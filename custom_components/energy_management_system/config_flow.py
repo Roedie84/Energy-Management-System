@@ -79,6 +79,7 @@ from .const import (
     CONF_AIRCO_NACHT_C,
     CONF_AIRCO_WEG_C,
     CONF_AIRCO_RAAM_ENTITIES,
+    CONF_AIRCO_BENEDEN_ENTITIES,
     DEFAULT_AIRCO_UIT_OM,
     CONF_SLAAPKAMER_CLIMATE_ENTITY,
     BATTERY_COOLING_OPPORTUNITY_MIN_C,
@@ -684,6 +685,13 @@ def _schema(defaults: dict | None = None) -> vol.Schema:
             vol.Optional(
                 CONF_AIRCO_RAAM_ENTITIES,
                 default=defaults.get(CONF_AIRCO_RAAM_ENTITIES, []),
+            ): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
+            ),
+            # v5.282.0: 's ochtends pas aan na beweging beneden.
+            vol.Optional(
+                CONF_AIRCO_BENEDEN_ENTITIES,
+                default=defaults.get(CONF_AIRCO_BENEDEN_ENTITIES, []),
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
             ),

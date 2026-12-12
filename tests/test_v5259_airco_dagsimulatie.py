@@ -417,3 +417,55 @@ def test_na_vieren_zelf_ingesteld_blijft_staan_tot_de_vaste_uit(make_coordinator
     assert _tussen(huis.log, "17:01", "22:00") == [], huis.log           # 20 °C blijft staan
     uit = _tussen(huis.log, "22:00", "22:02")
     assert uit and uit[0][1] == "off", huis.log
+
+
+# --- v5.282.0 (Ruud 12-12, akkoord): 's ochtends pas aan na beweging beneden ---
+
+BENEDEN = ["binary_sensor.beweging_woonkamer_presence", "binary_sensor.beweging_gang_presence"]
+
+
+def _zaterdag_12_12(make_coordinator, hass, beneden):
+    """Za 12-12: om 06:49 boven wakker (wc), pas om 07:20 iemand beneden."""
+    def aanwezig(t):
+        m = t.hour * 60 + t.minute
+        return "slaapt" if m < 6 * 60 + 49 else "thuis"
+
+    def instellingen(t):
+        m = t.hour * 60 + t.minute
+        if m == 7 * 60 + 20:
+            huis.c._beweging_per_sensor["binary_sensor.beweging_woonkamer_presence"] = t
+        return {"airco_beneden_entities": BENEDEN} if beneden else None
+
+    huis = Huis(make_coordinator, hass, datetime(2026, 12, 12, 6, 0, tzinfo=TZ), 18.0, aanwezig,
+                instellingen=instellingen)
+    huis.c._beweging_per_sensor = {"binary_sensor.hue_motion_sensor_1_beweging": datetime(2026, 12, 12, 6, 49, tzinfo=TZ)}
+    huis.c.get_airco_kansen_per_bakje = lambda: {
+        "bakjes": {"18.0": {"probability_percent": 80, "richting": "verwarmen", "voldoende_data": True}}
+    }
+    return huis.speel_tot(datetime(2026, 12, 12, 8, 0, tzinfo=TZ))
+
+
+def test_zonder_sensoren_beneden_gaat_hij_bij_wakker_boven_aan(make_coordinator, hass, monkeypatch):
+    from custom_components.energy_management_system import airco_ritme
+    monkeypatch.setattr(airco_ritme, "ochtend_kans", lambda *a, **k: {"kans_procent": 90, "voldoende": True})
+    huis = _zaterdag_12_12(make_coordinator, hass, beneden=False)
+    assert huis.log and huis.log[0][0] < "07:00" and huis.log[0][1] == "heat", huis.log
+
+
+def test_met_sensoren_beneden_pas_aan_als_er_iemand_beneden_is(make_coordinator, hass, monkeypatch):
+    from custom_components.energy_management_system import airco_ritme
+    monkeypatch.setattr(airco_ritme, "ochtend_kans", lambda *a, **k: {"kans_procent": 90, "voldoende": True})
+    huis = _zaterdag_12_12(make_coordinator, hass, beneden=True)
+    assert huis.log and huis.log[0][0] == "07:20" and huis.log[0][1] == "heat", huis.log
+
+
+def test_de_werkdagochtend_warmt_nog_steeds_vooraf_op(make_coordinator, hass):
+    """Een ingestelde werkdagochtend (06:30, warm om 07:00) wacht niet op beneden."""
+    def instellingen(t):
+        return {"airco_beneden_entities": BENEDEN}
+    huis = Huis(make_coordinator, hass, datetime(2026, 11, 25, 4, 0, tzinfo=TZ), 17.0,
+                lambda t: "slaapt" if t.hour * 60 + t.minute < 6 * 60 + 15 else "thuis",
+                instellingen=instellingen)
+    huis.c._beweging_per_sensor = {}
+    huis.speel_tot(datetime(2026, 11, 25, 7, 30, tzinfo=TZ))
+    assert huis.log and huis.log[0][1] == "heat" and huis.log[0][0] <= "06:31", huis.log

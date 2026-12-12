@@ -641,6 +641,7 @@ VLUCHTIG_MET_REDEN = {
     "_airco_laatst_gezien": "de stand van de vorige ronde",
     "_airco_handmatig_bij": "handmatig geldt tot de aanwezigheid verandert",
     "_airco_handmatig_sinds": "hoort bij _airco_handmatig_bij, dat ook niet bewaard wordt",
+    "_beweging_per_sensor": "live bewegingen van vanochtend; na een herstart wacht de airco op de volgende beweging beneden (v5.282.0)",
     "airco_automaat_aan": "wordt hersteld door de schakelaar zelf",
     # v5.25: het spaarplan van deze ronde; elke ronde opnieuw berekend.
     "last_spaarplan": "wordt elke ronde opnieuw berekend",

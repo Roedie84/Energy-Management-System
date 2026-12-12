@@ -2071,6 +2071,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         self.last_heavy_load_source: str | None = None
         self.last_steelstofzuiger_action: str | None = None
         self.last_motion_at: datetime | None = None
+        # v5.282.0: laatste beweging per sensor (airco wacht 's ochtends op beneden)
+        self._beweging_per_sensor: dict[str, datetime] = {}
         self.last_bedtime_motion_at: datetime | None = None
         self.last_fietsladers_action: str | None = None
         self.last_batterijlader_action: str | None = None
@@ -9629,6 +9631,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             return
 
         now = dt_util.now()
+        self._beweging_per_sensor[entity_id] = now
         self._meld_beweging_bij_vakantie(now, [entity_id])
         if not self._beweging_telt(now, [entity_id]):
             # v5.106.0: het huis staat op "weg" en dit is (nog) geen

@@ -36260,3 +36260,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - `mix_brug._gewenst`: in de slimme standen geeft een ontbrekende meterwaarde (`_meter_monster()` None) nu 0.0 in plaats van None, zodat `_stuur_bij` de units op 0 W zet. Nieuwe velden `_meter_weg` en `meter_weg_keren` (ook in de attributen); bij terugkeer van de meter begint de regeling opnieuw (`_stabiel_t`). Eén foutregel per uitval.
 - `prijsverwachting.verbruik_dagtype(dag)`: weekend of feestdag -> "weekend". Gebruikt in de opstart van het dagtypeprofiel, `_finalize_hourly_bucket` en `verbruik_uur_kw`.
 - Tests: `test_zonder_meterwaarde_gaan_de_units_naar_0_w` (laden en ontladen, 2 units, meter terug), `test_zonder_meterwaarde_doet_handmatig_niets_anders` (vervangt `test_zonder_meterwaarde_blijft_de_opdracht_staan`); `tests/test_v5281_feestdag_verbruik.py` (3).
+
+## v5.282.0 (12-12-2026)
+- `CONF_AIRCO_BENEDEN_ENTITIES` (`airco_beneden_entities`, binary_sensor, meerdere) in de opties en vertalingen. `airco_sturing.wacht_op_beneden()`: 's ochtends (04:00-11:00) wordt "verwarmen" op een airco die nog niet verwarmt "niets" zolang er vanaf 04:00 geen beweging beneden was; niet bij een ingestelde ochtend voor de dagsoort (`vast_ochtend`). `klimaat._airco_beneden_ronde()` en `_airco_beneden_gezien()` (live `_beweging_per_sensor` uit `_handle_motion_event`, of een sensor beneden die nu aan staat). Leeg = ongewijzigd.
+- Tests (dagsimulatie): za 12-12 zonder sensoren beneden aan voor 07:00, met sensoren beneden pas om 07:20; werkdagochtend 06:30 blijft vooraf opwarmen.
