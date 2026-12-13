@@ -671,3 +671,10 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Verwacht effect: geen valse 'accu zakte'-oordelen na een nachtlading; een echte daling na 08:00 blijft gemeld.
 - Hoe gemeten: na installatie de plantoetsing van de eerste volle dag nakijken (laagste werkelijk >= stand bij 08:00 of een echte daling).
 
+
+## L-EMS-094 · celbescherming 'houden' blokkeert laden van het waardeplan (bug)
+- Status: **gebouwd als v5.282.1, NIET uitgebracht** (dagcontrole 13-12): suite 7440 groen, 5 nieuwe tests; de push naar main werd in deze ronde geweigerd. Patch in het project: claude/ems-patch-13-12.md.
+- Onderbouwing: 12-12 18:14 beide modules 2,89/2,90 V onder 1,57 kW bij SoC 8-12 % -> celbescherming. Buffer om 23:45 (31,2 ct, 7 -> 18 %), daarna `houden` zolang beschikbaar <= buffer; vrij pas bij 2,0 kWh. Het plan van 06:00 wilde 06:00-08:45 6,83 kWh laden op 26-29 ct; de cockpit meldde "Accu in rust, gepland laden 2,2 kW - de sturing koos sparen".
+- Bouw: in `_celbescherming_als_nodig` bij `houden` het waardeplan laten beslissen als de planrij van nu `laden_net` is (alleen lezen; fout/geen plan/noodregel = houden).
+- Verwacht effect: geen vastzittende accu na een celbescherming; ontladen blijft geblokkeerd tot boven de buffer.
+- Hoe gemeten: na installatie bij de eerstvolgende celbescherming: redenen in het dagverloop (waardeplan_laden tijdens de bescherming) en `last_celbescherming.plan_laadt`.

@@ -662,3 +662,14 @@ laatste ronde: 11-12 07:05, gemeten t/m 11-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 12-12 07:00, gemeten t/m 12-12 06:45
+
+## 13-12 06:45 · dagcontrole (12-12 06:45 t/m 13-12 06:45; v5.282.0 actief sinds 12-12 08:37)
+- 12-12: 40 % vastgehouden tot 08:45, verkocht 08:45-09:15 (39,2-39,7 ct) naar 14 %, zon tot 17 %, verkocht 18:00 (38,9 ct) naar 12 %. Om 18:14 zakten beide modules onder belasting (1,57 kW) naar 2,89/2,90 V -> celbescherming: houden, buffer laden 23:30-23:45 op 31,2 ct (7 -> 18 %), daarna 'houden' de hele nacht.
+- Achteraf (DP in SoC-%, laden 0,0675, ontladen 0,0586 kWh/%, slijtage 4,22 ct, vloer 12 %, eind >= 18 %): model-werkelijk € -0,43, optimum € -0,47 -> **gemist € 0,05, 1 FOUT, 0 PECH**. FOUT: buffer om 23:45 op 31,2 ct terwijl 04:15 25,6 ct bekend was (venster CELSPANNING_VENSTER_UREN 6 u; regel, ~€ 0,06).
+- **Bug (FOUT, loopt nog)**: na de buffer blijft 'houden' staan tot 2,0 kWh; het plan wil sinds 06:00 6,8 kWh laden op 26-29 ct (cockpit: "afwijking sturing, laadt niet"). Fix v5.282.1 gebouwd + suite 7440 groen, maar de push naar main werd in deze ronde geweigerd: patch in het project (claude/ems-patch-13-12.md).
+- Cellen: modules zakken samen (achterstand 0,01 V, nu 3,23/3,24 V in rust); op 2 modules (5,76 kWh) is 1,5 kW bij < 15 % zwaar in de kou. Geen moduledrempel.
+- Meetregister nr. 19: 12-12 +25,8 % (5,92 -> 7,45 kWh), geen euro-gevolg; plan 13-12 bewaard (6,02 kWh).
+- PV-plan 10 d -2,6 %, 29 d -0,4 %. Omvormer 0. Opdrachten 12/14 (2 bij lage SoC). Terugval 0.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 13-12 07:40, gemeten t/m 13-12 06:45
