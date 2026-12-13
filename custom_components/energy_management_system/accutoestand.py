@@ -11,6 +11,7 @@ import statistics
 from datetime import datetime, timedelta
 from homeassistant.util import dt as dt_util
 from .const import (
+    WAARDEPLAN_STUURT,
     BALANCEER_VOL_PERCENT,
     BATTERY_MODULE_CELL_DELTA_MATERIEEL_V,
     BATTERY_MODULE_TEMPERATURE_MATERIEEL_C,
@@ -1529,6 +1530,20 @@ class AccuToestandMixin:
             await self._async_apply_manual(charge_power)
             self.last_reason = "celbescherming_laden"
             self.last_charge_power_applied = charge_power
+        elif besluit.get("actie") == "houden" and await self._celbescherming_plan_laadt(now, entries):
+            # v5.282.1: houden betekent "niet ontladen". Wil het waardeplan nu
+            # van het net laden, dan mag dat: laden helpt de cel juist. Live
+            # 12/13-12: na de buffer van 23:45 bleef de stand 'houden' de hele
+            # nacht staan (vrij pas bij 2,0 kWh) en blokkeerde het laden op
+            # 26-29 ct dat het plan wilde.
+            besluit["plan_laadt"] = True
+            if await self._waardeplan_als_nodig(now, entries):
+                return True
+            # Deed het plan toch niets, dan blijft 'houden' gelden (nooit ontladen).
+            besluit["plan_laadt"] = False
+            await self._async_apply_operation(OPTION_SMART_CHARGING)
+            self.last_reason = "celbescherming_houden"
+            charge_power = None
         elif besluit.get("actie") == "houden":
             await self._async_apply_operation(OPTION_SMART_CHARGING)
             self.last_reason = "celbescherming_houden"
@@ -1544,6 +1559,22 @@ class AccuToestandMixin:
         )
         self._finish_decision_tick(now)
         return True
+
+    async def _celbescherming_plan_laadt(self, now: datetime, entries) -> bool:
+        """Wil het waardeplan dit kwartier van het net laden? (v5.282.1)
+
+        Alleen lezen: het (gecachte) plan van dit kwartier en de actie van de
+        rij van nu. Een fout of geen plan = nee, dan blijft 'houden' gelden.
+        """
+        try:
+            if not WAARDEPLAN_STUURT or self._is_emergency_low_battery():
+                return False
+            plan = await self._async_waardeplan_nu(now, entries)
+            if not plan or not plan.get("beschikbaar"):
+                return False
+            return (plan.get("nu") or {}).get("actie") == "laden_net"
+        except Exception:  # noqa: BLE001 - de bescherming mag hier nooit breken
+            return False
 
     def _waarom_celbescherming(self, reden: str) -> list[str]:
         """Waarom-regels bij de celbescherming (v5.157.0)."""

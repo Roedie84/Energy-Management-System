@@ -1,3 +1,13 @@
+v5.282.1 (13-12-2026)
+- Accu: na een lage cel bleef de accu op zijn kleine buffer staan
+  ("celbescherming houden") tot hij 2 kWh bevatte, ook als het plan juist
+  goedkoop van het net wilde laden. Op 13-12 stond hij daardoor de hele
+  nacht en ochtend op 18 % terwijl het plan vanaf 06:45 op 26-29 ct wilde
+  laden. Nu mag het plan laden; ontladen blijft geblokkeerd tot de buffer
+  weer boven de grens zit. Doet het plan toch niets, dan blijft houden
+  gelden. Gevonden in de dagcontrole van 13-12; Ruud 13-12: "Was het niet
+  voordeliger om vannacht uit het net te laden?"
+
 v5.282.0 (12-12-2026)
 - Airco: 's ochtends gaat de airco pas aan na beweging beneden. Nieuwe
   instelling "Bewegingssensoren en deuren beneden". Op 12-12 zette een

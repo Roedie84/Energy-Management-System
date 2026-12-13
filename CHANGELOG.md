@@ -36264,3 +36264,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.282.0 (12-12-2026)
 - `CONF_AIRCO_BENEDEN_ENTITIES` (`airco_beneden_entities`, binary_sensor, meerdere) in de opties en vertalingen. `airco_sturing.wacht_op_beneden()`: 's ochtends (04:00-11:00) wordt "verwarmen" op een airco die nog niet verwarmt "niets" zolang er vanaf 04:00 geen beweging beneden was; niet bij een ingestelde ochtend voor de dagsoort (`vast_ochtend`). `klimaat._airco_beneden_ronde()` en `_airco_beneden_gezien()` (live `_beweging_per_sensor` uit `_handle_motion_event`, of een sensor beneden die nu aan staat). Leeg = ongewijzigd.
 - Tests (dagsimulatie): za 12-12 zonder sensoren beneden aan voor 07:00, met sensoren beneden pas om 07:20; werkdagochtend 06:30 blijft vooraf opwarmen.
+
+## v5.282.1 (13-12-2026)
+- Celbescherming: `_celbescherming_als_nodig` laat in de stand "houden" het waardeplan beslissen als de planrij van nu `laden_net` is (`_celbescherming_plan_laadt`, alleen lezen, fout of geen plan = houden). Houden betekent niet ontladen; laden helpt de cel. Doet `_waardeplan_als_nodig` toch niets, dan alsnog houden. Live 12/13-12 (twee modules): cellen 18:14 onder belasting op 2,89/2,90 V, buffer geladen om 23:45 (31,2 ct), daarna bleef "houden" staan (vrij pas bij 2,0 kWh) en blokkeerde het laden dat het plan vanaf 06:45 wilde (26-29 ct). `last_celbescherming.plan_laadt` legt het vast. Laden van de bescherming zelf, verkopen en de noodregel ongewijzigd.
+- Tests: `tests/test_v5282_1_celbescherming_plan_laadt.py` (6).
