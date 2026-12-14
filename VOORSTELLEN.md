@@ -642,7 +642,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Hoe gemeten: advies_gereedheid nilm na herstart (verwacht 'klaar' met 3 verdwenen); tv `gebruik_verklaard_dagen` > 0 vanaf ~7 dagen na herstart.
 
 ## L-EMS-090 · telling vermoedelijke ontdooibeurten en plotselinge stops airco uit de code (opruimen, meetregister nr. 15)
-- Status: **open — wacht op Ruud** (dagcontrole 08-12, besluitdatum nr. 15).
+- Status: **akkoord Ruud 14-12 ('Beide akkoord'), gebouwd in v5.283.0** (suite 7433 groen). Te verifiëren na installatie: attribuut `ontdooien` weg van Airco vermogen (berekend).
 - Onderbouwing: de telling (v5.256.0, strenger v5.259.0, stops apart v5.266.1) is nooit geijkt. Van de 4 getelde beurten (24-11 15:38 en 18:19, 26-11 07:16 en 20:30) vielen de twee van 24-11 af als te ruim en was 26-11 20:22-20:30 volgens Ruud geen ontdooien (geen water onder de buitenunit). Sinds 26-11 0 beurten. 'Plotselinge stops' 10 sinds 28-11 (laatste 07-12 18:36), oorzaak onbekend. Het EMS stuurt er niet op en er is geen waarneming om het tegen te leggen.
 - Bouw: `airco_ontdooi.py`, het attribuut `ontdooien` op Airco vermogen (berekend) en de bijbehorende tests eruit. Sturing ongewijzigd.
 - Verwacht effect: minder code en geen ongeijkte cijfers op de sensor; geen euro-effect.
@@ -658,7 +658,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 
 
 ## L-EMS-092 · prijsmodel-varianten 'kort' uit de code (meetregister nr. 6)
-- Status: **open — wacht op Ruud** (dagcontrole 09-12, besluitdatum nr. 6).
+- Status: **akkoord Ruud 14-12 ('Beide akkoord'), gebouwd in v5.283.0** (suite 7433 groen). Te verifiëren na installatie: opzet_scores_ct zonder de twee kort-sleutels, gekozen opzet ongewijzigd.
 - Onderbouwing: terugtoets 21 dagen (opzet_scores_ct 09-12): vertraging_ver_gas_kort 6,197 ct en vertraging_ver_gas_kort_kracht 6,270 ct tegen de gekozen opzet vertraging_ver 5,980 ct (3,6 en 4,8 % slechter); sinds de invoering (18-11) nooit gekozen. Ze sturen niets, alleen rekentijd in de dagelijkse terugtoets.
 - Wat: de twee opzetten en `niveau_kort` uit prijsmodel.py halen, met hun tests. Sturing ongewijzigd (de gekozen opzet blijft).
 - Euro: geen direct effect (de varianten worden niet gebruikt). Kanttekening: ook de 'kracht'-varianten (wind, v5.239.0) winnen nu niet (6,163 tegen 5,980); daarover geen besluit nodig, ze staan niet in het meetregister.

@@ -682,4 +682,6 @@ laatste ronde: 13-12 07:40, gemeten t/m 13-12 06:45
 - PV-plan 10 d -0,9 %, 29 d -2,0 %. Omvormer 0. Planvolging 13-12 76,0 % (bug). Terugval 0. Logs: alleen Zonneplan-sensoren 00:00 kort weg (buffer) en prijzen bij de herstart 10:55.
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
+- Na de ronde: akkoord Ruud op L-EMS-090 en L-EMS-092 -> v5.283.0 uitgebracht (suite 7433 groen, release-workflow geslaagd); nog te installeren.
+
 laatste ronde: 14-12 07:10, gemeten t/m 14-12 06:45
