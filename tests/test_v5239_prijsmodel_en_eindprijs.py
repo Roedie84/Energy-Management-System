@@ -61,40 +61,31 @@ def test_bestaande_opzetten_hebben_dezelfde_kenmerken_als_voorheen():
     ctx = M.Context(prijzen)
     sleutel = sorted(prijzen)[-30]
     oud = M.rij(sleutel, 1, weer[sleutel], ctx, M.OPZETTEN["vertraging_ver_gas"])
-    kort = M.rij(sleutel, 1, weer[sleutel], ctx, M.OPZETTEN["vertraging_ver_gas_kort"])
     kracht = M.rij(sleutel, 1, weer[sleutel], ctx, M.OPZETTEN["vertraging_ver_gas_kracht"])
-    beide = M.rij(sleutel, 1, weer[sleutel], ctx, M.OPZETTEN["vertraging_ver_gas_kort_kracht"])
     assert len(oud) == 15 + 23
-    assert len(kort) == len(oud) + 2 and len(kracht) == len(oud) + 3 and len(beide) == len(oud) + 5
-    assert kort[:15] == oud[:15] and kort[-23:] == oud[-23:]
+    assert len(kracht) == len(oud) + 3
+    assert kracht[:15] == oud[:15] and kracht[-23:] == oud[-23:]
 
 
-def test_kort_niveau_lekt_niet_uit_de_toekomst():
-    prijzen, weer = _reeks(dagen=40)
-    ctx = M.Context(prijzen)
-    o = M.OPZETTEN["vertraging_ver_gas_kort"]
-    dag = max(ctx.dagsom) - timedelta(days=1)
-    sleutel = [s for s in P.uren_van_dag(dag) if P._lokaal(s).hour == 18][0]
-    r2 = M.rij(sleutel, 2, weer[sleutel], ctx, o)
-    vervalst = dict(prijzen)
-    for s in P.uren_van_dag(dag) + P.uren_van_dag(dag - timedelta(days=1)):
-        vervalst[s] = 9.99
-    assert M.rij(sleutel, 2, weer[sleutel], M.Context(vervalst), o) == r2
-    bekend = dag - timedelta(days=2)
-    assert r2[15] == pytest.approx(ctx.niveau_kort(bekend, 1) * 10)
-    assert r2[16] == pytest.approx(ctx.niveau_kort(bekend, 3) * 10)
+def test_v5283_kort_varianten_zijn_eruit():
+    """L-EMS-092 (akkoord Ruud 14-12): de opzetten met `kort` en het korte
+    prijsniveau bestaan niet meer; de rest van de kandidaten blijft."""
+    assert not any(o.get("kort") for o in M.OPZETTEN.values())
+    assert "vertraging_ver_gas_kort" not in M.OPZETTEN
+    assert "vertraging_ver_gas_kort_kracht" not in M.OPZETTEN
+    assert not hasattr(M.Context, "niveau_kort") and not hasattr(M, "KORT_DAGEN")
+    assert {"basis", "vertraging_ver", "vertraging_ver_gas", "vertraging_ver_gas_kracht"} <= set(M.OPZETTEN)
 
 
-def test_kort_niveau_valt_terug_op_het_weekniveau():
-    prijzen, weer = _reeks(dagen=30)
-    dag = max(P._lokaal(s).date() for s in prijzen) - timedelta(days=1)
-    gat = {s: p for s, p in prijzen.items()
-           if not (dag - timedelta(days=3) <= P._lokaal(s).date() <= dag - timedelta(days=1))}
-    ctx = M.Context(gat)
-    sleutel = P.uren_van_dag(dag)[12]
-    r = M.rij(sleutel, 1, weer[sleutel], ctx, M.OPZETTEN["vertraging_ver_gas_kort"])
-    niveau = ctx.niveau_tot(dag - timedelta(days=1))
-    assert r[15] == pytest.approx(niveau * 10) and r[16] == pytest.approx(niveau * 10)
+def test_v5283_opgeslagen_kort_opzet_valt_terug_op_de_standaard():
+    """Een oude opgeslagen keuze voor een kort-variant mag niet breken."""
+    prijzen, weer = _reeks(dagen=60)
+    laatste = max(P._lokaal(s).date() for s in prijzen)
+    bekend = laatste - timedelta(days=3)
+    tot_bekend = {s: p for s, p in prijzen.items() if P._lokaal(s).date() <= bekend}
+    v = P.maak_verwachting(tot_bekend, weer, bekend, bekend, opzet="vertraging_ver_gas_kort")
+    assert v["beschikbaar"] and v["opzet"] == M.STANDAARD_OPZET
+    assert "deel_van_laatste_dag_gemiddeld" not in v["gevoeligheid"]
 
 
 def test_uitbreiding_wint_als_hij_aantoonbaar_beter_is():
@@ -125,10 +116,10 @@ def test_verwachting_en_gevoeligheid_met_de_nieuwe_opzet():
     laatste = max(P._lokaal(s).date() for s in prijzen)
     bekend = laatste - timedelta(days=3)
     tot_bekend = {s: p for s, p in prijzen.items() if P._lokaal(s).date() <= bekend}
-    v = P.maak_verwachting(tot_bekend, weer, bekend, bekend, opzet="vertraging_ver_gas_kort_kracht")
-    assert v["beschikbaar"] and v["opzet"] == "vertraging_ver_gas_kort_kracht"
+    v = P.maak_verwachting(tot_bekend, weer, bekend, bekend, opzet="vertraging_ver_gas_kracht")
+    assert v["beschikbaar"] and v["opzet"] == "vertraging_ver_gas_kracht"
     g = v["gevoeligheid"]
-    assert "deel_van_laatste_dag_gemiddeld" in g and "windproductie_nl_ct_vol_vermogen" in g
+    assert "windproductie_nl_ct_vol_vermogen" in g
     assert g["windproductie_nl_ct_vol_vermogen"] < 0  # meer wind = goedkoper
 
 

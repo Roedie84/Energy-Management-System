@@ -48,23 +48,18 @@ OPZETTEN: dict[str, dict] = {
     "vertraging_gas": {"vertraging": True, "per_dag": True, "ver": False, "gasniveau": True},
     "vertraging_ver_gas": {"vertraging": True, "per_dag": True, "ver": True, "gasniveau": True},
     # v5.239.0 (Ruud 18-11: "Kunnen we het prijsmodel beter maken?" - "Alle 3"):
-    # `kort` = het prijsniveau beweegt sneller mee (het daggemiddelde van de
-    # laatste bekende dag en van de laatste drie, naast het weekniveau);
     # `kracht` = de verwachte windproductie uit een vermogenscurve in plaats
-    # van alleen windsnelheid en het kwadraat ervan. Elk een uitbreiding van
+    # van alleen windsnelheid en het kwadraat ervan. Een uitbreiding van
     # `vertraging_ver_gas`: hij wint alleen als hij aantoonbaar beter is.
-    "vertraging_ver_gas_kort": {"vertraging": True, "per_dag": True, "ver": True, "gasniveau": True,
-                                "kort": True, "uitbreiding_van": "vertraging_ver_gas"},
+    # v5.283.0 (L-EMS-092, akkoord Ruud 14-12): de varianten `kort` (sneller
+    # meebewegend prijsniveau) zijn eruit: in 21 dagen terugtoets 3,6-4,8 %
+    # slechter dan de gekozen opzet en sinds 18-11 nooit gekozen.
     "vertraging_ver_gas_kracht": {"vertraging": True, "per_dag": True, "ver": True, "gasniveau": True,
                                   "kracht": True, "uitbreiding_van": "vertraging_ver_gas"},
-    "vertraging_ver_gas_kort_kracht": {"vertraging": True, "per_dag": True, "ver": True, "gasniveau": True,
-                                       "kort": True, "kracht": True, "uitbreiding_van": "vertraging_ver_gas"},
 }
 #: v5.239.0: een uitbreiding moet zoveel beter zijn dan het model waar hij op
 #: voortbouwt (anders wisselt de keuze van dag tot dag op ruis).
 UITBREIDING_WINST = 0.99
-#: v5.239.0: het daggemiddelde over zoveel bekende dagen als kort niveau.
-KORT_DAGEN = 3
 #: v5.239.0: vermogenscurve van een windturbine op 100 m (km/u): onder de
 #: inschakelsnelheid niets, kubisch tot het nominale vermogen, daarboven vol,
 #: boven de stormgrens uit. Publieke productieverwachtingen reiken maar een
@@ -140,17 +135,6 @@ class Context:
                 break
         self._niveau[laatste] = uit
         return uit
-
-    def niveau_kort(self, laatste: date, dagen: int = 1) -> float | None:
-        """Het daggemiddelde over de `dagen` dagen tot en met `laatste`
-        (v5.239.0); None als er te weinig uren zijn."""
-        tot, n = 0.0, 0
-        for i in range(dagen):
-            s = self.dagsom.get(laatste - timedelta(days=i))
-            if s:
-                tot += s[0]
-                n += s[1]
-        return tot / n if n >= 20 else None
 
     def niveau_strikt(self, laatste: date) -> float | None:
         """Precies `niveau_voor(prijzen, laatste + 1)` van v5.100 (zonder terugval)."""
@@ -238,11 +222,6 @@ def rij(sleutel: str, k: int, w: dict | None, ctx: Context, opzet: dict,
         gisteren = ctx.per_uur.get((bekend, lok.hour), niveau)
         week = ctx.per_uur.get((d - timedelta(days=7), lok.hour), gisteren)
         uit += [gisteren * 10.0, week * 10.0]
-    if opzet.get("kort"):
-        # v5.239.0: zonder kort niveau telt het weekniveau in zijn plaats
-        dag1 = ctx.niveau_kort(bekend, 1)
-        dag3 = ctx.niveau_kort(bekend, KORT_DAGEN)
-        uit += [(niveau if dag1 is None else dag1) * 10.0, (niveau if dag3 is None else dag3) * 10.0]
     if opzet.get("kracht"):
         buur = w.get("wind_buur", w["wind"])
         uit += [windkracht(w["wind"]), windkracht(buur), windkracht(w.get("wind_ver", buur))]

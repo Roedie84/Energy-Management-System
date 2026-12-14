@@ -31,7 +31,7 @@ from __future__ import annotations
 import statistics
 from datetime import datetime, timedelta
 
-from . import airco_frequentie, airco_ijking, airco_ontdooi
+from . import airco_frequentie, airco_ijking
 
 OCHTEND_VAN = 4 * 60
 OCHTEND_TOT = 11 * 60
@@ -78,8 +78,6 @@ def leeg() -> dict:
         "dag_gezaaid": False,
         # v5.200.0: het vermogen uit de compressorfrequentie
         "frequentie": airco_frequentie.leeg(),
-        # v5.256.0: vermoedelijke ontdooibeurten (alleen meting)
-        "ontdooi": airco_ontdooi.leeg(),
         # v5.265.0: het berekende vermogen nagemeten op de P1-meter (alleen meting)
         "ijking": airco_ijking.leeg(),
     }
@@ -132,7 +130,8 @@ def geldig(ritme) -> dict:
             basis["dagen_thuis"][soort] = [str(d) for d in waarde]
     basis["dag_gezaaid"] = bool(ritme.get("dag_gezaaid"))
     basis["frequentie"] = airco_frequentie.geldig(ritme.get("frequentie"))
-    basis["ontdooi"] = airco_ontdooi.geldig(ritme.get("ontdooi"))
+    # v5.283.0 (L-EMS-090): de ontdooitelling is eruit; een oude opgeslagen
+    # sleutel "ontdooi" valt hier vanzelf weg.
     basis["ijking"] = airco_ijking.geldig(ritme.get("ijking"))
     return basis
 

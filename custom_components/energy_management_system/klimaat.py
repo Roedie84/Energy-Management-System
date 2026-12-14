@@ -13,7 +13,7 @@ import logging
 import statistics
 from datetime import datetime, timedelta
 from homeassistant.util import dt as dt_util
-from . import airco_frequentie, airco_ontdooi, airco_ritme, airco_sturing, klimaat_wind, klimaat_zon
+from . import airco_frequentie, airco_ritme, airco_sturing, klimaat_wind, klimaat_zon
 from . import oorzaak as oorzaak_mod
 from . import airco_ijking
 from .const import (
@@ -2369,9 +2369,6 @@ class KlimaatMixin:
                     if loop is not None and airco_frequentie.stand_kwh(loop) is not None else None
                 ),
                 "bronnen": dict(self._airco_bronnen or {}),
-                "ontdooien": airco_ontdooi.overzicht(
-                    (self.airco_ritme or {}).get("ontdooi"), dt_util.now()
-                ),
                 # v5.265.0: het berekende vermogen nagemeten op de P1-meter
                 # L-EMS-087: tegen de omrekening waar nu mee gerekend wordt
                 # (met de meter hoort dat rond 0 te liggen) en tegen de teller.
@@ -2385,7 +2382,6 @@ class KlimaatMixin:
 
     _airco_freq_loop: dict | None = None
     _airco_freq_vorige: tuple | None = None
-    _airco_ontdooi_buffer: list | None = None
 
     def _noteer_airco_frequentie(self, now: datetime, ritme: dict) -> None:
         """v5.200.0: model bijleren uit de teller, opwarmen en vasthouden
@@ -2420,15 +2416,6 @@ class KlimaatMixin:
             doel_c=float(doel) if isinstance(doel, (int, float)) else None,
             verwarmt=toestand is not None and toestand.state == "heat",
             omrekening=self._airco_meter_lijn(),
-        )
-        # v5.256.0: vermoedelijke ontdooibeurten tellen (alleen meting)
-        if self._airco_ontdooi_buffer is None:
-            self._airco_ontdooi_buffer = []
-        airco_ontdooi.ronde(
-            ritme.setdefault("ontdooi", airco_ontdooi.leeg()), self._airco_ontdooi_buffer, now,
-            hz=hz, unit_c=self._airco_bron_waarde("binnenunit"), buiten_c=buiten,
-            doel_c=float(doel) if isinstance(doel, (int, float)) else None,
-            verwarmt=toestand is not None and toestand.state == "heat",
         )
         self._airco_ijking_ronde(now, ritme, hz)
 

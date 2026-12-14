@@ -1,3 +1,11 @@
+v5.283.0 (14-12-2026)
+- Opgeruimd (akkoord Ruud 14-12), de sturing verandert niet:
+  - De telling 'vermoedelijk ontdooien' en 'plotselinge stops' van de airco
+    is weg (attribuut 'ontdooien' op Airco vermogen (berekend)). Hij was
+    niet te ijken en stuurde niets.
+  - De twee prijsmodel-varianten 'kort' zijn weg: ze waren in de terugtoets
+    van 21 dagen slechter dan het gekozen model en werden nooit gekozen.
+
 v5.282.1 (13-12-2026)
 - Accu: na een lage cel bleef de accu op zijn kleine buffer staan
   ("celbescherming houden") tot hij 2 kWh bevatte, ook als het plan juist
