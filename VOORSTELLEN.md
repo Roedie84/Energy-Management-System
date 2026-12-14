@@ -673,7 +673,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 
 
 ## L-EMS-094 · celbescherming 'houden' blokkeert laden van het waardeplan (bug)
-- Status: **gebouwd als v5.282.1, NIET uitgebracht** (dagcontrole 13-12): suite 7440 groen, 5 nieuwe tests; de push naar main werd in deze ronde geweigerd. Patch in het project: claude/ems-patch-13-12.md.
+- Status: **geverifieerd** (dagcontrole 14-12): v5.282.1 uitgebracht en geinstalleerd 13-12 10:55; 14-12 03:15 laadde het waardeplan tijdens de celbescherming (reden waardeplan_laden, beschikbaar 0,86 kWh < 2,0). Eerder: gebouwd 13-12, push eerst geweigerd (patch claude/ems-patch-13-12.md).
 - Onderbouwing: 12-12 18:14 beide modules 2,89/2,90 V onder 1,57 kW bij SoC 8-12 % -> celbescherming. Buffer om 23:45 (31,2 ct, 7 -> 18 %), daarna `houden` zolang beschikbaar <= buffer; vrij pas bij 2,0 kWh. Het plan van 06:00 wilde 06:00-08:45 6,83 kWh laden op 26-29 ct; de cockpit meldde "Accu in rust, gepland laden 2,2 kW - de sturing koos sparen".
 - Bouw: in `_celbescherming_als_nodig` bij `houden` het waardeplan laten beslissen als de planrij van nu `laden_net` is (alleen lezen; fout/geen plan/noodregel = houden).
 - Verwacht effect: geen vastzittende accu na een celbescherming; ontladen blijft geblokkeerd tot boven de buffer.

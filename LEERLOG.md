@@ -673,3 +673,13 @@ laatste ronde: 12-12 07:00, gemeten t/m 12-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 13-12 07:40, gemeten t/m 13-12 06:45
+
+## 14-12 06:45 · dagcontrole (13-12 06:45 t/m 14-12 06:45; v5.282.1 actief sinds 13-12 10:55)
+- 13-12: celbescherming 'houden' op 17-18 % de hele dag en avond (avondimport 36-38 ct, accu mocht niet ontladen). Plan laadt 14-12 03:15-06:00 op 31,2-32,1 ct naar 85 % (4,74 kWh); verkoopplan vandaag 08:15-11:00 op 41-43 ct.
+- Achteraf (DP in SoC-%, laden 0,0675, ontladen 0,0586 kWh/%, slijtage 4,22 ct, vloer 12 %, eind >= 85 %): model-werkelijk € 1,46, optimum € 1,24 -> **gemist € 0,22, 1 FOUT, 0 PECH**. FOUT (staartje 13-12): 'houden' blokkeerde 06:45-10:55 het laden op 26,4-29,4 ct (€ 0,19), opgelost in v5.282.1. Rest € 0,03 spreiding (dag 31,5-33 tegen nacht 31,7 ct).
+- L-EMS-094 geverifieerd: 14-12 03:15 laadde het plan tijdens de celbescherming (beschikbaar 0,86 < 2,0 kWh), reden waardeplan_laden.
+- Meetregister nr. 19: 13-12 +26,1 % (6,02 -> 7,59 kWh), geen euro-gevolg; plan 14-12 bewaard (7,57 kWh). Besluit 18-12.
+- PV-plan 10 d -0,9 %, 29 d -2,0 %. Omvormer 0. Planvolging 13-12 76,0 % (bug). Terugval 0. Logs: alleen Zonneplan-sensoren 00:00 kort weg (buffer) en prijzen bij de herstart 10:55.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 14-12 07:10, gemeten t/m 14-12 06:45
