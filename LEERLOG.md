@@ -696,3 +696,5 @@ laatste ronde: 14-12 07:10, gemeten t/m 14-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, btw-basis van de marktprijs na 1-1 (Zonneplan vermeldt die niet).
 
 laatste ronde: 15-12 07:10, gemeten t/m 15-12 06:45
+
+- Na de ronde 15-12: akkoord Ruud op L-EMS-095 -> v5.284.0 uitgebracht (suite 7446 groen, release-workflow geslaagd); nog te installeren. In januari nameten: btw-basis en bonus op accu-verkoop.
