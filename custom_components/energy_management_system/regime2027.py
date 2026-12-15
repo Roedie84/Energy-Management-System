@@ -300,8 +300,8 @@ def p1_doel_kosten(kwartieren: list[Kwartier], verschuiving_kw: float, rendement
     accu was gebleven (of er niet uit was gekomen). Die kWh had later inkoop
     vermeden: de gemiddelde inkoopprijs van de dag x het ontlaadrendement.
 
-    Onder het salderen levert die kWh de inkoopprijs plus premie op - dus
-    vrijwel niets kwijt. Vanaf 2027 alleen kaal + premie + bonus. Het verschil
+    Onder het salderen levert die kWh minstens de inkoopprijs op - dus
+    vrijwel niets kwijt. Vanaf 2027 alleen kaal + bonus. Het verschil
     per dag, en x 365 per jaar.
     """
     bruikbaar = [k for k in kwartieren if k.import_eur is not None]

@@ -108,7 +108,8 @@ def test_jaarwissel_per_kwartier(make_coordinator, hass):
     # onder de saldering: geen aparte accuprijs, terugleveren rond de inkoopprijs
     assert voor.teruglever_accu_eur is None
     assert voor.teruglever_eur >= voor.inkoop_eur
-    # vanaf 1 januari: volle inkoopprijs, kaal tarief terug, accu zonder zonnebonus
+    # vanaf 1 januari: volle inkoopprijs, kaal tarief terug
     assert na.inkoop_eur == pytest.approx(0.30)
     assert na.teruglever_eur < na.inkoop_eur
-    assert na.teruglever_accu_eur is not None and na.teruglever_accu_eur < na.teruglever_eur
+    assert na.teruglever_eur == pytest.approx(0.10)
+    assert na.teruglever_accu_eur is None   # v5.284.0: accu en zon leveren hetzelfde op

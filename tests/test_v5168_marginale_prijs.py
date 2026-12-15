@@ -16,7 +16,6 @@ from custom_components.energy_management_system import salderingspositie as SP
 from custom_components.energy_management_system import waardeplan as W
 from custom_components.energy_management_system.const import (
     CONF_CONTRACT_START_DATE,
-    FEEDIN_PREMIUM_EUR_PER_KWH,
     PRICE_SCALE_FACTOR,
 )
 
@@ -42,7 +41,7 @@ def _kwartieren(overschot: bool, deel: float = DEEL):
     uit = []
     for i, p in enumerate(PRIJZEN):
         t = NU + timedelta(minutes=15 * i)
-        inkoop, terug = SP.marginale_prijzen(p, deel, FEEDIN_PREMIUM_EUR_PER_KWH, overschot)
+        inkoop, terug = SP.marginale_prijzen(p, deel, 0.02, overschot)
         uit.append(W.Kwartier(
             t, 0.1 if t.hour < 6 else 0.15, 0.15 if 10 <= t.hour < 15 else 0.0, inkoop, terug,
             prijs_incl_eur=p if inkoop != p else None,
@@ -180,7 +179,7 @@ def test_waardeplan_kwartieren_rekenen_marginaal(make_coordinator, hass):
     c, entries = _waardeplan_coordinator(make_coordinator, DEEL)
     kw = c._waardeplan_kwartieren(NU, entries)
     assert kw[0].inkoop_eur == pytest.approx(PRIJZEN[0] - DEEL)
-    assert kw[0].teruglever_eur == pytest.approx(PRIJZEN[0] - DEEL + FEEDIN_PREMIUM_EUR_PER_KWH)
+    assert kw[0].teruglever_eur == pytest.approx(PRIJZEN[0] - DEEL)
     assert kw[0].prijs_incl_eur == pytest.approx(PRIJZEN[0])
 
 
@@ -188,7 +187,7 @@ def test_waardeplan_kwartieren_zonder_korting_ongewijzigd(make_coordinator, hass
     c, entries = _waardeplan_coordinator(make_coordinator, 0.0)
     kw = c._waardeplan_kwartieren(NU, entries)
     assert kw[0].inkoop_eur == pytest.approx(PRIJZEN[0])
-    assert kw[0].teruglever_eur == pytest.approx(PRIJZEN[0] + FEEDIN_PREMIUM_EUR_PER_KWH)
+    assert kw[0].teruglever_eur == pytest.approx(PRIJZEN[0])
     assert kw[0].prijs_incl_eur is None
 
 
@@ -197,7 +196,7 @@ def test_weergegeven_kosten_blijven_incl_belasting(make_coordinator, hass):
     veranderen niet: alleen de beslissingen rekenen marginaal."""
     c, entries = _waardeplan_coordinator(make_coordinator, DEEL)
     assert c._get_feedin_value_per_kwh(entries, NU + timedelta(minutes=1)) == pytest.approx(
-        PRIJZEN[0] + FEEDIN_PREMIUM_EUR_PER_KWH
+        PRIJZEN[0]
     )
     assert c._get_current_price_per_kwh(entries, NU + timedelta(minutes=1)) == pytest.approx(PRIJZEN[0])
 

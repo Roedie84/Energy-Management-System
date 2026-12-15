@@ -2021,15 +2021,12 @@ MIN_COST_BASIS_DELTA_KWH = 0.01
 ACCU_STAP_ZONDER_STROOM_FRACTIE = 0.1
 ACCU_STAP_ZONDER_STROOM_MAX_KWH = 0.25
 
-# Zonneplan's "Zonnebonus" (v0.63.25, confirmed via web search - not
-# assumed): a fixed EUR/kWh premium on top of the day-ahead market price
-# for every kWh genuinely fed back to the grid, on top of/outside your
-# saldeerbereik. Unconditional (unlike the separate 10% bonus on top of
-# that, which explicitly excludes feed-in sourced from a home battery -
-# irrelevant here since we never apply it). Only applies to the portion
-# of a discharge that's genuine net export - not the portion that
-# simply covers household load (no feed-in happens there at all).
-FEEDIN_PREMIUM_EUR_PER_KWH = 0.02
+# v5.284.0 (L-EMS-095): er is geen vaste premie van 2 ct bovenop de prijs; de
+# inkoopvergoeding zit al in de kwartierprijs en in `price_tax_excluded`. De
+# zonnebonus (10 % van de kale prijs) staat in overschotwaarde.py. Dit bedrag
+# is alleen nog de voorzichtige waarde van eigen zon als er na de saldering
+# geen kale prijs bekend is.
+ZONWAARDE_TERUGVAL_EUR = 0.02
 
 # --- Einde salderen (v0.63.117) ---
 # Tot en met de salderingsdatum levert een teruggeleverde kWh exact

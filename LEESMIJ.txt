@@ -1,3 +1,15 @@
+v5.284.0 (15-12-2026)
+- Terugleverbedrag rechtgezet (L-EMS-095, akkoord Ruud 15-12). Het EMS
+  telde bij elke teruggeleverde kWh 2 ct op. Zonneplan boekt gewoon de
+  kwartierprijs (de 2 ct zit daar al in) en zolang de zon op is 10 % van de
+  prijs zonder energiebelasting extra, ook voor stroom uit de accu.
+  Nagemeten op 144 kwartieren van 19-11 t/m 12-12.
+- Het plan verkoopt daardoor liever overdag, als de bonus geldt, en iets
+  minder in het donker. Voor 2027 geldt dezelfde formule; dat tarief stond
+  2 ct te hoog.
+- De besparing, de nabeschouwing en de repetitie 2027 rekenen vanaf nu met
+  hetzelfde bedrag. Al opgetelde besparing blijft staan zoals hij was.
+
 v5.283.0 (14-12-2026)
 - Opgeruimd (akkoord Ruud 14-12), de sturing verandert niet:
   - De telling 'vermoedelijk ontdooien' en 'plotselinge stops' van de airco

@@ -40,8 +40,8 @@ from __future__ import annotations
 from . import keuzeoordeel as K
 from . import regime2027 as R
 from . import vooruitplan as V
+from .overschotwaarde import bonus_uit_rij_eur
 
-PREMIE_EUR = 0.02
 #: Een dag telt mee met zoveel kwartieren met een prijs.
 MIN_KWARTIEREN = 80
 
@@ -80,6 +80,7 @@ def dag_kwartieren(rijen: list[dict], gemeten: dict | None = None) -> list[dict]
             "tijd": r.get("tijd"),
             "huis_kwh": float(m["huis_kwh"]), "pv_kwh": float(m["pv_kwh"]), "accu_kwh": float(m["accu_kwh"]),
             "prijs_eur": float(r["prijs_ct"]) / 100,
+            "bonus_eur": bonus_uit_rij_eur(r),
             "export_2027_eur": r.get("r27_export"),
             "stand": r.get("stand"), "reden": r.get("reden"), "soc": r.get("soc"),
             "reserve_kwh": r.get("reserve_kwh"), "bron": bron,
@@ -91,7 +92,7 @@ def dag_kwartieren(rijen: list[dict], gemeten: dict | None = None) -> list[dict]
 
 def _export(kw: dict, regime: str, gem_export: float | None) -> float:
     if regime == "salderen":
-        return kw["prijs_eur"] + PREMIE_EUR
+        return kw["prijs_eur"] + (kw.get("bonus_eur") or 0.0)
     e = kw.get("export_2027_eur")
     return e if e is not None else (gem_export if gem_export is not None else 0.0)
 
@@ -150,7 +151,8 @@ def score_dag(kwartieren: list[dict], *, begin_kwh: float, eind_kwh: float, capa
 
     # keuzeoordeel (salderen): best mogelijk en gemist
     ko = [K.Kwartier(tijd=k["tijd"], huis_kwh=k["huis_kwh"], pv_kwh=k["pv_kwh"], prijs_eur=k["prijs_eur"],
-                     accu_kwh=k["accu_kwh"], reden=k.get("reden"), stand=k.get("stand")) for k in kwartieren]
+                     accu_kwh=k["accu_kwh"], reden=k.get("reden"), stand=k.get("stand"),
+                     bonus_eur=k.get("bonus_eur") or 0.0) for k in kwartieren]
     spijt = K.spijt_per_kwartier(ko, begin_kwh=begin, capaciteit_kwh=capaciteit_kwh, bodem_kwh=0.0,
                                  laad_kw=laad_kw, ontlaad_kw=ontlaad_kw, rendement=rendement,
                                  slijtage_eur_per_kwh=slijtage_eur)

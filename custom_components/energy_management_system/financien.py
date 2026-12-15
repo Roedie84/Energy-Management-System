@@ -21,7 +21,6 @@ from .const import (
     CONF_CONSUMPTION_POWER_SENSOR,
     CONF_INVERT_BATTERY_POWER_SIGN,
     CONF_PV_POWER_SENSOR,
-    FEEDIN_PREMIUM_EUR_PER_KWH,
     MIN_COST_BASIS_DELTA_KWH,
 )
 from .coordinator_hulp import PriceEntry
@@ -713,7 +712,7 @@ class FinancienMixin:
         from the grid during a low-solar cheap block.
 
         v0.63.25: the discharge value now also includes the Zonneplan
-        feed-in premium (`FEEDIN_PREMIUM_EUR_PER_KWH`) for whatever
+        feed-in bonus (`_terugleverbonus_eur`, v5.284.0) for whatever
         portion of the discharge is genuine net export - same
         export-vs-covers-load split as
         `_update_battery_cost_basis_and_savings`, kept consistent so
@@ -823,12 +822,10 @@ class FinancienMixin:
 
         v0.63.25: on the discharge side, splits out how much of the
         discharge was genuine net export to the grid (vs. just covering
-        household load) - confirmed via web search that Zonneplan pays a
-        fixed EUR/kWh feed-in premium (`FEEDIN_PREMIUM_EUR_PER_KWH`) on
-        top of the market price for every kWh actually fed back,
-        including from a battery (only the separate 10% "Zonnebonus"
-        excludes battery-sourced feed-in, which this integration never
-        claims anyway). Covering household load isn't feed-in at all, so
+        household load). v5.284.0: Zonneplan pays the quarter price plus,
+        in quarters with the sun up, 10% of the price without energy tax;
+        measured on Zonneplan's own amounts this also holds for feed-in
+        from the battery, and there is no extra fixed 2 ct. Covering household load isn't feed-in at all, so
         gets no premium - only the value of the avoided import.
 
         v0.63.117 - TWEE wijzigingen, want deze docstring beschreef tot
@@ -991,7 +988,7 @@ class FinancienMixin:
                     feedin_value = current_price
 
                 revenue_eur = load_kwh * current_price + export_kwh * feedin_value
-                feedin_premium_eur = export_kwh * FEEDIN_PREMIUM_EUR_PER_KWH
+                feedin_premium_eur = export_kwh * self._terugleverbonus_eur(now)
                 savings_eur = (
                     revenue_eur
                     - discharged_kwh * self.battery_cost_basis_eur_per_kwh

@@ -8,10 +8,10 @@ kWh extra gebruikt, kost niet altijd de inkoopprijs:
   terugleveren had opgebracht: de TERUGLEVERWAARDE.
 * Anders komt hij (direct of via de accu) uit inkoop: de INKOOPPRIJS.
 
-Onder het salderen is de terugleverwaarde gelijk aan de inkoopprijs (plus de
-vaste premie): er valt niets te kiezen en het EMS gedraagt zich als altijd.
-Vanaf 2027 betaalt Zonneplan de kale prijs + € 0,02 + 10 % zonnebonus (over
-een positieve kale prijs), zonder terugleverkosten. Dan is een kWh uit
+Onder het salderen is de terugleverwaarde gelijk aan de inkoopprijs, in een
+bonuskwartier plus de zonnebonus: het EMS gedraagt zich als altijd. Vanaf 2027
+betaalt Zonneplan de kale prijs (de inkoopvergoeding van 2 ct zit daar al in),
+in een bonuskwartier plus 10 %, zonder terugleverkosten. Dan is een kWh uit
 overschot een stuk goedkoper dan een kWh uit het net, en loont het om
 warmte (airco), fietsladers en witgoed naar het overschot te schuiven.
 
@@ -22,10 +22,13 @@ Zuivere functies, zonder Home Assistant.
 """
 from __future__ import annotations
 
-#: Vaste premie per teruggeleverde kWh (gelijk aan FEEDIN_PREMIUM_EUR_PER_KWH).
-PREMIE_EUR = 0.02
+import math
+from datetime import datetime, timezone
+
 #: Zonnebonus van Zonneplan: 10 % over de (positieve) kale prijs.
 ZONNEBONUS_FRACTIE = 0.10
+#: Zonsopkomst en -ondergang: de bovenrand van de zon, met lichtbreking.
+ZONSOPKOMST_GRADEN = -0.833
 #: Onder dit overschot (W) telt het als "geen overschot" (meetruis).
 OVERSCHOT_MIN_W = 50.0
 #: Laadt de accu op minstens dit deel van zijn maximum, dan neemt hij niets meer op.
@@ -36,28 +39,61 @@ VOL_MARGE_PROCENT = 2.0
 VOL_MARGE_KWH = 0.1
 
 
-def terugleverwaarde_2027(kaal_eur: float | None, terugleverkosten_eur: float = 0.0) -> float | None:
-    """Wat een teruggeleverde kWh vanaf 2027 oplevert: kaal + premie + bonus.
+def bonus_eur(kaal_eur: float | None, actief: bool) -> float:
+    """De zonnebonus op een teruggeleverde kWh in dit kwartier (v5.284.0).
 
-    De zonnebonus geldt alleen over een positieve kale prijs; bij een negatieve
-    kale prijs blijft het kaal + premie (kan dan onder nul komen: terugleveren
-    kost geld).
+    10 % van de kale prijs (met de inkoopvergoeding, zonder energiebelasting),
+    alleen in een bonuskwartier en bij een positieve kale prijs. Nagemeten op
+    de bedragen van Zonneplan (L-EMS-095): hij geldt ook voor wat er in zo'n
+    kwartier uit de accu het net op gaat.
+    """
+    return ZONNEBONUS_FRACTIE * max(0.0, kaal_eur) if actief and kaal_eur is not None else 0.0
+
+
+def terugleverwaarde_2027(kaal_eur: float | None, terugleverkosten_eur: float = 0.0,
+                          bonus: bool = False) -> float | None:
+    """Wat een teruggeleverde kWh vanaf 2027 oplevert, uit zon of uit de accu:
+    de kale prijs, in een bonuskwartier plus 10 %, min de terugleverkosten.
+
+    De inkoopvergoeding van 2 ct zit al in de kale prijs. Bij een negatieve
+    kale prijs kost terugleveren geld (geen bonus, niet afgekapt).
     """
     if kaal_eur is None:
         return None
-    return kaal_eur + PREMIE_EUR + ZONNEBONUS_FRACTIE * max(0.0, kaal_eur) - (terugleverkosten_eur or 0.0)
+    return kaal_eur + bonus_eur(kaal_eur, bonus) - (terugleverkosten_eur or 0.0)
 
 
-def terugleverwaarde_accu_2027(kaal_eur: float | None, terugleverkosten_eur: float = 0.0) -> float | None:
-    """Wat een kWh UIT DE ACCU het net op vanaf 2027 oplevert (v5.177.0, A9).
-
-    Kaal + premie, zonder de zonnebonus: die betaalt Zonneplan alleen over
-    zonnestroom, niet over teruglevering uit een thuisaccu (zie de notitie bij
-    `_update_battery_savings_tracking` in de coordinator).
+def zon_op(moment: datetime, breedte: float | None, lengte: float | None) -> bool:
+    """Staat de zon boven de horizon? Terugval voor kwartieren waarvan de
+    prijsbron niet zegt of de zonnebonus geldt (op enkele minuten nauwkeurig).
     """
-    if kaal_eur is None:
-        return None
-    return kaal_eur + PREMIE_EUR - (terugleverkosten_eur or 0.0)
+    if not isinstance(breedte, (int, float)) or not isinstance(lengte, (int, float)):
+        return False
+    utc = moment.astimezone(timezone.utc)
+    uur = utc.hour + utc.minute / 60
+    hoek = 2 * math.pi / 365 * (utc.timetuple().tm_yday - 1 + (uur - 12) / 24)
+    vereffening = 229.18 * (0.000075 + 0.001868 * math.cos(hoek) - 0.032077 * math.sin(hoek)
+                            - 0.014615 * math.cos(2 * hoek) - 0.040849 * math.sin(2 * hoek))
+    declinatie = (0.006918 - 0.399912 * math.cos(hoek) + 0.070257 * math.sin(hoek)
+                  - 0.006758 * math.cos(2 * hoek) + 0.000907 * math.sin(2 * hoek)
+                  - 0.002697 * math.cos(3 * hoek) + 0.00148 * math.sin(3 * hoek))
+    uurhoek = math.radians((uur * 60 + vereffening + 4 * lengte) / 4 - 180)
+    br = math.radians(breedte)
+    sinus = math.sin(br) * math.sin(declinatie) + math.cos(br) * math.cos(declinatie) * math.cos(uurhoek)
+    return math.degrees(math.asin(max(-1.0, min(1.0, sinus)))) > ZONSOPKOMST_GRADEN
+
+
+def bonus_uit_rij_eur(rij: dict) -> float:
+    """De bonus van een kwartier uit het dagverloop (EUR/kWh).
+
+    Rijen van voor v5.284.0 hebben geen `bonus_ct`: dan de prijs min het
+    belastingdeel van die rij, als de panelen leverden.
+    """
+    if rij.get("bonus_ct") is not None:
+        return float(rij["bonus_ct"]) / 100
+    if not rij.get("korting_ct") or not (rij.get("pv_w") or 0) > 0 or rij.get("prijs_ct") is None:
+        return 0.0
+    return bonus_eur((float(rij["prijs_ct"]) - float(rij["korting_ct"])) / 100, True)
 
 
 def marginale_waarde(

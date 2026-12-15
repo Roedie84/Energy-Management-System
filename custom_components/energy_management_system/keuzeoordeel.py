@@ -43,11 +43,6 @@ MELD_EUR = 0.25
 VOORSPELFOUT_KWH = 0.5
 VOORSPELFOUT_RELATIEF = 0.25
 STAP_KWH = 0.05
-#: v5.131.0: een teruggeleverde kWh levert onder het salderen de prijs plus de
-#: vaste premie op - gelijk aan FEEDIN_PREMIUM_EUR_PER_KWH, zoals de rest van
-#: het EMS (overschotwaarde, kwartierplan, herspeel). Zonder premie kwam
-#: "best mogelijk" 2 ct per teruggeleverde kWh te duur uit tegen het scenarioplan.
-PREMIE_EUR = 0.02
 
 
 @dataclass
@@ -59,10 +54,11 @@ class Kwartier:
     accu_kwh: float           # wat het net van de accu zag: + ontladen, - laden
     reden: str | None = None
     stand: str | None = None
+    bonus_eur: float = 0.0    # v5.284.0: zonnebonus op teruglevering in dit kwartier
 
 
 def _model(kwartieren, capaciteit_kwh, bodem_kwh, laad_kw, ontlaad_kw, rendement, stap_kwh,
-           netladen: bool = False, premie_eur: float = PREMIE_EUR):
+           netladen: bool = False):
     n = int(round((capaciteit_kwh - bodem_kwh) / stap_kwh)) + 1
     eta = rendement ** 0.5
     return {
@@ -71,7 +67,6 @@ def _model(kwartieren, capaciteit_kwh, bodem_kwh, laad_kw, ontlaad_kw, rendement
         # v5.131.0: mag de beste weg ook uit het net laden (alleen voor de
         # vergelijking met het scenarioplan; het keuzeoordeel zelf niet)
         "netladen": netladen,
-        "premie": premie_eur,
         "laad_max": int(round(laad_kw * 0.25 * eta / stap_kwh)),
         # v5.131.0: het ontlaadvermogen is een AC-grens; uit de cellen gaat er
         # 1/√rendement zoveel (net als laad_max: AC in x √rendement opgeslagen).
@@ -102,8 +97,8 @@ def _kost(k: Kwartier, d: int, m: dict, slijtage: float) -> float:
 
 
 def _netkosten(net: float, k: Kwartier, m: dict) -> float:
-    """Afname tegen de prijs, teruglevering tegen de prijs plus de premie."""
-    return net * k.prijs_eur if net >= 0 else net * (k.prijs_eur + m.get("premie", 0.0))
+    """Afname tegen de prijs, teruglevering tegen de prijs plus de bonus."""
+    return net * k.prijs_eur if net >= 0 else net * (k.prijs_eur + k.bonus_eur)
 
 
 def waardefunctie(kwartieren: list[Kwartier], m: dict, slijtage: float) -> list[list[float]]:
@@ -156,14 +151,12 @@ def spijt_per_kwartier(
     rendement: float,
     slijtage_eur_per_kwh: float = 0.0,
     stap_kwh: float = STAP_KWH,
-    premie_eur: float = PREMIE_EUR,
 ) -> dict:
     """Per kwartier: wat de keuze van het EMS kostte tegenover de beste keuze
     vanuit de werkelijke laadstand, en wat die beste keuze was."""
     if not kwartieren or capaciteit_kwh - bodem_kwh < 2 * stap_kwh:
         return {"te_becijferen": False, "reden": "geen kwartieren of geen bruikbare capaciteit"}
-    m = _model(kwartieren, capaciteit_kwh, bodem_kwh, laad_kw, ontlaad_kw, rendement, stap_kwh,
-               premie_eur=premie_eur)
+    m = _model(kwartieren, capaciteit_kwh, bodem_kwh, laad_kw, ontlaad_kw, rendement, stap_kwh)
     v = waardefunctie(kwartieren, m, slijtage_eur_per_kwh)
     plafond = (m["n"] - 1) * m["stap"]
     e = min(max(begin_kwh - bodem_kwh, 0.0), plafond)

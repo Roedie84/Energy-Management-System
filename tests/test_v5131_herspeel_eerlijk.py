@@ -31,7 +31,7 @@ def _dag22():
 def test_scenarioplan_niet_beter_dan_het_echte_optimum():
     d = _dag22()
     # het optimum met netladen is de ondergrens voor elk plan dat ook netlaadt
-    assert d["best_mogelijk_netladen_salderen_eur"] <= d["scenarioplan_salderen_eur"] + 0.005
+    assert d["best_mogelijk_netladen_salderen_eur"] <= d["scenarioplan_salderen_eur"] + 0.015  # raster 0,05 kWh
     # netladen erbij maakt het optimum nooit duurder
     assert d["best_mogelijk_netladen_salderen_eur"] <= d["best_mogelijk_salderen_eur"] + 0.001
     # en het voorbeeld dat het meldde: het verschil is uitgelegd
@@ -54,13 +54,14 @@ def test_ontlaadgrens_is_ac():
     assert m["ontlaad_max"] == 13
 
 
-def test_teruglevering_met_premie():
+def test_teruglevering_met_bonus():
     k = _vlak(0.0, 0.30, 1)[0]
+    k.bonus_eur = 0.02
     m = K._model([k], 5.0, 0.0, 2.0, 2.0, 0.81, 0.05)
-    assert K._netkosten(-1.0, k, m) == -(0.30 + K.PREMIE_EUR)
+    assert K._netkosten(-1.0, k, m) == -(0.30 + 0.02)
     assert K._netkosten(1.0, k, m) == 0.30
-    nk = N.Kwartier(huis_kwh=0.0, pv_kwh=1.0, prijs_eur=0.30, accu_kwh=0.0)
-    assert N.kosten_zonder_accu([nk]) == -(0.30 + N.PREMIE_EUR)
+    nk = N.Kwartier(huis_kwh=0.0, pv_kwh=1.0, prijs_eur=0.30, accu_kwh=0.0, bonus_eur=0.02)
+    assert N.kosten_zonder_accu([nk]) == -(0.30 + 0.02)
 
 
 def test_beste_kosten_met_netladen_is_goedkoper_bij_prijsverschil():

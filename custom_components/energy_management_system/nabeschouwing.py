@@ -28,15 +28,12 @@ class Kwartier:
     prijs_eur: float          # inkoop en - onder salderen - teruglevering
     accu_kwh: float           # wat het NET van de accu zag: + ontladen, - laden
                               # (de sensor meet aan de AC-kant, rendement inbegrepen)
+    bonus_eur: float = 0.0    # v5.284.0: zonnebonus op teruglevering in dit kwartier
 
-
-#: v5.131.0: teruglevering levert onder het salderen de prijs plus de vaste
-#: premie op (FEEDIN_PREMIUM_EUR_PER_KWH), zoals in de rest van het EMS.
-PREMIE_EUR = 0.02
 
 
 def _net(net: float, k: "Kwartier") -> float:
-    return net * k.prijs_eur if net >= 0 else net * (k.prijs_eur + PREMIE_EUR)
+    return net * k.prijs_eur if net >= 0 else net * (k.prijs_eur + k.bonus_eur)
 
 
 def kosten_zonder_accu(kwartieren: list[Kwartier]) -> float:

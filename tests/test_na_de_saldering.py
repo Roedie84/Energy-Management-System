@@ -9,7 +9,6 @@ tegelijk aan. Deze module doorloopt ze allemaal met de saldering UIT.
 from datetime import datetime, timedelta, timezone
 
 from custom_components.energy_management_system.const import (
-    FEEDIN_PREMIUM_EUR_PER_KWH,
     POST_SALDEREN_DISCHARGE_OVERSHOOT_W,
     POST_SALDEREN_MIN_USEFUL_DISCHARGE_W,
     PRICE_SCALE_FACTOR,
@@ -40,7 +39,7 @@ def test_de_terugleverwaarde_na_de_saldering(make_coordinator, hass):
     waarde = c._get_feedin_value_per_kwh([], NA)
 
     assert waarde is not None
-    assert round(waarde, 4) == round(0.08 + FEEDIN_PREMIUM_EUR_PER_KWH + 0.10 * 0.08 - (  # v5.121.0: + zonnebonus
+    assert round(waarde, 4) == round(0.08 - (  # v5.284.0: geen premie, geen bonuskwartier
 
         float(c.instelling("feedin_cost_eur_per_kwh", 0.0) or 0.0)
     ), 4)

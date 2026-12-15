@@ -31,7 +31,6 @@ from custom_components.energy_management_system.const import (
     CONF_FEEDIN_COST_EUR_PER_KWH,
     CONF_PV_POWER_SENSOR,
     CONF_SALDEREN_END_DATE,
-    FEEDIN_PREMIUM_EUR_PER_KWH,
     PRICE_SCALE_FACTOR,
 )
 
@@ -42,7 +41,8 @@ NA_SALDEREN = datetime(2027, 3, 5, 12, 0, tzinfo=TZ)
 # €0,30/kWh inkoop (incl. belasting), €0,08/kWh kale marktprijs.
 INKOOP_EUR = 0.30
 MARKT_EUR = 0.08
-# v5.121.0: vanaf 2027 betaalt Zonneplan ook 10 % zonnebonus over de kale prijs
+# 10 % zonnebonus over de kale prijs in een bonuskwartier; v5.284.0: ook tijdens
+# de saldering en uit de accu, en zonder extra premie van 2 ct
 ZONNEBONUS_EUR = 0.10 * MARKT_EUR
 
 
@@ -64,6 +64,7 @@ def _price_sensor_state(moment):
                 "end_date": end.isoformat(),
                 "price_tax_included": {"amount": INKOOP_EUR * PRICE_SCALE_FACTOR},
                 "price_tax_excluded": {"amount": MARKT_EUR * PRICE_SCALE_FACTOR},
+                "bonus_active": True,
             }
         ]
     }
@@ -109,14 +110,14 @@ def test_invalid_end_date_falls_back_to_salderen_active(make_coordinator, hass):
 # --- Terugleverwaarde --------------------------------------------------
 
 
-def test_feedin_value_equals_import_price_plus_premium_under_salderen(
+def test_feedin_value_equals_import_price_plus_bonus_under_salderen(
     make_coordinator, hass
 ):
     coordinator = _make(make_coordinator, hass, TIJDENS_SALDEREN)
     waarde = coordinator._get_feedin_value_per_kwh(
         _entries(TIJDENS_SALDEREN, INKOOP_EUR), TIJDENS_SALDEREN
     )
-    assert waarde == INKOOP_EUR + FEEDIN_PREMIUM_EUR_PER_KWH
+    assert waarde == pytest.approx(INKOOP_EUR + ZONNEBONUS_EUR)
 
 
 def test_feedin_value_drops_to_market_rate_after_salderen(make_coordinator, hass):
@@ -124,7 +125,7 @@ def test_feedin_value_drops_to_market_rate_after_salderen(make_coordinator, hass
     waarde = coordinator._get_feedin_value_per_kwh(
         _entries(NA_SALDEREN, INKOOP_EUR), NA_SALDEREN
     )
-    assert waarde == pytest.approx(MARKT_EUR + FEEDIN_PREMIUM_EUR_PER_KWH + ZONNEBONUS_EUR)
+    assert waarde == pytest.approx(MARKT_EUR + ZONNEBONUS_EUR)
 
 
 def test_feedin_costs_are_subtracted_after_salderen(make_coordinator, hass):
@@ -137,7 +138,7 @@ def test_feedin_costs_are_subtracted_after_salderen(make_coordinator, hass):
     waarde = coordinator._get_feedin_value_per_kwh(
         _entries(NA_SALDEREN, INKOOP_EUR), NA_SALDEREN
     )
-    assert abs(waarde - (MARKT_EUR + FEEDIN_PREMIUM_EUR_PER_KWH + ZONNEBONUS_EUR - 0.05)) < 1e-9
+    assert abs(waarde - (MARKT_EUR + ZONNEBONUS_EUR - 0.05)) < 1e-9
 
 
 def test_feedin_value_may_go_negative(make_coordinator, hass):
@@ -211,7 +212,7 @@ def test_pv_charged_energy_costs_the_forgone_feedin_under_salderen(
     make_coordinator, hass
 ):
     """DE KERN VAN DE ASYMMETRIE-FIX: PV-overschot dat de accu ingaat
-    kost de inkoopprijs PLUS de gemiste premie - niet alleen de
+    kost de inkoopprijs PLUS de gemiste bonus - niet alleen de
     inkoopprijs."""
     coordinator = _make(make_coordinator, hass, TIJDENS_SALDEREN)
     hass.states.set("sensor.pv", "20000")
@@ -220,7 +221,7 @@ def test_pv_charged_energy_costs_the_forgone_feedin_under_salderen(
 
     _charge_once(coordinator, hass, TIJDENS_SALDEREN, 1.0, 2.0)
 
-    verwacht = INKOOP_EUR + FEEDIN_PREMIUM_EUR_PER_KWH
+    verwacht = INKOOP_EUR + ZONNEBONUS_EUR
     assert abs(coordinator.battery_cost_basis_eur_per_kwh - verwacht) < 1e-6
 
 
@@ -245,7 +246,7 @@ def test_pv_charged_energy_is_much_cheaper_after_salderen(make_coordinator, hass
 
     _charge_once(coordinator, hass, NA_SALDEREN, 1.0, 2.0)
 
-    verwacht = MARKT_EUR + FEEDIN_PREMIUM_EUR_PER_KWH + ZONNEBONUS_EUR
+    verwacht = MARKT_EUR + ZONNEBONUS_EUR
     assert abs(coordinator.battery_cost_basis_eur_per_kwh - verwacht) < 1e-6
     assert coordinator.battery_cost_basis_eur_per_kwh < INKOOP_EUR
 
@@ -300,14 +301,14 @@ def test_exporting_earns_far_less_after_salderen(make_coordinator, hass):
 
     _discharge_once(coordinator, hass, NA_SALDEREN, 2.0, 1.0)
 
-    verwacht = MARKT_EUR + FEEDIN_PREMIUM_EUR_PER_KWH + ZONNEBONUS_EUR
+    verwacht = MARKT_EUR + ZONNEBONUS_EUR
     assert abs(coordinator.total_battery_savings_eur - verwacht) < 1e-6
     assert coordinator.total_battery_savings_eur < INKOOP_EUR
 
 
 def test_export_under_salderen_matches_the_old_formula(make_coordinator, hass):
     """Regressiebewaking: zolang salderen geldt moet de uitkomst exact
-    gelijk blijven aan het oude model (prijs + premie op het
+    gelijk blijven aan het oude model (prijs + bonus op het
     geëxporteerde deel)."""
     coordinator = _make(make_coordinator, hass, TIJDENS_SALDEREN)
     coordinator.battery_cost_basis_eur_per_kwh = 0.10
@@ -317,7 +318,7 @@ def test_export_under_salderen_matches_the_old_formula(make_coordinator, hass):
 
     _discharge_once(coordinator, hass, TIJDENS_SALDEREN, 2.0, 1.0)
 
-    verwacht = 1.0 * (INKOOP_EUR - 0.10) + 1.0 * FEEDIN_PREMIUM_EUR_PER_KWH
+    verwacht = 1.0 * (INKOOP_EUR - 0.10) + 1.0 * ZONNEBONUS_EUR
     assert abs(coordinator.total_battery_savings_eur - verwacht) < 1e-6
 
 

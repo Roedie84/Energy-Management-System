@@ -248,7 +248,7 @@ def test_kwartieren_met_salderen_en_daarna(make_coordinator, hass):
     c._kale_entries = lambda: [(entries[1][0], entries[1][1], 0.19 * PRICE_SCALE_FACTOR)]
     c._is_salderen_active = lambda t: t < datetime(2027, 1, 1, tzinfo=TZ)
     kw = c._waardeplan_kwartieren(eind_2026, entries)
-    assert kw[0].teruglever_eur > 0.30          # salderen: inkoop + premie
+    assert kw[0].teruglever_eur == 0.30         # salderen: de inkoopprijs (geen bonuskwartier)
     assert kw[1].teruglever_eur < 0.30          # 2027: kale prijs
     assert kw[0].verbruik_kwh == 0.1 and kw[0].zon_kwh == 0.05
 

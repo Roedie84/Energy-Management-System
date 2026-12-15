@@ -218,14 +218,14 @@ def bepaal(
     return uit
 
 
-def marginale_prijzen(prijs_incl: float, belastingdeel: float, premie: float, overschot: bool) -> tuple[float, float]:
+def marginale_prijzen(prijs_incl: float, belastingdeel: float, bonus: float, overschot: bool) -> tuple[float, float]:
     """(inkoop, teruglever) per kWh voor het plan zolang er gesaldeerd wordt.
 
-    Bij een overschot beide zonder het belastingdeel; de premie blijft (die
-    betaalt Zonneplan over elke teruggeleverde kWh, los van de saldering).
+    Bij een overschot beide zonder het belastingdeel; de zonnebonus van het
+    kwartier blijft (die betaalt Zonneplan los van de saldering).
     Het belastingdeel wordt nooit negatief afgetrokken, dus de marginale
     prijs ligt nooit boven de prijs incl. belasting.
     """
     korting = max(0.0, belastingdeel) if overschot else 0.0
     inkoop = prijs_incl - korting
-    return inkoop, inkoop + premie
+    return inkoop, inkoop + bonus

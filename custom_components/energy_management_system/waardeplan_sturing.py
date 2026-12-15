@@ -30,7 +30,6 @@ from .const import (
     DEFAULT_FEEDIN_COST_EUR_PER_KWH,
     DEFAULT_MANUAL_CHARGE_POWER,
     DEFAULT_MANUAL_DISCHARGE_POWER,
-    FEEDIN_PREMIUM_EUR_PER_KWH,
     OPTION_MANUAL,
     OPTION_SMART,
     OPTION_SMART_CHARGING,
@@ -445,19 +444,17 @@ class WaardeplanSturingMixin:
         zon = self._estimate_pv_kwh_for_period(van, eind, veilig=False)
         inkoop = prijs / PRICE_SCALE_FACTOR
         incl = inkoop
-        teruglever_accu = None
         if self._is_salderen_active(begin):
             # v5.168.0: bij een verwacht overschot aan het eind van het
             # salderingsjaar de marginale prijs (zonder belastingdeel).
             # v5.177.0 (A11): terugleveren levert onder de saldering de
-            # inkoopprijs plus de premie op - zon opslaan kost dus die prijs.
+            # inkoopprijs plus de bonus op - zon opslaan kost dus die prijs.
             inkoop, teruglever = salderingspositie_mod.marginale_prijzen(
-                incl, self._salderingskorting_eur(begin), FEEDIN_PREMIUM_EUR_PER_KWH, True
+                incl, self._salderingskorting_eur(begin), self._terugleverbonus_eur(begin, kaal.get(begin)), True
             )
         elif begin in kaal:
-            teruglever = OW.terugleverwaarde_2027(kaal[begin], feedin_cost)
-            # v5.177.0 (A9): uit de accu zonder zonnebonus.
-            teruglever_accu = OW.terugleverwaarde_accu_2027(kaal[begin], feedin_cost)
+            # v5.284.0 (L-EMS-095): zon en accu leveren hetzelfde op.
+            teruglever = OW.terugleverwaarde_2027(kaal[begin], feedin_cost, self._bonus_actief(begin))
         else:
             return None
         # v5.198.0 (Ruud 09-11): zonder huisreserve als verkoopvloer.
@@ -469,7 +466,6 @@ class WaardeplanSturingMixin:
             begin, max(0.0, verbruik), max(0.0, zon or 0.0), inkoop, teruglever, max(0.0, vloer or 0.0),
             uren=(eind - van).total_seconds() / 3600,
             prijs_incl_eur=incl if inkoop != incl else None,
-            teruglever_accu_eur=teruglever_accu,
             # v5.207.0: knop "Verkopen uit" (tot middernacht).
             verkoop_verboden=self.verkoop_verboden_om(begin),
         )

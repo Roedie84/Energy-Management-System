@@ -7,7 +7,6 @@ import numpy as np
 import pytest
 
 from custom_components.energy_management_system import accukosten as A
-from custom_components.energy_management_system import overschotwaarde as OW
 from custom_components.energy_management_system import waardeplan as W
 from custom_components.energy_management_system.const import (
     BALANCEER_MAX_PRIJS_EUR,
@@ -220,9 +219,7 @@ def test_a8_uitleg_inhoud_en_ruimte(make_coordinator, hass):
 
 # --- A9: geen zonnebonus op teruglevering uit de accu -----------------------
 
-def test_a9_accu_zonder_zonnebonus():
-    assert OW.terugleverwaarde_2027(0.10) == pytest.approx(0.13)
-    assert OW.terugleverwaarde_accu_2027(0.10) == pytest.approx(0.12)
+def test_a9_aparte_accuprijs_in_het_plan():
     acc = _accu()
     # 1 kWh uit de accu het net op: tegen de accuprijs
     k = W._kosten_stap(0.0, 0.0, 0.3, 0.13, np.array([-1.0]), acc, 0.12)[0]
@@ -231,7 +228,7 @@ def test_a9_accu_zonder_zonnebonus():
     assert W._kosten_stap(0.0, 1.0, 0.3, 0.13, np.array([0.0]), acc, 0.12)[0] == pytest.approx(-0.13)
 
 
-def test_a9_kwartieren_2027_dragen_de_accuprijs(make_coordinator, hass):
+def test_a9_accu_en_zon_leveren_hetzelfde_op(make_coordinator, hass):
     c = make_coordinator({})
     c._segmenten_verbruik_zon = lambda a, b, veilig=True: [(0.1, 0.0)]
     c._estimate_pv_kwh_for_period = lambda a, b, veilig=False: 0.0
@@ -240,7 +237,7 @@ def test_a9_kwartieren_2027_dragen_de_accuprijs(make_coordinator, hass):
     e = _entries(4)
     c._kale_entries = lambda: [(a, b, 0.10 * PRICE_SCALE_FACTOR) for a, b, _p in e]
     kw = c._waardeplan_kwartieren(NU, e)
-    assert kw[0].teruglever_accu_eur < kw[0].teruglever_eur
+    assert kw[0].teruglever_accu_eur is None   # v5.284.0 (L-EMS-095)
 
 
 # --- A10: eindwaarde uit de verwachting, anders het 75e percentiel ----------

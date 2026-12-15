@@ -29,9 +29,10 @@ NU_2027 = datetime(2027, 5, 1, 13, 0, tzinfo=TZ)
 # --- punt 1: zuivere module ---------------------------------------------------
 
 def test_terugleverwaarde_2027_met_bonus():
-    assert OW.terugleverwaarde_2027(0.08) == pytest.approx(0.08 + 0.02 + 0.008)
+    assert OW.terugleverwaarde_2027(0.08, bonus=True) == pytest.approx(0.08 + 0.008)
+    assert OW.terugleverwaarde_2027(0.08) == pytest.approx(0.08)
     # bonus alleen over een positieve kale prijs
-    assert OW.terugleverwaarde_2027(-0.05) == pytest.approx(-0.03)
+    assert OW.terugleverwaarde_2027(-0.05, bonus=True) == pytest.approx(-0.05)
     assert OW.terugleverwaarde_2027(None) is None
 
 

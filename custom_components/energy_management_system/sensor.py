@@ -1229,9 +1229,9 @@ class BatterySavingsSensor(SensorEntity, RestoreEntity):
                 "salderen geldt zijn die twee vrijwel gelijk (inkoop = "
                 "teruglevering); daarna loopt het uiteen en wordt "
                 "PV-energie opslaan juist voordeliger. Bevat de "
-                "Zonneplan-terugleverpremie (€0,02/kWh) op werkelijk "
-                "teruggeleverde kWh - de aparte 10%-Zonnebonus geldt niet "
-                "voor accu-teruglevering en wordt nooit meegerekend."
+                "Zonnebonus van Zonneplan (10 % van de kale prijs zolang de "
+                "zon op is, ook voor teruglevering uit de accu); tot v5.284.0 "
+                "was dat een vaste 2 ct per teruggeleverde kWh."
             ),
         }
 

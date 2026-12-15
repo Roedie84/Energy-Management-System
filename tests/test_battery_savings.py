@@ -184,11 +184,15 @@ def test_no_available_energy_sensor_does_nothing(make_coordinator, hass):
     assert coordinator.battery_cost_basis_eur_per_kwh is None
 
 
+def _met_bonus(forecast, kaal_eur):
+    """De kale prijs en de bonusvlag van Zonneplan erbij: bonus 10 % x kaal."""
+    return [{**f, "price_tax_excluded": {"amount": kaal_eur * 10_000_000}, "bonus_active": True} for f in forecast]
+
+
 def test_export_portion_gets_the_feedin_premium(make_coordinator, hass):
-    """v0.63.25 (Zonneplan Zonnebonus criteria, confirmed via web
-    search): a fixed EUR/kWh feed-in premium applies to genuine grid
-    export - even from a battery (only the separate 10% bonus excludes
-    battery-sourced feed-in, which this integration never claims).
+    """v5.284.0 (L-EMS-095, measured on Zonneplan's own amounts): genuine
+    grid export in a bonus quarter earns 10% of the price without energy
+    tax on top of the quarter price - also from a battery.
     Reproduces: 1 kWh discharged over 1 hour, but household load is only
     200W - so 800W (0.8 kWh) of that hour is genuine export, 0.2 kWh
     just covers load. Configures battery_power_sensor_entity so
@@ -215,7 +219,7 @@ def test_export_portion_gets_the_feedin_premium(make_coordinator, hass):
     t1 = t0 + dt.timedelta(minutes=5)
     coordinator._update_battery_cost_basis_and_savings(t1, _entries(coordinator))
 
-    forecast_expensive = make_price_forecast(DAY0, _flat_price(0.40))
+    forecast_expensive = _met_bonus(make_price_forecast(DAY0, _flat_price(0.40)), 0.20)
     hass.states.set("sensor.price", "0", {"forecast": forecast_expensive})
     # 200W household load, battery discharges 1000W (1 kWh/hour) ->
     # P1 meter nets to -800W export; battery_power +1000W (discharging).
@@ -226,7 +230,7 @@ def test_export_portion_gets_the_feedin_premium(make_coordinator, hass):
     coordinator._update_battery_cost_basis_and_savings(t2, _entries(coordinator))
 
     # Base arbitrage: 1 kWh * (0.40 - 0.20) = 0.20
-    # Plus feed-in premium on the exported 0.8 kWh: 0.8 * 0.02 = 0.016
+    # Plus feed-in bonus on the exported 0.8 kWh: 0.8 * 0.02 = 0.016
     assert coordinator.total_battery_savings_eur == pytest.approx(0.216, abs=1e-6)
     assert coordinator.total_feedin_premium_eur == pytest.approx(0.016, abs=1e-6)
 
@@ -277,7 +281,7 @@ def test_discharge_value_sensor_also_gets_the_feedin_premium(make_coordinator, h
     newer cost-basis savings model - it represents actual money received,
     so it should include the real feed-in premium too, not just the
     market price."""
-    forecast = make_price_forecast(DAY0, _flat_price(0.40))
+    forecast = _met_bonus(make_price_forecast(DAY0, _flat_price(0.40)), 0.20)
     hass.states.set("sensor.price", "0", {"forecast": forecast})
     # 200W household load, 1000W discharge -> 800W (0.8 kWh/h) genuine export.
     hass.states.set("sensor.p1", "-800")

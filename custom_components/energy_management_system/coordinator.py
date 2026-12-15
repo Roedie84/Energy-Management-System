@@ -862,11 +862,10 @@ from .const import (
     MIN_COST_BASIS_DELTA_KWH,
     ACCU_STAP_ZONDER_STROOM_FRACTIE,
     ACCU_STAP_ZONDER_STROOM_MAX_KWH,
-    FEEDIN_PREMIUM_EUR_PER_KWH,
+    ZONWAARDE_TERUGVAL_EUR,
     NETLADING_HISTORY_LENGTH,
     LANGE_RESERVE_HISTORY_LENGTH,
     LANGE_RESERVE_MIN_METINGEN,
-    FEEDIN_PREMIUM_EUR_PER_KWH,
     MELDING_MIN_EPISODE_MINUTEN,
     MELDING_OVERLAPT_MET,
     NEGATIEVE_PRIJS_AAN_EUR,
@@ -3424,6 +3423,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
 
         price_key = price_key_override or self.instelling(CONF_PRICE_ATTRIBUTE, DEFAULT_PRICE_ATTRIBUTE)
         entries: list[PriceEntry] = []
+        bonus_reeks: dict[float, bool] = {}
 
         for item in forecast:
             start_raw = item.get("start_date")
@@ -3458,7 +3458,13 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
                 continue
 
             entries.append((_lokaal_vast(start), _lokaal_vast(end), price))
+            # v5.284.0 (L-EMS-095): de zonnebonus geldt per kwartier; een
+            # uurreeks geeft de vlag aan elk kwartier erin.
+            if isinstance(item.get("bonus_active"), bool):
+                for t in range(int(start.timestamp()) // 900 * 900, int(end.timestamp()), 900):
+                    bonus_reeks[float(t)] = item["bonus_active"]
 
+        self._bonus_reeks = bonus_reeks
         # v5.126.1 (L-EMS-036): sorteren op het ABSOLUTE moment.
         entries.sort(key=lambda entry: entry[0].timestamp())
         # v3.90.0: dubbelen eruit, en gaten onthouden.
@@ -7678,8 +7684,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             return uit
         uit["teruglevering_na_saldering"] = (
             f"Na de saldering telt het kale tarief: nu {kaal * 100:.1f} ct "
-            f"tegen {belast * 100:.1f} ct belast, plus de Zonnebonus van "
-            f"{FEEDIN_PREMIUM_EUR_PER_KWH * 100:.0f} ct. Dat veld is "
+            f"tegen {belast * 100:.1f} ct belast, plus 10 % "
+            "Zonnebonus zolang de zon op is. Dat veld is "
             "aanwezig en leesbaar."
         )
         return uit
@@ -11392,7 +11398,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
 
         Salderen: de kwartierprijs - die kWh had anders tegen dezelfde prijs
         het net op gekund. Daarna: de terugleverwaarde. Is die (nog) niet te
-        bepalen, dan de kale terugleverpremie - liever te laag dan de oude
+        bepalen, dan een laag vast bedrag - liever te laag dan de oude
         aanname "gratis".
         """
         if salderen:
@@ -11401,7 +11407,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             waarde = self._get_feedin_value_per_kwh(self._get_forecast_entries(), dt_util.now())
         except Exception:  # noqa: BLE001 - kosten mogen nooit de afronding breken
             waarde = None
-        return waarde if waarde is not None else FEEDIN_PREMIUM_EUR_PER_KWH
+        return waarde if waarde is not None else ZONWAARDE_TERUGVAL_EUR
 
     def _herbereken_oude_cyclusbeurten(self) -> int:
         """Beurten van vóór v5.74 opnieuw becijferen (v5.74).
@@ -24255,6 +24261,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             # v5.168.0: het belastingdeel dat de beslissingen van de prijs
             # aftrokken (salderingsoverschot); de nacalculatie rekent ermee.
             "korting_ct": round(k * 100, 2) if (k := self._salderingskorting_eur(now)) else None,
+            # v5.284.0: de zonnebonus op teruglevering in dit kwartier.
+            "bonus_ct": round(self._terugleverbonus_eur(now) * 100, 2),
         }
         # v5.228.0 (dagcontrole 12-11): stond de knop "Verkopen uit" aan? Zonder
         # dit veld was een dag zonder verkoop achteraf niet van een stuurfout
@@ -24614,6 +24622,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         (v3.99.19) Zie nabeschouwing.py. Standaard de laatste volledige
         dag in het verloop."""
         from .nabeschouwing import Kwartier, nabeschouwing
+        from .overschotwaarde import bonus_uit_rij_eur
 
         dagen = sorted(self.dagverloop or {})
         if datum is None:
@@ -24650,6 +24659,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
                     pv_kwh=(r.get("pv_w") or 0.0) / 4000,
                     prijs_eur=r["prijs_ct"] / 100,
                     accu_kwh=(r.get("accu_w") or 0.0) / 4000,
+                    bonus_eur=bonus_uit_rij_eur(r),
                 )
             )
             tijden.append(r["tijd"])
@@ -27340,13 +27350,14 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
 
         **Zolang salderen geldt**: teruglevering wordt weggestreept
         tegen inkoop, dus een teruggeleverde kWh is exact de
-        inkoopprijs waard (inclusief energiebelasting en BTW), plus de
-        vaste Zonneplan-terugleverpremie.
+        inkoopprijs waard (inclusief energiebelasting en BTW), in een
+        bonuskwartier plus 10 % van de kale prijs (v5.284.0, L-EMS-095:
+        nagemeten op de bedragen van Zonneplan; geen extra 2 ct).
 
         **Na saldering**: dat wegstrepen vervalt. Je krijgt alleen nog
         het kale teruglevertarief - benaderd met de marktprijs zónder
         energiebelasting uit hetzelfde forecast-attribuut
-        (`CONF_FEEDIN_PRICE_ATTRIBUTE`) - plus de premie, minus
+        (`CONF_FEEDIN_PRICE_ATTRIBUTE`) - plus de bonus, minus
         eventuele terugleverkosten (`CONF_FEEDIN_COST_EUR_PER_KWH`).
         Inkoop blijft wél belast, dus er ontstaat een flink gat tussen
         "kWh niet inkopen" en "kWh terugleveren". Precies dat gat maakt
@@ -27361,7 +27372,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             import_price = self._get_current_price_per_kwh(entries, now)
             if import_price is None:
                 return None
-            return import_price + FEEDIN_PREMIUM_EUR_PER_KWH
+            return import_price + self._terugleverbonus_eur(now)
 
         feedin_entries = self._kale_entries()
         market_price = self._get_current_price_per_kwh(feedin_entries, now)
@@ -27375,11 +27386,51 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             self.instelling(CONF_FEEDIN_COST_EUR_PER_KWH, DEFAULT_FEEDIN_COST_EUR_PER_KWH)
             or 0.0
         )
-        # v5.121.0: vanaf 2027 betaalt Zonneplan kaal + premie + 10 % zonnebonus
-        # (over een positieve kale prijs) - zie `overschotwaarde.terugleverwaarde_2027`.
         from . import overschotwaarde as OW
 
-        return OW.terugleverwaarde_2027(market_price, feedin_cost)
+        return OW.terugleverwaarde_2027(market_price, feedin_cost, self._bonus_actief(now))
+
+    # --- v5.284.0: zonnebonus per kwartier (L-EMS-095) ---------------------
+
+    #: Per kwartierbegin (timestamp) of de prijsbron de zonnebonus geeft.
+    _bonus_reeks: dict | None = None
+
+    def _bonus_actief(self, moment: datetime) -> bool:
+        """Geldt de zonnebonus in het kwartier van dit moment?
+
+        `bonus_active` uit de prijsreeks; zegt de bron het niet (reserveprijs,
+        oudere reeks), dan of de zon halverwege het kwartier op is.
+        """
+        from . import overschotwaarde as OW
+
+        begin = moment.replace(minute=moment.minute // 15 * 15, second=0, microsecond=0)
+        if self._bonus_reeks is None:
+            # nog geen reeks gelezen; de bevindingen blijven van de aanroeper
+            bevindingen = getattr(self, "prijsreeks_bevindingen", None)
+            self._get_forecast_entries()
+            self.prijsreeks_bevindingen = bevindingen
+        bekend = (self._bonus_reeks or {}).get(begin.timestamp())
+        if bekend is not None:
+            return bekend
+        plek = getattr(self.hass, "config", None)
+        return OW.zon_op(begin + timedelta(minutes=7, seconds=30),
+                         getattr(plek, "latitude", None), getattr(plek, "longitude", None))
+
+    def _terugleverbonus_eur(self, moment: datetime, kaal_eur: float | None = None) -> float:
+        """De zonnebonus op een teruggeleverde kWh op dit moment (EUR/kWh)."""
+        from . import overschotwaarde as OW
+
+        if not self._bonus_actief(moment):
+            return 0.0
+        if kaal_eur is None:
+            # het lezen van de kale reeks mag de bevindingen van de belaste
+            # reeks niet vervangen (zie `_belastingdeel_voor_saldering`)
+            bevindingen = getattr(self, "prijsreeks_bevindingen", None)
+            try:
+                kaal_eur = self._prijs_op(self._kale_prijzen(), moment)
+            finally:
+                self.prijsreeks_bevindingen = bevindingen
+        return OW.bonus_eur(kaal_eur, True)
 
     # --- v5.168.0: saldering per contractjaar, marginale prijs ------------
     #
@@ -42266,6 +42317,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
 
     def _zelfanalyse_invoer(self, datum: str) -> dict:
         """Alles voor keuzeoordeel en repetitie, verzameld op de event loop."""
+        from .overschotwaarde import bonus_uit_rij_eur
+
         reeks = (self.dagverloop or {}).get(datum) or []
         if len(reeks) < NABESCHOUWING_MIN_KWARTIEREN:
             return {"te_becijferen": False,
@@ -42282,6 +42335,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
                 m = {"huis_kwh": r["huis_w"] / 4000, "pv_kwh": (r.get("pv_w") or 0.0) / 4000,
                      "accu_kwh": (r.get("accu_w") or 0.0) / 4000}
             kwartieren.append({**m, "tijd": r["tijd"], "prijs_eur": r["prijs_ct"] / 100,
+                               "bonus_eur": bonus_uit_rij_eur(r),
                                "reden": r.get("reden"), "stand": r.get("stand"),
                                "r27_opvangen": r.get("r27_opvangen"), "r27_verkoop": r.get("r27_verkoop"),
                                "r27_export": r.get("r27_export"), "gemeten": r.get("tijd") in gemeten,
@@ -43477,12 +43531,15 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         self, datum, reeks, regel, capaciteit, min_soc, Kwartier, beste_planning
     ) -> dict:
         """Eén dag doorrekenen met de regel, en tegen het optimum zetten."""
+        from .overschotwaarde import bonus_uit_rij_eur
+
         kw = [
             Kwartier(
                 huis_kwh=r["huis_w"] / 4000,
                 pv_kwh=(r.get("pv_w") or 0) / 4000,
                 prijs_eur=r["prijs_ct"] / 100,
                 accu_kwh=(r.get("accu_w") or 0) / 4000,
+                bonus_eur=bonus_uit_rij_eur(r),
             )
             for r in reeks
         ]
@@ -44177,12 +44234,12 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         return None
 
     def _terugleverwaarde_2027(self, now: datetime, kale: list | None = None) -> float | None:
-        """Wat een teruggeleverde kWh vanaf 2027 oplevert: kaal + € 0,02 + 10 % bonus."""
+        """Wat een teruggeleverde kWh vanaf 2027 oplevert: kaal, met de bonus."""
         from . import overschotwaarde as OW
 
         kosten = float(self.instelling(CONF_FEEDIN_COST_EUR_PER_KWH, DEFAULT_FEEDIN_COST_EUR_PER_KWH) or 0.0)
         return OW.terugleverwaarde_2027(self._prijs_op(kale if kale is not None else self._kale_prijzen(), now),
-                                        kosten)
+                                        kosten, self._bonus_actief(now))
 
     def _overschot_toestand(self) -> dict:
         """Zon, huis en accu van dit moment voor de overschotwaarde."""
@@ -44203,7 +44260,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
     def get_overschotwaarde(self, now: datetime | None = None) -> dict:
         """De marginale waarde van een extra kWh nu (v5.121.0, punt 1).
 
-        Onder het salderen is de terugleverwaarde de inkoopprijs plus premie:
+        Onder het salderen is de terugleverwaarde de inkoopprijs plus bonus:
         de waarde verandert dan niets aan de keuzes en staat er alleen in de
         schaduw (`schaduw_2027`). Vanaf 2027 stuurt hij de airco-afweging en
         de fietsladers.
@@ -44254,9 +44311,11 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             moment = dt_util.parse_datetime(r.get("start") or "")
             prijs = (r.get("prijs_ct") or 0.0) / 100
             if regime_2027:
-                teruglever = OW.terugleverwaarde_2027(self._prijs_op(kale, moment) if moment else None, kosten)
+                teruglever = OW.terugleverwaarde_2027(
+                    self._prijs_op(kale, moment) if moment else None, kosten,
+                    self._bonus_actief(moment) if moment else False)
             else:
-                teruglever = prijs + FEEDIN_PREMIUM_EUR_PER_KWH
+                teruglever = prijs + (self._terugleverbonus_eur(moment) if moment else 0.0)
             kwartieren.append({"start": r.get("start"), "zon_kwh": r.get("zon_kwh"),
                                "verbruik_kwh": r.get("verbruik_kwh"), "soc_kwh": r.get("soc_kwh"),
                                "inkoop_eur": prijs, "teruglever_eur": teruglever})
@@ -44322,7 +44381,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
     def _fietsladers_op_overschot(self, now: datetime) -> bool:
         """Mogen de fietsladers op zonoverschot laden? (v5.121.0, punt 1)
 
-        Sturend alleen in het regime van 2027 (dan is overschot kaal + premie
+        Sturend alleen in het regime van 2027 (dan is overschot kaal + bonus
         + bonus waard, veel minder dan de inkoop in het goedkope blok). Tot
         dan alleen vastgelegd in `last_fiets_overschot`. Eenmaal begonnen
         houdt het venster FIETS_OVERSCHOT_HOUD_MINUTEN aan, zodat een wolk de
@@ -44911,6 +44970,7 @@ def _reken_zelfanalyse(invoer: dict, keuzeoordeel, regime2027) -> tuple[dict, di
     kwartieren = [
         keuzeoordeel.Kwartier(tijd=k["tijd"], huis_kwh=k["huis_kwh"], pv_kwh=k["pv_kwh"],
                               prijs_eur=k["prijs_eur"], accu_kwh=k["accu_kwh"],
+                              bonus_eur=k.get("bonus_eur") or 0.0,
                               reden=k.get("reden"), stand=k.get("stand"))
         for k in kw
     ]

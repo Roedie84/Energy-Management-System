@@ -91,8 +91,8 @@ class Kwartier:
     #: `inkoop_eur` is dan de prijs zonder belastingdeel). None = gelijk.
     prijs_incl_eur: float | None = None
     #: v5.177.0 (A9): wat een kWh die uit de accu het net op gaat oplevert.
-    #: Vanaf 2027 zonder de zonnebonus (die geldt alleen voor zonnestroom).
-    #: None = gelijk aan `teruglever_eur`.
+    #: None = gelijk aan `teruglever_eur`; zo rekent het EMS sinds v5.284.0
+    #: (L-EMS-095: de zonnebonus geldt ook voor teruglevering uit de accu).
     teruglever_accu_eur: float | None = None
     #: v5.183.0 (bewaarmarge): in dit kwartier dekt de accu het huistekort zolang
     #: er inhoud is; bewaren voor later is hier niet genoeg waard (zie
