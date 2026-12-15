@@ -685,3 +685,14 @@ laatste ronde: 13-12 07:40, gemeten t/m 13-12 06:45
 - Na de ronde: akkoord Ruud op L-EMS-090 en L-EMS-092 -> v5.283.0 uitgebracht (suite 7433 groen, release-workflow geslaagd); nog te installeren.
 
 laatste ronde: 14-12 07:10, gemeten t/m 14-12 06:45
+
+## 15-12 06:45 · dagcontrole (14-12 06:45 t/m 15-12 06:45; v5.283.0 actief sinds 14-12 08:02)
+- 14-12: 85 -> 12 % verkocht 08:15-11:45 op de duurste kwartieren (41,9-43,3 ct), leeg tot middernacht (geen herlading: 35-39 ct), nacht geladen op de vijf goedkoopste kwartieren (28,3-28,6 ct) naar 49 % voor vandaag (verkoopplan 09:00, 16:00-16:45 op 37 ct).
+- Achteraf (DP, echt terugleverbedrag): model-werkelijk € -1,04, optimum € -1,07 -> **gemist € 0,02, 1 FOUT, 0 PECH**. FOUT: 08:15 verkocht op 42,2 ct (geen bonus), 11:15 leverde 45,1 ct.
+- **Nieuw, oorzaak van de FOUT**: het EMS telt op elke teruggeleverde kWh 2 ct premie; Zonneplan boekt de kwartierprijs (de 2 ct zit er al in) en in kwartieren met `bonus_active` +10 % van de kale prijs, ook bij verkoop uit de accu. 144 kwartieren 19-11..12-12: verschil 0,01 ct (donker) en 9,98 % (licht). Ook het tarief 2027 in de code staat daardoor 2 ct te hoog -> L-EMS-095 (sturing, Ruud beslist).
+- Meetregister nr. 8 (besluitdatum): waardeplan klaar voor 2027 op het terugleverbedrag na; nr. 19: 14-12 +2,5 % (7,57 -> 7,76 kWh).
+- L-EMS-090/092 geverifieerd: geen ontdooi-attributen meer, opzet_scores_ct zonder 'kort'. HEMS stond 14-12 10:11-10:14 even aan (Zendure-cloud), geen gevolg.
+- PV-plan 10 d -0,9 %, 28 d +0,1 %. Omvormer 0. Opdrachten 23/23. Planvolging 82,3 %. Terugval 0.
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, btw-basis van de marktprijs na 1-1 (Zonneplan vermeldt die niet).
+
+laatste ronde: 15-12 07:10, gemeten t/m 15-12 06:45

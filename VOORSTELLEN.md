@@ -642,7 +642,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Hoe gemeten: advies_gereedheid nilm na herstart (verwacht 'klaar' met 3 verdwenen); tv `gebruik_verklaard_dagen` > 0 vanaf ~7 dagen na herstart.
 
 ## L-EMS-090 · telling vermoedelijke ontdooibeurten en plotselinge stops airco uit de code (opruimen, meetregister nr. 15)
-- Status: **akkoord Ruud 14-12 ('Beide akkoord'), gebouwd in v5.283.0** (suite 7433 groen). Te verifiëren na installatie: attribuut `ontdooien` weg van Airco vermogen (berekend).
+- Status: **akkoord Ruud 14-12 ('Beide akkoord'), gebouwd in v5.283.0** (suite 7433 groen). Te verifiëren na installatie: attribuut `ontdooien` weg van Airco vermogen (berekend). **Geverifieerd 15-12** (v5.283.0 actief sinds 14-12 08:02).
 - Onderbouwing: de telling (v5.256.0, strenger v5.259.0, stops apart v5.266.1) is nooit geijkt. Van de 4 getelde beurten (24-11 15:38 en 18:19, 26-11 07:16 en 20:30) vielen de twee van 24-11 af als te ruim en was 26-11 20:22-20:30 volgens Ruud geen ontdooien (geen water onder de buitenunit). Sinds 26-11 0 beurten. 'Plotselinge stops' 10 sinds 28-11 (laatste 07-12 18:36), oorzaak onbekend. Het EMS stuurt er niet op en er is geen waarneming om het tegen te leggen.
 - Bouw: `airco_ontdooi.py`, het attribuut `ontdooien` op Airco vermogen (berekend) en de bijbehorende tests eruit. Sturing ongewijzigd.
 - Verwacht effect: minder code en geen ongeijkte cijfers op de sensor; geen euro-effect.
@@ -658,7 +658,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 
 
 ## L-EMS-092 · prijsmodel-varianten 'kort' uit de code (meetregister nr. 6)
-- Status: **akkoord Ruud 14-12 ('Beide akkoord'), gebouwd in v5.283.0** (suite 7433 groen). Te verifiëren na installatie: opzet_scores_ct zonder de twee kort-sleutels, gekozen opzet ongewijzigd.
+- Status: **akkoord Ruud 14-12 ('Beide akkoord'), gebouwd in v5.283.0** (suite 7433 groen). Te verifiëren na installatie: opzet_scores_ct zonder de twee kort-sleutels, gekozen opzet ongewijzigd. **Geverifieerd 15-12** (v5.283.0 actief sinds 14-12 08:02).
 - Onderbouwing: terugtoets 21 dagen (opzet_scores_ct 09-12): vertraging_ver_gas_kort 6,197 ct en vertraging_ver_gas_kort_kracht 6,270 ct tegen de gekozen opzet vertraging_ver 5,980 ct (3,6 en 4,8 % slechter); sinds de invoering (18-11) nooit gekozen. Ze sturen niets, alleen rekentijd in de dagelijkse terugtoets.
 - Wat: de twee opzetten en `niveau_kort` uit prijsmodel.py halen, met hun tests. Sturing ongewijzigd (de gekozen opzet blijft).
 - Euro: geen direct effect (de varianten worden niet gebruikt). Kanttekening: ook de 'kracht'-varianten (wind, v5.239.0) winnen nu niet (6,163 tegen 5,980); daarover geen besluit nodig, ze staan niet in het meetregister.
@@ -678,3 +678,12 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Bouw: in `_celbescherming_als_nodig` bij `houden` het waardeplan laten beslissen als de planrij van nu `laden_net` is (alleen lezen; fout/geen plan/noodregel = houden).
 - Verwacht effect: geen vastzittende accu na een celbescherming; ontladen blijft geblokkeerd tot boven de buffer.
 - Hoe gemeten: na installatie bij de eerstvolgende celbescherming: redenen in het dagverloop (waardeplan_laden tijdens de bescherming) en `last_celbescherming.plan_laadt`.
+
+## L-EMS-095 · terugleverbedrag: geen 2 ct premie, wel 10 % bonus in de bonuskwartieren (sturing, meetregister nr. 8)
+- Status: **voorstel, wacht op Ruud** (dagcontrole 15-12). Voor 1-1-2027 gewenst.
+- Onderbouwing: Zonneplan-bedrag / kWh per kwartier (sensoren teruglevering vandaag) tegen de kwartierprijs, 19-11 t/m 12-12, 144 kwartieren, 48,8 kWh. Buiten de bonus (93 kw): verschil mediaan 0,01 ct. Met de bonus (51 kw, zon op): +9,98 % van de kale prijs (prijs - 11,08), ook in kwartieren met 0 W zon, dus ook uit de accu. Het EMS rekent overal +2,00 ct (FEEDIN_PREMIUM_EUR_PER_KWH) en voor 2027 kaal + 2 ct (+10 % zon). De kale prijs (`price_tax_excluded`) = EPEX x 1,21 + 2 ct: de inkoopvergoeding zit er al in en telt nu dubbel. Zonneplan: "Je ontvangt de inkoopvergoeding terug bij teruglevering" en de bonus wordt na 1-1 "op dezelfde manier" berekend (zonneplan.nl).
+- Wat: premie 0; 10 % van de kale prijs in kwartieren met `bonus_active` uit de prijzensensor (terugval: zon op); zelfde formule 2026 en 2027, ook voor accu-verkoop; besparing en nabeschouwing met hetzelfde bedrag.
+- Euro (naspeling waardeplan elk uur, dagverloop 06-11..14-12, 39 dagen, 5,18 kWh, verbruik/zon = dag ervoor, afgerekend op het echte bedrag, marge 2 ct): regels 2026 EUR 132,59 -> 132,22 (-0,37); regels 2027 EUR 194,58 -> 194,33 (-0,25, ca. EUR 2,30 per jaar op herfst/winterdata). Zonder verkoopmarge (niet voorgesteld, los besluit): 131,57 / 194,28. In de zomer weegt de 2 ct op zonteruglevering zwaarder; niet gemeten.
+- Onzeker: of de marktprijs na 1-1 incl. btw wordt vergoed (de HA-sensor 'return price' rekent zonder btw: ca. 3-4 ct lager) en of accu-verkoop de bonus op de jaarnota houdt. In januari nameten op dezelfde sensoren.
+- Gevolg elders: de Mix-berekening van 04-12 rekende accu terug = kaal + 2 ct; de variant zonder premie (+171 in plaats van +187 per jaar voor een tweede Mix) ligt dichter bij de werkelijkheid.
+- Hoe gemeten: bedrag per kWh in het EMS tegen Zonneplan, verschil < 0,1 ct; verkoop verschuift naar bonuskwartieren.
