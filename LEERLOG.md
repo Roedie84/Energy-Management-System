@@ -698,3 +698,13 @@ laatste ronde: 14-12 07:10, gemeten t/m 14-12 06:45
 laatste ronde: 15-12 07:10, gemeten t/m 15-12 06:45
 
 - Na de ronde 15-12: akkoord Ruud op L-EMS-095 -> v5.284.0 uitgebracht (suite 7446 groen, release-workflow geslaagd); nog te installeren. In januari nameten: btw-basis en bonus op accu-verkoop.
+
+## 16-12 06:45 · dagcontrole (15-12 06:45 t/m 16-12 06:45; v5.284.0 actief sinds 15-12 ca. 08:00, daarna herstarts 14:30 en 19:33)
+- 15-12: 49 % vastgehouden tot 09:00, verkocht 09:00 (37,0 + 2,6 ct bonus) naar 39 %, huis gevoed 16:00-16:45 (37,0-37,2 ct, de duurste kwartieren) naar 12 %, daarna leeg. Nacht 03:00-05:00 4,79 kWh geladen op 26,5-27,7 ct naar 81 %; plan vandaag: vasthouden (max 35,6 ct) voor 17-12.
+- Achteraf (DP, vloer 11 %, eind >= 81 %): model-werkelijk € 0,55, optimum € 0,52 -> **gemist € 0,02, 0 FOUT, 0 PECH**. Het verschil is de verkoopmarge van 2 ct (keuze Ruud). Regels c: verkoop 39,6 ct tegen terugkoop 27,4 ct (incl. rendement en slijtage ca. 36 ct) loonde; meer laden in de nacht 14/15-12 (28,5 ct, incl. rendement en slijtage ca. 37 ct) voor de avond van 33-36 ct niet.
+- **L-EMS-095 geverifieerd**: EMS-bedrag tegen Zonneplan 09:00, 16:00, 16:15 en 16:45 binnen 0,1 ct; bonus telt ook bij verkoop uit de accu zonder zon.
+- Meetregister nr. 19: 15-12 +19,0 % (7,57 -> 9,01 kWh), geen euro-gevolg; plan 16-12 bewaard (8,10 kWh). Besluit 18-12.
+- PV-plan 10 d +0,1 %, 28 d +1,4 %. Omvormer 0. Opdrachten 12/12. Planvolging 83,2 %. Terugval 0. Logs: alleen prijzen/Zonneplan-sensoren kort weg bij de herstart 19:33 en om 00:03 (buffer).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 16-12 07:00, gemeten t/m 16-12 06:45
