@@ -25,6 +25,9 @@ from .const import (
     DEFAULT_VERKOOP_MIN_WINST_CT,
     CONF_P1_REGELDOEL_FACTOR,
     CONF_MIX_ADRESSEN,
+    CONF_ZENDURE_GRENZEN,
+    CONF_ZENDURE_HERKENNING,
+    DEFAULT_ZENDURE_HERKENNING,
     CONF_MIX_MAX_W,
     CONF_MIX_P1_ADRES,
     DEFAULT_MIX_MAX_W,
@@ -973,6 +976,12 @@ def _schema(defaults: dict | None = None) -> vol.Schema:
                     mode=selector.NumberSelectorMode.BOX,
                 )
             ),
+            # v5.285.0: Zendure-units en modules zelf herkennen, met een grens per unit.
+            vol.Optional(
+                CONF_ZENDURE_HERKENNING,
+                default=defaults.get(CONF_ZENDURE_HERKENNING, DEFAULT_ZENDURE_HERKENNING),
+            ): selector.BooleanSelector(),
+            _optioneel(CONF_ZENDURE_GRENZEN, defaults): selector.TextSelector(),
             # v5.275.0: adressen van een of twee SolarFlow Mix-units (leeg = uit).
             _optioneel(CONF_MIX_ADRESSEN, defaults): selector.TextSelector(),
             _optioneel(CONF_MIX_P1_ADRES, defaults): selector.TextSelector(),

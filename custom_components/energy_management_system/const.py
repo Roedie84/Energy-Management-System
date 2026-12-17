@@ -3945,6 +3945,8 @@ PERSISTED_FIELDS: dict[str, dict] = {
     # v5.247.0: wat het EMS al van Home Assistant kent, en wat er nieuw gevonden is.
     "ontdekking_bekend": {"type": "plain"},
     "ontdekking_log": {"type": "plain"},
+    # v5.285.0: Zendure-units en modules zelf herkennen.
+    "zendure_herkenning": {"type": "plain"},
     "reserve_daily_records": {"type": "plain"},
     # v5.72 (L-EMS-014): gemeten sprongen als een module bijna leeg is.
     "module_leeg_sprongen": {"type": "plain"},
@@ -8319,3 +8321,19 @@ CONF_MIX_MAX_W = "mix_lokaal_max_w"
 DEFAULT_MIX_MAX_W = 3000.0
 MIX_MAX_W_MIN = 100.0
 MIX_MAX_W_MAX = 3000.0
+
+# --- Zendure-units en accumodules zelf herkennen (v5.285.0) ------------------
+# Ruud 17-12: "Ik wil dat het EMS flexibel wordt als ik later een 2e 2400ac+
+# toevoeg of een accu weghaal dat zonder aanpassingen door het EMS wordt
+# herkend." Zie `zendure_inventaris` (rekenkern) en `zendure_herkenning`.
+#: Aan (standaard): het EMS haalt units, modules en de accu-entiteiten zelf uit
+#: de Zendure-integratie en legt die over de opgeslagen instellingen heen.
+CONF_ZENDURE_HERKENNING = "zendure_herkenning_aan"
+DEFAULT_ZENDURE_HERKENNING = True
+#: Een eigen vermogensgrens per unit, bv. "SolarFlow 2400 AC+=600" of
+#: "<serienummer>=600"; meer units gescheiden door een komma. Leeg = de
+#: fabrieksgrens. Geldt voor laden en ontladen (Ruud 17-12: de AC+ tijdelijk
+#: op een stopcontact met max 600 W).
+CONF_ZENDURE_GRENZEN = "zendure_grens_per_unit"
+#: Wordt door het EMS zelf gezet: de unit die de kWh-meter op de accugroep meet.
+CONF_ZENDURE_METER_UNIT = "zendure_meter_unit"

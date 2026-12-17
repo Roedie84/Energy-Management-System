@@ -240,6 +240,10 @@ async def async_setup_entry(
     from . import mix_sensoren
 
     entities.extend(mix_sensoren.maak(coordinator, entry.entry_id))
+    # v5.285.0: de totaalsensoren van alle Zendure-units samen.
+    from . import zendure_sensoren
+
+    entities.extend(zendure_sensoren.maak(coordinator, entry.entry_id))
 
     async_add_entities(entities)
 

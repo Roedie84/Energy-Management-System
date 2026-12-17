@@ -212,8 +212,11 @@ def test_nieuwe_sensor_van_de_bestaande_accu_is_geen_tweede_accu():
     inv = [{"entity_id": "sensor.solarflow_soc", "platform": "zendure_ha", "device_class": "battery", "apparaat": "SolarFlow 2400 AC"},
            {"entity_id": "sensor.solarflow_nieuw", "platform": "zendure_ha", "device_class": "power", "apparaat": "SolarFlow 2400 AC"},
            {"entity_id": "sensor.tweede_soc", "platform": "zendure_ha", "device_class": "battery", "apparaat": "SolarFlow 800"}]
-    uit = O.beoordeel(inv, {}, ["sensor.solarflow_soc"])
+    # v5.285.0: met de Zendure-herkenning uit (die herkent units zelf, zie hieronder).
+    uit = O.beoordeel(inv, {"zendure_herkenning_aan": False}, ["sensor.solarflow_soc"])
     assert [(b["soort"], b["naam"]) for b in uit["bevindingen"]] == [("thuisaccu", "SolarFlow 800")]
+    # v5.285.0: met de herkenning aan (standaard) geen voorstel: het EMS neemt hem zelf mee.
+    assert O.beoordeel(inv, {}, ["sensor.solarflow_soc"])["bevindingen"] == []
 
 
 def test_cockpit_krijgt_een_korte_lijst(make_coordinator, hass):

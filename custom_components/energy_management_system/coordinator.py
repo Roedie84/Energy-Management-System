@@ -108,6 +108,7 @@ from .coordinator_hulp import (PriceEntry, _nl, accu_is_leeg, demp_soc_stap, eff
 from .waardeplan_sturing import WaardeplanSturingMixin
 from .reserveprijs_sturing import ReserveprijsMixin
 from .verkoop_pauze import VerkoopPauzeMixin
+from .zendure_herkenning import ZendureHerkenningMixin
 from .jaarafrekening_sturing import JaarafrekeningMixin
 from .const import (
     ACCU_MEETREEKS_DAGEN,
@@ -1190,7 +1191,7 @@ def _tel_rangorde(paren: list[tuple[float, float]]) -> tuple[int, int]:
     return eens, totaal
 
 
-class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixin, ReserveprijsMixin, JaarafrekeningMixin, FinancienMixin, AccuToestandMixin, UitlegMixin, LegacySturingMixin, KlimaatMixin, NilmMixin):
+class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixin, WaardeplanSturingMixin, ReserveprijsMixin, JaarafrekeningMixin, FinancienMixin, AccuToestandMixin, UitlegMixin, LegacySturingMixin, KlimaatMixin, NilmMixin):
     """Runs the control loop that decides the Zendure operation mode."""
 
     def __init__(self, hass: HomeAssistant, config: dict) -> None:
@@ -1246,6 +1247,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         # v5.247.0: wat het EMS al van Home Assistant kent (None = nog nooit gekeken) en wat er nieuw gevonden is.
         self.ontdekking_bekend: list | None = None
         self.ontdekking_log: list = []
+        # v5.285.0: Zendure-units en modules zelf herkennen (bekende units, tellers, meterunit).
+        self.zendure_herkenning: dict = {}
         # v3.50.0: wanneer elk gespiegeld veld voor het laatst uit zijn
         # sensor is gevuld. Zonder tijdstempel is een waarde van een
         # minuut oud niet te onderscheiden van een van vijf uur.
@@ -2694,6 +2697,7 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         # v1.0.4: een geplande, nog niet uitgevoerde opslag zou bij een
         # herstart alsnog verloren gaan - dus hier hard wegschrijven.
         await self.async_save_persisted_state_now()
+        self.zendure_stop()  # v5.285.0
         # v5.251.0: de logopvang loskoppelen. _stop_logopvang bestond
         # sinds v3.4.0 maar niets riep hem aan: na elke herlaadactie hing
         # er een extra handler aan de logger van de integratie.
@@ -3929,6 +3933,11 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
         """
         if not entity_id:
             return None
+        # v5.285.0: de eigen totaalsensoren van de thuisaccu live, niet de vorige ronde.
+        if self._zendure_ids:
+            live = self._zendure_live_waarde(entity_id)
+            if live is not None:
+                return live
         # v5.114.0: voorspellingen en dagwaarden uit de buffer als de bron even weg is
         state = self._staat(entity_id)
         if state is None or state.state in (None, "unknown", "unavailable"):
@@ -39543,6 +39552,8 @@ class EnergyManagementSystemCoordinator(VerkoopPauzeMixin, WaardeplanSturingMixi
             ("helderheid-ijklijn", lambda: self._update_helderheid_ijklijn(now)),
             ("panelen-bedekt", lambda: self._update_panelen_bedekt(now)),
             ("koude-laden", lambda: self._update_koude_laden(now)),
+            # v5.285.0: Zendure-units en modules zelf herkennen, voor de ontdekking.
+            ("zendure-herkenning", self.zendure_herken),
             ("ontdekking", lambda: self._update_ontdekking(now)),
             ("omvormer-uitval", lambda: self._update_omvormer_uitval(now)),
             ("meldingen", lambda: self._evaluate_new_notifications(now)),

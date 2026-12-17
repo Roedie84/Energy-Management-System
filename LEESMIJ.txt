@@ -1,3 +1,24 @@
+v5.285.0 (17-12-2026)
+- Thuisaccu: het EMS herkent de Zendure-units en accumodules nu zelf (akkoord
+  Ruud 17-12, alle punten). Komt er een unit bij (zoals morgen de 2400 AC+),
+  een tweede 2400 AC+ later, of gaat er een module of unit weg, dan past het
+  EMS laadniveau, capaciteit, vermogen, grenzen en de modulebewaking zelf aan.
+  Instellingen hoeven niet meer met de hand te worden omgezet.
+- Met meer dan één unit komen laadniveau, capaciteit en beschikbare energie
+  uit de Zendure-manager (alle units samen). Het vermogen en de laad- en
+  ontlaadtellers komen dan uit de units zelf, want de kWh-meter op de
+  accugroep meet alleen de 2400 AC. Met alleen de 2400 AC blijft alles zoals
+  het was.
+- Nieuwe instelling 'Eigen vermogensgrens per Zendure-unit', bv.
+  'SolarFlow 2400 AC+=600'. Het EMS rekent per unit met de laagste van de
+  fabrieksgrens en deze grens; het totaal is de som (2.400 + 600 = 3.000 W).
+  Handmatig laden en ontladen en laden bij negatieve prijs volgen dat totaal.
+  Stel dezelfde grens ook in de Zendure-app in: dat is de echte beveiliging.
+- Een unit die offline is telt niet mee. Een unit of module die erbij komt,
+  weggaat of offline raakt, meldt het EMS één keer op de telefoon.
+- Nieuwe sensoren: Thuisaccu totaal vermogen, geladen, geleverd en maximaal
+  laad- en ontlaadvermogen.
+
 v5.284.0 (15-12-2026)
 - Terugleverbedrag rechtgezet (L-EMS-095, akkoord Ruud 15-12). Het EMS
   telde bij elke teruggeleverde kWh 2 ct op. Zonneplan boekt gewoon de

@@ -193,6 +193,8 @@ def beoordeel(inventaris: list[dict], config: dict, bekend: list | None) -> dict
     """
     ids = [str(r.get("entity_id")) for r in inventaris if r.get("entity_id")]
     eerste_keer = bekend is None
+    aan = (config or {}).get("zendure_herkenning_aan")
+    zendure_zelf = True if aan is None else bool(aan)
     bekend_set = set(ids) if eerste_keer else set(bekend)
     bevindingen: list[dict] = []
     for m in modules(ids, config):
@@ -222,6 +224,9 @@ def beoordeel(inventaris: list[dict], config: dict, bekend: list | None) -> dict
         for regel in inventaris:
             e = str(regel.get("entity_id") or "")
             if not e or e in bekend_set or e in ingesteld:
+                continue
+            # v5.285.0: Zendure-units en modules herkent het EMS zelf (zendure_herkenning).
+            if zendure_zelf and regel.get("platform") == "zendure_ha":
                 continue
             oordeel = soort_van(regel)
             if oordeel is None:
