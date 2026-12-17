@@ -708,3 +708,14 @@ laatste ronde: 15-12 07:10, gemeten t/m 15-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 16-12 07:00, gemeten t/m 16-12 06:45
+
+## 17-12 06:45 · dagcontrole (16-12 06:45 t/m 17-12 06:45; v5.284.0, herstart 16-12 08:17)
+- 16-12: 81 % vastgehouden tot de prijzen van 17-12 er waren, verkocht 15:30, 16:00 en 16:15 (37,0-38,1 ct incl. bonus), huis gevoed 16:30-18:30 (34,9-35,6 ct) naar 14 %. Nacht 00:30-04:15 5,80 kWh geladen op 26,2-27,0 ct naar 98 %; plan vandaag: vasthouden tot ca. 15:30, dan verkopen (38-39 ct) en huis voeden (39-40 ct).
+- Achteraf (DP, vloer 14 %, eind >= 98 %): model-werkelijk € 0,26, optimum € 0,21 -> **gemist € 0,04, 0 FOUT, 1 PECH**. PECH (ca. € 0,03): 's ochtends had verkopen op 37,4-37,7 ct iets meer opgeleverd, maar de nachtprijs van 17-12 was toen onbekend. Rest (ca. € 0,02) is de verkoopmarge van 2 ct. Regels c: verkoop 37-38 ct tegen terugkoop ca. 34,6 ct (incl. rendement en slijtage) loonde.
+- **PV-plan 7 d +38 %** (5,86 voorspeld, 8,11 kWh werkelijk; 10 t/m 16-12, zes dagen op rij te laag, +0,32 kWh/dag). Buiten de ±5 %; eerdere rondes keken alleen naar 10 dagen (+0,1 % op 16-12), waarin te hoog en te laag tegen elkaar wegvielen. Zonder de snelle factor +26 %. Geen aantoonbaar euro-gevolg: bovengrens ca. € 0,03 per dag. Hypothese H-PV-12: de snelle factor (op de ondergrens 0,80 t/m 11-12) loopt na op een omslag van donkere naar lichtere dagen; toets tot 24-12.
+- Meetregister nr. 19: 16-12 -20,7 % (8,10 -> 6,42 kWh), geen euro-gevolg; plan 17-12 bewaard. Besluit 18-12.
+- 03:30-03:43 een deelkwartier geladen met een opdracht die elke minuut wisselde (1,0-1,75 kW); stopte na de geplande hoeveelheid, kostte niets.
+- Omvormer 0. Opdrachten 21/21. Planvolging 85,4 %. Terugval 0. Logs: rond 05:15 korte DNS-uitval (externe diensten), EMS alleen Zonneplan-sensoren om 00:02 (buffer).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
+
+laatste ronde: 17-12 07:00, gemeten t/m 17-12 06:45
