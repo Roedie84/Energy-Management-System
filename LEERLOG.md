@@ -719,3 +719,14 @@ laatste ronde: 16-12 07:00, gemeten t/m 16-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling.
 
 laatste ronde: 17-12 07:00, gemeten t/m 17-12 06:45
+
+## 18-12 06:45 · dagcontrole (17-12 06:45 t/m 18-12 06:45; v5.285.0 actief sinds herstart 17-12 14:19)
+- 17-12: 98-100 % vastgehouden tot 15:15, verkocht 15:30-16:15 (38,3-39,2 ct + 2,7-2,8 ct bonus) en 17:30-17:45 (40,0-40,2 ct), huis gevoed 16:45-18:45 (39,3-40,0 ct) naar 10 %. Nacht 17/18-12 niet geladen: laagste 28,8 ct kost incl. rendement en slijtage ca. 37,4 ct, duurste kwartier 18-12 35,7 ct -> terecht.
+- Achteraf (DP, vloer 10 %, eind >= 10 %, marge 2 ct): model-werkelijk € 1,78, optimum € 1,81 -> **gemist € 0,03, 0 FOUT, 0 PECH** (volgorde verkopen/huis voeden tussen kwartieren met < 1 ct/kWh verschil). Regels c: geen verkoop met verlies, geen dure import vóór een accukwartier, geen vastgehouden lading.
+- v5.285.0 (Zendure-herkenning): grenzen 2400/2400 W, verkoop op 2,38-2,39 kW, totaal geleverd 5,16 kWh = SoC 98 -> 10 %; werkt. Module 01029 staat erin zonder waarden.
+- PV-plan 7 d **+52 %** (11..17-12: 5,82 / 8,84 kWh, 7 dagen op rij te laag, +0,43 kWh/dag); snelle factor loopt op (0,80 -> 1,20). Geen euro-gevolg (accu vol tijdens de zon, salderen). H-PV-12 loopt tot 24-12.
+- **Meetregister nr. 19 afgesloten (besluitdatum)**: 12 dagen 06..17-12, gemiddeld absoluut 16,0 %, gemiddeld -0,7 % (4x < -15 %, 3x > +15 %), op geen enkele dag een euro-gevolg -> geen voorstel; (c) vaste bewaking: het bewaarde ochtendplan maakt pech/fout hard bij een vasthoudbesluit. 17-12: 8,02 -> 6,40 kWh (-20,2 %).
+- Planvolging 17-12 77,1 % (16 kwartieren accu, rond de wissels verkopen/huis). Terugval 0. Omvormer 0. Logs: prijzen- en Zonneplan-sensoren alleen bij de herstart 14:19 en om 00:04 (buffer).
+- Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, opdrachten gevolgd (geen telling gevonden na de herstart).
+
+laatste ronde: 18-12 07:10, gemeten t/m 18-12 06:45
