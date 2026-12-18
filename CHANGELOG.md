@@ -36299,3 +36299,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - `zendure_sensoren._volg` en `ZendureHerkenningMixin._zendure_luister`: de luisteraars van `async_track_state_change_event` zijn nu `@callback`. De kale lambda's werden in een executor-thread uitgevoerd; `async_write_ha_state` gaf daar `RuntimeError` (thread safety, 254x) en de totaalsensor liep tot de volgende poll achter.
 - `zendure_inventaris.eigen_grens` vergelijkt de naam zonder spaties aan het eind (Zendure: "SolarFlow 2400 AC+ ").
 - Tests: 2 extra in `tests/test_v5285_zendure_herkenning.py`.
+
+## v5.285.2 (18-12-2026)
+- `ZendureHerkenningMixin._zendure_bewaar`: na elke herkenning worden de vijf modulelijsten in de opties geschreven (`_ontdekking_zet_instelling`) als de gevonden modules anders zijn dan de opgeslagen; losse entiteit-opties alleen als de opgeslagen entiteit niet meer in het register staat en de gevonden wel. Aanleiding: na het verwijderen van AB3000 01029 (18-12) meldde Spook vijf verdwenen entiteiten in de EMS-opties.
+- Tests: 1 extra in `tests/test_v5285_zendure_herkenning.py`.

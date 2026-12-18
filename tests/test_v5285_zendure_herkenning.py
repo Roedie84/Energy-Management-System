@@ -248,3 +248,27 @@ def test_v5285_1_luisteraars_lopen_in_de_event_loop():
         bron = (Path(pkg.__file__).parent / naam).read_text()
         assert "lambda _e" not in bron, naam
         assert "@callback" in bron, naam
+
+
+class _Register:
+    def __init__(self, ids):
+        self.ids = set(ids)
+
+    def async_get(self, e):
+        return object() if e in self.ids else None
+
+
+def test_v5285_2_weggehaalde_module_ook_uit_de_opgeslagen_instellingen(monkeypatch):
+    oude = {k: [f"sensor.ab3000_01_{veld}", f"sensor.ab3000_02_{veld}"] for veld, k in ZI.MODULE_VELDEN.items()}
+    nep = _Nep([MANAGER, OUD, _module("02", "oud")], _staten(), {**CONFIG, **oude})
+    opgeslagen = []
+    nep._ontdekking_zet_instelling = lambda lijsten: opgeslagen.append(lijsten) or True
+    bestaande = {f"sensor.ab3000_02_{v}" for v in ZI.MODULE_VELDEN} | set(OUD["entiteiten"].values()) | {
+        "sensor.zendure_batterij_vermogen", "sensor.zendure_batterij_energy_import"}
+    nep._zendure_bestaat_functie = lambda: (lambda e: e in bestaande)
+    nep.zendure_herken()
+    assert len(opgeslagen) == 1
+    assert opgeslagen[0]["battery_module_soc_sensor_entities"] == ["sensor.ab3000_02_soc_level"]
+    # een tweede ronde slaat niets meer op
+    nep.zendure_herken()
+    assert len(opgeslagen) == 1

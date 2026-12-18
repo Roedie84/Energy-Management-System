@@ -1,3 +1,9 @@
+v5.285.2 (18-12-2026)
+- Haal je een accumodule of unit weg, dan past het EMS nu ook zijn
+  opgeslagen instellingen aan. Eerder rekende het EMS al zonder de module,
+  maar bleef hij in de instellingen staan; Spook meldde dat als reparatie
+  ("gebruikt in zijn opties entiteiten die weg zijn").
+
 v5.285.1 (18-12-2026)
 - Thuisaccu totaal vermogen liep soms achter (op het tablet 1.419 W terwijl
   beide units samen 3.000 W laadden). De sensor werkte zich bij een

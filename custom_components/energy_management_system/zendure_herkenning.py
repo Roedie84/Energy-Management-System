@@ -229,6 +229,8 @@ class ZendureHerkenningMixin:
         # Zonder eigen vermogensbron (de meter) en zonder totaalsensor: niets aan het vermogen doen.
         self._zendure_pas_toe(laag)
 
+        self._zendure_bewaar(laag)
+
         zinnen = ZI.wijzigingen(staat.get("stand"), inv)
         staat["stand"] = ZI.stand_om_te_bewaren(inv)
         staat["tellers"] = ZI.tellers_bij(staat.get("tellers"), inv, staten)
@@ -238,6 +240,48 @@ class ZendureHerkenningMixin:
         if zinnen:
             self._zendure_meld(zinnen)
         return inv
+
+    def _zendure_bewaar(self, laag: dict) -> None:
+        """v5.285.2: de opgeslagen instellingen bijwerken als ze naar entiteiten
+        wijzen die er niet meer zijn (Spook meldt dat als reparatie).
+
+        - De vijf modulelijsten: opslaan zodra de gevonden modules anders zijn.
+        - Losse entiteiten: alleen als de opgeslagen entiteit uit het register
+          verdwenen is. Een bestaande opgeslagen keuze blijft staan.
+        """
+        bestaat = self._zendure_bestaat_functie()
+        if bestaat is None:
+            return
+        basis = self._zendure_basis_config()
+        nieuw: dict = {}
+        for sleutel in ZI.MODULE_VELDEN.values():
+            gevonden = list(laag.get(sleutel) or [])
+            if gevonden and sorted(gevonden) != sorted(basis.get(sleutel) or []):
+                nieuw[sleutel] = gevonden
+        for sleutel, waarde in laag.items():
+            if sleutel in ZI.MODULE_VELDEN.values() or not isinstance(waarde, str) or "." not in waarde:
+                continue
+            opgeslagen = basis.get(sleutel)
+            if isinstance(opgeslagen, str) and "." in opgeslagen and not bestaat(opgeslagen) and bestaat(waarde):
+                nieuw[sleutel] = waarde
+        if not nieuw:
+            return
+        if self._ontdekking_zet_instelling(nieuw):
+            # de laag hoeft deze sleutels niet meer over te nemen: ze staan nu opgeslagen
+            basis_laag = dict(self._zendure_basis or {})
+            for sleutel, waarde in nieuw.items():
+                basis_laag[sleutel] = waarde
+            self._zendure_basis = basis_laag
+
+    def _zendure_bestaat_functie(self):
+        """Of een entiteit in het register staat; None als het register niet te lezen is."""
+        try:
+            from homeassistant.helpers import entity_registry as er
+
+            register = er.async_get(self.hass)
+        except Exception:  # noqa: BLE001 - zonder register niets opslaan
+            return None
+        return lambda e: bool(e) and register.async_get(str(e)) is not None
 
     def _zendure_basis_config(self) -> dict:
         """De instellingen zonder de laag van de herkenning."""
