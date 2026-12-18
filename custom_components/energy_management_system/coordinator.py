@@ -39365,6 +39365,15 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         now = dt_util.now()
         if self.first_seen_date is None:
             self.first_seen_date = now.date()
+        # v5.285.3: de Zendure-herkenning vóór alles wat de accu leest. Stond
+        # alleen in de staart: na een herlaadactie las de eerste ronde de
+        # opgeslagen accu-entiteiten (alleen de 2400 AC) en daarna de
+        # manager, en de spiegelcontrole meldde dat als fout (18-12 13:29:
+        # 0,0576 tegen 1,4736 kWh).
+        try:
+            self.zendure_herken()
+        except Exception:  # noqa: BLE001 - herkennen mag de ronde nooit raken
+            _LOGGER.debug("Zendure-herkenning aan het begin van de ronde mislukt", exc_info=True)
         entries = self._get_forecast_entries()
 
         # v3.92.0: de kijkvelden eerst, en ALTIJD.
@@ -39552,8 +39561,6 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
             ("helderheid-ijklijn", lambda: self._update_helderheid_ijklijn(now)),
             ("panelen-bedekt", lambda: self._update_panelen_bedekt(now)),
             ("koude-laden", lambda: self._update_koude_laden(now)),
-            # v5.285.0: Zendure-units en modules zelf herkennen, voor de ontdekking.
-            ("zendure-herkenning", self.zendure_herken),
             ("ontdekking", lambda: self._update_ontdekking(now)),
             ("omvormer-uitval", lambda: self._update_omvormer_uitval(now)),
             ("meldingen", lambda: self._evaluate_new_notifications(now)),

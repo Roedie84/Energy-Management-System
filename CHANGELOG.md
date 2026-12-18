@@ -36303,3 +36303,6 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.285.2 (18-12-2026)
 - `ZendureHerkenningMixin._zendure_bewaar`: na elke herkenning worden de vijf modulelijsten in de opties geschreven (`_ontdekking_zet_instelling`) als de gevonden modules anders zijn dan de opgeslagen; losse entiteit-opties alleen als de opgeslagen entiteit niet meer in het register staat en de gevonden wel. Aanleiding: na het verwijderen van AB3000 01029 (18-12) meldde Spook vijf verdwenen entiteiten in de EMS-opties.
 - Tests: 1 extra in `tests/test_v5285_zendure_herkenning.py`.
+
+## v5.285.3 (18-12-2026)
+- `zendure_herken()` draait aan het begin van `_async_update_locked` in plaats van in de staart. Na een herlaadactie (opties opgeslagen 18-12 13:28) las de eerste ronde de opgeslagen `available_energy_sensor_entity` (2400 AC, 0,0576 kWh) en zette de staart daarna de manager (1,4736 kWh) erover; de spiegelcontrole meldde dat verschil als fout.

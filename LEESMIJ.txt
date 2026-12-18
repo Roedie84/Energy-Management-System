@@ -1,3 +1,9 @@
+v5.285.3 (18-12-2026)
+- Na het herladen van het EMS kwam om 13:29 de melding "Der klopt wat neet
+  in de sommen" (beschikbare energie 0,06 tegenover 1,47 kWh). De eerste
+  ronde las nog alleen de 2400 AC, pas daarna beide units. Het EMS herkent
+  de units nu aan het begin van elke ronde, vóór het iets van de accu leest.
+
 v5.285.2 (18-12-2026)
 - Haal je een accumodule of unit weg, dan past het EMS nu ook zijn
   opgeslagen instellingen aan. Eerder rekende het EMS al zonder de module,
