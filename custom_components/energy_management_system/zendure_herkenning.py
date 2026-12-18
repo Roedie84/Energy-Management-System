@@ -272,10 +272,14 @@ class ZendureHerkenningMixin:
         if not nodig:
             return
         try:
+            from homeassistant.core import callback
             from homeassistant.helpers.event import async_track_state_change_event
 
-            self._zendure_luisteraars.append(
-                async_track_state_change_event(self.hass, nodig, lambda _e: self.zendure_tellers_bij()))
+            @callback
+            def _bij(_event) -> None:  # v5.285.1: in de event loop, niet in een thread
+                self.zendure_tellers_bij()
+
+            self._zendure_luisteraars.append(async_track_state_change_event(self.hass, nodig, _bij))
         except Exception:  # noqa: BLE001 - dan alleen per ronde
             _LOGGER.debug("Geen luisteraar op de Zendure-tellers", exc_info=True)
 

@@ -1,3 +1,11 @@
+v5.285.1 (18-12-2026)
+- Thuisaccu totaal vermogen liep soms achter (op het tablet 1.419 W terwijl
+  beide units samen 3.000 W laadden). De sensor werkte zich bij een
+  verandering bij vanuit de verkeerde plek; Home Assistant gaf daar een
+  foutmelding over (254 keer). Nu volgt hij de units direct.
+- De eigen grens per unit herkent de naam van de AC+ ook met de spatie die
+  Zendure achter de naam zet.
+
 v5.285.0 (17-12-2026)
 - Thuisaccu: het EMS herkent de Zendure-units en accumodules nu zelf (akkoord
   Ruud 17-12, alle punten). Komt er een unit bij (zoals morgen de 2400 AC+),

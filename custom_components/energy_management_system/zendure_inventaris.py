@@ -137,8 +137,9 @@ def grenzen_uit_tekst(tekst: Any) -> dict[str, float]:
 
 def eigen_grens(unit: dict, grenzen: dict[str, float]) -> float | None:
     for sleutel in (unit.get("sn"), unit.get("naam")):
-        if sleutel and str(sleutel).lower() in grenzen:
-            return grenzen[str(sleutel).lower()]
+        # v5.285.1: Zendure geeft de AC+ de naam "SolarFlow 2400 AC+ " (spatie achteraan)
+        if sleutel and str(sleutel).strip().lower() in grenzen:
+            return grenzen[str(sleutel).strip().lower()]
     return None
 
 

@@ -232,3 +232,19 @@ def test_zonder_zendure_integratie_verandert_er_niets():
     nep = _Nep([], {}, CONFIG)
     assert nep.zendure_herken() is None
     assert nep.config == CONFIG
+
+
+def test_v5285_1_grens_op_naam_met_spatie_achteraan():
+    unit = {**NIEUW, "naam": "SolarFlow 2400 AC+ "}
+    assert ZI.unit_grens(unit, _staten(), ZI.grenzen_uit_tekst("SolarFlow 2400 AC+=600"), "laden") == 600
+
+
+def test_v5285_1_luisteraars_lopen_in_de_event_loop():
+    from pathlib import Path
+
+    import custom_components.energy_management_system as pkg
+
+    for naam in ("zendure_sensoren.py", "zendure_herkenning.py"):
+        bron = (Path(pkg.__file__).parent / naam).read_text()
+        assert "lambda _e" not in bron, naam
+        assert "@callback" in bron, naam

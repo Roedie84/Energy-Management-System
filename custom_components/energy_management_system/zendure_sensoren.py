@@ -11,6 +11,7 @@ ontladen negatief.
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.core import callback
 
 from .const import DEFAULT_NAME, DOMAIN, GEEN_ATTRIBUTEN_IN_RECORDER
 from .zendure_herkenning import TOTAAL_SENSOREN
@@ -65,7 +66,14 @@ class ZendureTotaalSensor(SensorEntity):
         from homeassistant.helpers.event import async_track_state_change_event
 
         self._gevolgd = ids
-        self._afmelden = async_track_state_change_event(self.hass, ids, lambda _e: self.async_write_ha_state())
+
+        # v5.285.1: als @callback in de event loop; een kale lambda draaide in
+        # een thread en async_write_ha_state gaf daar een fout (254x op 18-12).
+        @callback
+        def _schrijf(_event) -> None:
+            self.async_write_ha_state()
+
+        self._afmelden = async_track_state_change_event(self.hass, ids, _schrijf)
 
     async def async_update(self) -> None:
         if self._sleutel == "vermogen":

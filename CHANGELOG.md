@@ -36294,3 +36294,8 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - Sensoren: Thuisaccu totaal vermogen (attributen: units, grenzen, modules, overschreven instellingen), geladen, geleverd, maximaal laad-/ontlaadvermogen.
 - Beperking: de grens per unit is voor het EMS (plan en totalen). Of de Zendure-manager zelf rekening houdt met een in de app ingestelde grens, wordt na de aansluiting van de AC+ gemeten.
 - Tests: `tests/test_v5285_zendure_herkenning.py` (14); `test_v5247_ontdekking.py` aangepast (zendure_ha alleen nog als voorstel met de herkenning uit).
+
+## v5.285.1 (18-12-2026)
+- `zendure_sensoren._volg` en `ZendureHerkenningMixin._zendure_luister`: de luisteraars van `async_track_state_change_event` zijn nu `@callback`. De kale lambda's werden in een executor-thread uitgevoerd; `async_write_ha_state` gaf daar `RuntimeError` (thread safety, 254x) en de totaalsensor liep tot de volgende poll achter.
+- `zendure_inventaris.eigen_grens` vergelijkt de naam zonder spaties aan het eind (Zendure: "SolarFlow 2400 AC+ ").
+- Tests: 2 extra in `tests/test_v5285_zendure_herkenning.py`.
