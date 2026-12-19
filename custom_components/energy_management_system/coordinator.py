@@ -148,6 +148,8 @@ from .const import (
     BATTERY_STATE_IDLE,
     CONF_BATTERY_INVERTER_PRICE_EUR,
     CONF_BATTERY_CYCLE_LIFE,
+    CONF_BATTERY_WEAR_SHARE,
+    DEFAULT_BATTERY_WEAR_SHARE,
     CONF_BATTERY_CALENDAR_YEARS,
     CONF_BATTERY_MODULE_PRICE_EUR,
     DEFAULT_BATTERY_CYCLE_LIFE,
@@ -14255,6 +14257,13 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         # slag het waard is.
         gemiddeld_per_kwh = aanschaf / doorzet_kwh
         per_kwh = aanschaf / cyclus_doorzet_kwh
+        # v5.286.0 (Ruud 19-12): alleen het deel dat door de slagen slijt.
+        aandeel = self.instelling(CONF_BATTERY_WEAR_SHARE, DEFAULT_BATTERY_WEAR_SHARE)
+        try:
+            aandeel = min(100.0, max(10.0, float(aandeel))) / 100.0
+        except (TypeError, ValueError):
+            aandeel = 1.0
+        per_kwh *= aandeel
 
         # Het rendementsverlies hoort erbij: om 1 kWh uit de accu te
         # halen moet er meer in dan eruit komt, en dat verschil is even
@@ -14289,6 +14298,7 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
             "slijtage_ct_per_kwh": round(per_kwh * 100, 2),
             "slijtage_ct_per_kwh_gemiddeld": round(gemiddeld_per_kwh * 100, 2),
             "slijtage_grondslag": "marginaal (cycli)",
+            "slijtage_aandeel_procent": round(aandeel * 100),
             "rendement_procent": rendement,
             "rendementsverlies_kwh_per_kwh": (
                 round(verlies_kwh, 3) if verlies_kwh is not None else None

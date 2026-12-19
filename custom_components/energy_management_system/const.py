@@ -8337,3 +8337,11 @@ DEFAULT_ZENDURE_HERKENNING = True
 CONF_ZENDURE_GRENZEN = "zendure_grens_per_unit"
 #: Wordt door het EMS zelf gezet: de unit die de kWh-meter op de accugroep meet.
 CONF_ZENDURE_METER_UNIT = "zendure_meter_unit"
+
+# --- Slijtage: aandeel door laden en ontladen (v5.286.0) ---------------------
+# Ruud 19-12 03:40: "Slijtage is mijn inziens veel te hoog" - akkoord op beide
+# voorstellen: cycli 6000 -> 8000 en alleen het deel van de modulewaarde dat
+# door laden en ontladen slijt (50 %); de rest veroudert ook als de accu stil
+# staat en hoort niet in de afweging of een extra slag loont.
+CONF_BATTERY_WEAR_SHARE = "battery_wear_share_percent"
+DEFAULT_BATTERY_WEAR_SHARE = 100.0

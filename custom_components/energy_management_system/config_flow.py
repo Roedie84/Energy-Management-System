@@ -18,6 +18,8 @@ from .const import (
     CONF_INVERT_BATTERY_POWER_SIGN,
     CONF_BATTERY_CALENDAR_YEARS,
     CONF_BATTERY_CYCLE_LIFE,
+    CONF_BATTERY_WEAR_SHARE,
+    DEFAULT_BATTERY_WEAR_SHARE,
     CONF_BATTERY_INVERTER_PRICE_EUR,
     CONF_BATTERY_MODULE_PRICE_EUR,
     CONF_LANGE_HORIZON,
@@ -1045,6 +1047,14 @@ def _schema(defaults: dict | None = None) -> vol.Schema:
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=500, max=20000, step=100, mode=selector.NumberSelectorMode.BOX
+                )
+            ),
+            vol.Optional(
+                CONF_BATTERY_WEAR_SHARE,
+                default=defaults.get(CONF_BATTERY_WEAR_SHARE, DEFAULT_BATTERY_WEAR_SHARE),
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=10, max=100, step=5, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX
                 )
             ),
             vol.Optional(

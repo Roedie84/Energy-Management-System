@@ -36306,3 +36306,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 
 ## v5.285.3 (18-12-2026)
 - `zendure_herken()` draait aan het begin van `_async_update_locked` in plaats van in de staart. Na een herlaadactie (opties opgeslagen 18-12 13:28) las de eerste ronde de opgeslagen `available_energy_sensor_entity` (2400 AC, 0,0576 kWh) en zette de staart daarna de manager (1,4736 kWh) erover; de spiegelcontrole meldde dat verschil als fout.
+
+## v5.286.0 (19-12-2026)
+- Optie `battery_wear_share_percent` (10-100, standaard 100): `get_wear_cost_overview` vermenigvuldigt de marginale slijtage per kWh (`slijtage_ct_per_kwh`) met dit aandeel; attribuut `slijtage_aandeel_procent`. Ruud 19-12: 50 % en `battery_cycle_life` 8000 (opties). Alle afwegingen lezen `slijtage_ct_per_kwh`.
+- Tests: `tests/test_v5286_slijtage_aandeel.py` (3).
