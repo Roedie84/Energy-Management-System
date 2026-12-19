@@ -36314,3 +36314,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.286.1 (19-12-2026)
 - `opdracht_accu` (v5.244.0, alleen meten): met meer Zendure-units telt `_accu_volgde_opdracht` het vermogen van de andere units (via de Zendure-integratie, `zendure_inventaris.vermogen_overige_units`, mixin `zendure_overige_units_w`) bij de eigen lezing van `zendure_lokaal`, die maar één unit ziet. Een andere unit online zonder vermogen: `onbekend`. Aanleiding dagcontrole 19-12: 05:49-06:31 opgedragen -3000 W, 2400 AC -2142 W + 2400 AC+ -860 W, toch 14 van 14 `niet_gevolgd`.
 - Tests: `tests/test_v5286_1_opdracht_meer_units.py` (6).
+
+## v5.286.2 (19-12-2026)
+- `get_accukosten`: de kwartiercache alleen vullen als de Zendure-herkenning uit staat of al gelopen heeft (`zendure_herkenning` gevuld). Live 19-12 12:20: eerste kwartier na herstart `slijtage_ct` 4,75 tegen 1,68 in het plan (capaciteit AC+ nog niet meegeteld). Alleen weergave.
+- Tests: `tests/test_v5286_2_accukosten_herkenning.py` (3); `test_v5182_huis_eerst` aangepast.

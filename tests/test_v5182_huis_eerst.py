@@ -108,4 +108,4 @@ def test_accukosten_slijtage_bij_opstarten():
     code = (Path(pkg.__file__).parent / "coordinator.py").read_text(encoding="utf-8")
     deel = code.split("    def get_accukosten(", 1)[1].split("\n    def ", 1)[0]
     assert "WAARDEPLAN_SLIJTAGE_TERUGVAL_CT if slijtage is None else slijtage" in deel
-    assert "if slijtage is not None:\n            self._accukosten_cache" in deel
+    assert "if slijtage is not None and herkend:\n            self._accukosten_cache" in deel

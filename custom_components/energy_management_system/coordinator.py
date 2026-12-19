@@ -14363,7 +14363,11 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         )
         # v5.182.0: bij het opstarten is de slijtage er nog niet (capaciteit
         # onbekend); dan niet een heel kwartier "slijtage 0,0 ct" bewaren.
-        if slijtage is not None:
+        # v5.286.2: ook niet voordat de Zendure-herkenning één keer liep: dan
+        # telt de capaciteit van een tweede unit nog niet mee (19-12 12:20:
+        # 4,75 ct tegen 1,68 ct een kwartier lang).
+        herkend = not self.zendure_herkenning_aan() or bool(getattr(self, "zendure_herkenning", None))
+        if slijtage is not None and herkend:
             self._accukosten_cache = (sleutel, uit)
         return uit
 

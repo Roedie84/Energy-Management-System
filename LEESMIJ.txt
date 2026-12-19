@@ -1,3 +1,9 @@
+v5.286.2 (19-12-2026)
+- Na een herstart stond er een kwartier lang 4,75 ct slijtage in de
+  accukosten, terwijl het plan met 1,68 ct rekende. Die waarde werd bewaard
+  voordat de tweede accu-unit was herkend. Nu bewaart het EMS de accukosten
+  pas als de herkenning klaar is. Alleen weergave, sturing ongewijzigd.
+
 v5.286.1 (19-12-2026)
 - Opdrachtcontrole met twee Zendure-units: de eigen lezing ziet alleen de 2400 AC, de opdracht geldt voor beide. Het vermogen van de andere unit(s) telt nu mee; 19-12 telden 14 laadopdrachten van 3000 W (2142 + 860 W gemeten) ten onrechte als 'niet gevolgd'. Alleen meten, sturing ongewijzigd.
 
