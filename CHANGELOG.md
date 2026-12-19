@@ -36310,3 +36310,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.286.0 (19-12-2026)
 - Optie `battery_wear_share_percent` (10-100, standaard 100): `get_wear_cost_overview` vermenigvuldigt de marginale slijtage per kWh (`slijtage_ct_per_kwh`) met dit aandeel; attribuut `slijtage_aandeel_procent`. Ruud 19-12: 50 % en `battery_cycle_life` 8000 (opties). Alle afwegingen lezen `slijtage_ct_per_kwh`.
 - Tests: `tests/test_v5286_slijtage_aandeel.py` (3).
+
+## v5.286.1 (19-12-2026)
+- `opdracht_accu` (v5.244.0, alleen meten): met meer Zendure-units telt `_accu_volgde_opdracht` het vermogen van de andere units (via de Zendure-integratie, `zendure_inventaris.vermogen_overige_units`, mixin `zendure_overige_units_w`) bij de eigen lezing van `zendure_lokaal`, die maar één unit ziet. Een andere unit online zonder vermogen: `onbekend`. Aanleiding dagcontrole 19-12: 05:49-06:31 opgedragen -3000 W, 2400 AC -2142 W + 2400 AC+ -860 W, toch 14 van 14 `niet_gevolgd`.
+- Tests: `tests/test_v5286_1_opdracht_meer_units.py` (6).

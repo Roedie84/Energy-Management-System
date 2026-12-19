@@ -130,6 +130,15 @@ class ZendureHerkenningMixin:
             return tellers.get("geleverd_kwh") if tellers else None
         return None
 
+    def zendure_overige_units_w(self, sn: str | None) -> float | None:
+        """v5.286.1: vermogen van de andere units dan `sn` (ontladen positief).
+        0,0 zonder herkenning of met één unit."""
+        inv = self._zendure_inv
+        if not inv or not inv.get("units"):
+            return 0.0
+        staten = self._zendure_staten(inv.get("units") or [])
+        return ZI.vermogen_overige_units(self._zendure_online_bij(inv, staten), staten, sn)
+
     @staticmethod
     def _zendure_online_bij(inv: dict, staten: dict) -> dict:
         """'online' opnieuw bepalen uit de huidige staten (tussen twee rondes in)."""

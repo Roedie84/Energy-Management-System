@@ -188,6 +188,29 @@ def vermogen_totaal(inv: dict, staten: dict) -> float | None:
     return som if gemeten else None
 
 
+def vermogen_overige_units(inv: dict, staten: dict, sn: str | None) -> float | None:
+    """v5.286.1: het AC-vermogen van de andere units dan `sn`, met het teken van
+    een opdracht (ontladen positief, laden negatief, W).
+
+    De eigen lezing van `zendure_lokaal` ziet maar één unit; een opdracht aan
+    de manager geldt voor alle units samen. 0,0 als er geen andere unit online
+    is; None als een andere unit online is zonder vermogen (dan valt er niet
+    te vergelijken).
+    """
+    eigen = str(sn or "").strip().lower()
+    som = 0.0
+    for u in inv.get("units") or []:
+        if not u.get("online") or (eigen and str(u.get("sn") or "").strip().lower() == eigen):
+            continue
+        ent = u.get("entiteiten") or {}
+        net = _getal(staten.get(ent.get("grid_input_power")))
+        huis = _getal(staten.get(ent.get("output_home_power")))
+        if net is None and huis is None:
+            return None
+        som += (huis or 0.0) - (net or 0.0)
+    return som
+
+
 def tellers_bij(oud: dict | None, inv: dict, staten: dict) -> dict:
     """De doorlopende laad- en ontlaadteller over alle units (kWh).
 

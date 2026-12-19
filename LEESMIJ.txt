@@ -1,3 +1,6 @@
+v5.286.1 (19-12-2026)
+- Opdrachtcontrole met twee Zendure-units: de eigen lezing ziet alleen de 2400 AC, de opdracht geldt voor beide. Het vermogen van de andere unit(s) telt nu mee; 19-12 telden 14 laadopdrachten van 3000 W (2142 + 860 W gemeten) ten onrechte als 'niet gevolgd'. Alleen meten, sturing ongewijzigd.
+
 v5.286.0 (19-12-2026)
 - Slijtage lager (akkoord Ruud 19-12, beide punten): nieuwe instelling
   'Deel van de modulewaarde dat door laden en ontladen slijt' (staat op 50 %)

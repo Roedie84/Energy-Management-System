@@ -41495,6 +41495,12 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
                 return None
             laatste = getattr(meelezer, "laatste", None) or {}
             gemeten = zl.netto_ac(laatste.get("apparaat") or {})
+            # v5.286.1: met meer units ziet de eigen lezing er maar één; de
+            # opdracht geldt voor allemaal (19-12: 3000 W opgedragen, 2400 AC
+            # 2142 W + AC+ 860 W, toch 14x 'niet_gevolgd').
+            if gemeten is not None:
+                overig = self.zendure_overige_units_w(laatste.get("sn"))
+                gemeten = None if overig is None else gemeten + overig
             t = getattr(meelezer, "laatste_t", None)
             leeftijd = (time.monotonic() - t) if t is not None else None
             soc = self.accustand_procent()
