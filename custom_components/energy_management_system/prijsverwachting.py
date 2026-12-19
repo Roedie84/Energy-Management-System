@@ -647,20 +647,58 @@ def pas_bijstelling_toe(model: dict | None, bij: dict | None) -> dict | None:
     return samenvatting(date.fromisoformat(model["datum"]), uren)
 
 
+#: v5.287.0 (akkoord Ruud 19-12, punt 1): de fout van de laatst gepubliceerde
+#: dag (echt - wat het EMS er de dag ervoor voor verwachtte, al bijgesteld)
+#: telt voor de eerste dag erna voor de helft mee, de dag daarna voor een
+#: kwart. Live 19-12: zondag 37,6 ct verwacht, echt 33,7 ct; maandag sloot met
+#: een sprong van 15 ct op zondagavond aan. Hooguit 5 ct.
+DAGFOUT_DEEL = {1: 0.5, 2: 0.25}
+DAGFOUT_MAX_EUR = 0.05
+
+
+def dagfout(archief: dict, prijzen: dict, vandaag: date) -> dict:
+    """De gemiddelde fout (echt - verwacht) van de laatste dag met prijzen en
+    een verwachting van de dag ervoor (`d1`, zoals toen bijgesteld)."""
+    for terug in range(-2, 3):
+        dag = vandaag - timedelta(days=terug)
+        plek = (archief.get(dag.isoformat()) or {}).get("d1") or {}
+        kort = plek.get("model")
+        if not kort:
+            continue
+        paren = [(p, prijzen[s]) for s, p in kort.get("uren") or [] if s in prijzen]
+        if len(paren) < 20:
+            continue
+        fout = statistics.fmean(e - v for v, e in paren)
+        return {"datum": dag.isoformat(), "fout_ct": round(fout * 100, 2),
+                "fout_eur": max(-DAGFOUT_MAX_EUR, min(DAGFOUT_MAX_EUR, fout))}
+    return {"datum": None, "fout_ct": None, "fout_eur": 0.0}
+
+
+def _verschuif_dag(model: dict, eur: float) -> dict:
+    uren = [{**u, "prijs_eur": round(u["prijs_eur"] + eur, 4)} for u in model.get("uren") or []]
+    return samenvatting(date.fromisoformat(model["datum"]), uren)
+
+
 def stel_bij(dagen: dict, archief: dict, prijzen: dict, vandaag: date) -> dict:
     """Stelt elke verwachte dag bij (model), met het origineel als `ruw`."""
     bij = {v: bijstelling(archief, prijzen, v, vandaag) for v in (1, 2)}
     # nog niets voor overmorgen gemeten: die van morgen
     gebruik = {1: bij[1], 2: bij[2] if bij[2].get("dagen") else bij[1]}
+    fout = dagfout(archief, prijzen, vandaag)
     for d in (dagen or {}).values():
         if d.get("model") and "ruw" not in d:
             d["ruw"] = d["model"]
             d["model"] = pas_bijstelling_toe(d["model"], gebruik[min(max(d.get("vooruit") or 1, 1), 2)])
+            # v5.287.0: en de fout van de laatst gepubliceerde dag
+            deel = DAGFOUT_DEEL.get(int(d.get("k") or 0), 0.0)
+            if deel and fout["fout_eur"] and d.get("model"):
+                d["model"] = _verschuif_dag(d["model"], deel * fout["fout_eur"])
+                d["dagfout_ct"] = round(deel * fout["fout_eur"] * 100, 2)
             if d.get("band"):
                 from .prijsband import verschuif
 
                 d["band"] = verschuif(d["band"], (d.get("model") or {}).get("uren") or [])
-    return {"d1": bij[1], "d2": bij[2]}
+    return {"d1": bij[1], "d2": bij[2], "dagfout": {k: v for k, v in fout.items() if k != "fout_eur"}}
 
 
 def uurprijzen_uit_kwartieren(kwartieren) -> dict:

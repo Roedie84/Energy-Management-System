@@ -1,3 +1,14 @@
+v5.287.0 (19-12-2026)
+- Prijsverwachting (akkoord Ruud 19-12, punt 1): zodra de echte prijzen van
+  morgen er zijn, telt de fout van de eigen verwachting voor die dag voor de
+  helft mee in de dag erna, en voor een kwart in de dag daarna (hooguit 5 ct).
+  19-12: zondag 37,6 ct verwacht, echt 33,7 ct; maandag zakt zo ~2 ct.
+  De cockpit toont dit bij 'Bijstelling op de eigen fout'.
+- Bewaren (punt 2): wat er aan het eind van het plan in de accu zit, rekent
+  nu ook met de gebruikelijke fout van de prijsverwachting (was alleen bij
+  laden uit het net). De accu blijft minder snel vol staan voor een verwachte
+  dure dag die nog niet vaststaat.
+
 v5.286.2 (19-12-2026)
 - Na een herstart stond er een kwartier lang 4,75 ct slijtage in de
   accukosten, terwijl het plan met 1,68 ct rekende. Die waarde werd bewaard

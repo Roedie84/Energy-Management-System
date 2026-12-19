@@ -389,6 +389,13 @@ def eindwaarde(kwartieren, accu: Accu, eta_o: float) -> float:
     basis = accu.eindprijs_eur
     if basis is None:
         basis = float(np.percentile([k.inkoop_eur for k in kwartieren], 75))
+    else:
+        # v5.287.0 (akkoord Ruud 19-12, punt 2): de verwachting zit gemiddeld
+        # zoveel naast de echte prijs; ook bewaren voor na de horizon rekent
+        # daarom met de marge (was alleen netladen, `netladen_op_verwachting`).
+        # Live 19-12: de accu bleef vol voor een verwachte maandag van 48 ct
+        # terwijl zondagavond 39 ct gaf.
+        basis -= accu.eindprijs_marge_eur or 0.0
     return max(0.0, basis * ontlaadrendement(huis_w, accu, eta_o) - accu.slijtage_eur)
 
 
@@ -1192,8 +1199,8 @@ def netladen_op_verwachting(rijen: list[dict], kwartieren: list[Kwartier], accu:
     if accu.eindprijs_eur is None or marge <= 0 or not rijen:
         return []
     eta_l, eta_o = rendementen(accu)
-    huis_w = median(k.verbruik_kwh / (getattr(k, "uren", 0.25) or 0.25) for k in kwartieren) * 1000
-    grens = eindwaarde(kwartieren, accu, eta_o) - marge * ontlaadrendement(huis_w, accu, eta_o)
+    # v5.287.0: de marge zit nu in de eindwaarde zelf (zelfde grens als voorheen).
+    grens = eindwaarde(kwartieren, accu, eta_o)
     laatste = -1
     for t, r in enumerate(rijen):
         if r.get("actie") in ("huis", "verkopen") and (r.get("accu_kwh") or 0.0) < -EPS_KWH:

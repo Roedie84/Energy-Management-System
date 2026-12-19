@@ -36318,3 +36318,8 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.286.2 (19-12-2026)
 - `get_accukosten`: de kwartiercache alleen vullen als de Zendure-herkenning uit staat of al gelopen heeft (`zendure_herkenning` gevuld). Live 19-12 12:20: eerste kwartier na herstart `slijtage_ct` 4,75 tegen 1,68 in het plan (capaciteit AC+ nog niet meegeteld). Alleen weergave.
 - Tests: `tests/test_v5286_2_accukosten_herkenning.py` (3); `test_v5182_huis_eerst` aangepast.
+
+## v5.287.0 (19-12-2026)
+- `prijsverwachting.dagfout` + `stel_bij`: fout (echt - archief `d1.model`) van de laatste dag met prijzen schuift de verwachting met `DAGFOUT_DEEL` {k=1: 0,5, k=2: 0,25}, begrensd op `DAGFOUT_MAX_EUR` 5 ct; `bijstelling.dagfout` en per dag `dagfout_ct`. Cockpit: regel bij de bijstelling.
+- `waardeplan.eindwaarde`: met een prijsverwachting als eindprijs gaat `eindprijs_marge_eur` eraf (bewaren voor na de horizon). `netladen_op_verwachting` gebruikt die eindwaarde als grens (zelfde grens als voorheen).
+- Tests: `tests/test_v5287_dagfout_en_bewaren.py` (4); `test_v5239_prijsmodel_en_eindprijs` aangepast.

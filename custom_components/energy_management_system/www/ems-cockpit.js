@@ -2998,7 +2998,10 @@ class EmsCockpitCard extends HTMLElement {
       const b = bij[k] || {};
       if (!num(b.dagen)) return "";
       return `${k === "d1" ? "morgen" : "overmorgen"} ${fmtTeken(b.gemiddeld_ct, 1)} ct (uit ${fmt(b.dagen)} dagen)`;
-    }).filter(Boolean).join(", ");
+    }).filter(Boolean).concat(
+      // v5.287.0: de fout van de laatst gepubliceerde dag
+      num((bij.dagfout || {}).fout_ct) ? [`laatste dag ${fmtTeken(bij.dagfout.fout_ct, 1)} ct ernaast, de helft telt mee voor de dag erna`] : []
+    ).join(", ");
     // per dag: live (morgen) aangevuld met de terugtoets
     const rijenLive = ((live.d1 || {}).per_dag || []).map((r) => ({ ...r, soort: "live" }));
     const gezien = new Set(rijenLive.map((r) => r.datum));

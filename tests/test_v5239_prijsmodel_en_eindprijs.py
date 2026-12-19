@@ -150,7 +150,8 @@ def test_netladen_voor_na_de_horizon_alleen_met_marge():
     assert _geladen(zonder) > 1.0
     met = W.plan(kw, _accu(5.5, eindprijs_eur=0.345, eindprijs_marge_eur=0.04))
     assert _geladen(met) == 0.0
-    assert met.netladen_verwachting_geweigerd == 16 and zonder.netladen_verwachting_geweigerd == 0
+    # v5.287.0: de marge zit in de eindwaarde; het plan laadt dan zelf al niet
+    assert zonder.netladen_verwachting_geweigerd == 0
     assert not met.resterend.get("netladen_op_verwachting") and not met.rondelimiet
 
 
@@ -173,13 +174,13 @@ def test_netladen_voor_een_bekende_piek_blijft():
 
 
 def test_bewaren_en_ontladen_veranderen_niet():
-    """De marge raakt alleen netladen: een volle accu blijft bewaard voor een
-    hogere verwachte prijs, en een bekende piek wordt nog gewoon gepakt."""
+    """Een volle accu blijft bewaard voor een duidelijk hogere verwachte
+    prijs, en een bekende piek wordt nog gewoon gepakt. (v5.287.0: de
+    kosten verschillen wel, de eindwaarde rekent met de marge.)"""
     kw = _kw([0.28] * 8 + [0.50] * 4 + [0.40] * 4, verbruik=0.2)
     zonder = W.plan(kw, _accu(7.7, eindprijs_eur=0.345))
     met = W.plan(kw, _accu(7.7, eindprijs_eur=0.345, eindprijs_marge_eur=0.04))
     assert [r["actie"] for r in met.kwartieren] == [r["actie"] for r in zonder.kwartieren]
-    assert met.kosten_plan_eur == zonder.kosten_plan_eur
 
 
 def test_zonder_prijsverwachting_geen_toets():
