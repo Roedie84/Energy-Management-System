@@ -687,3 +687,8 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Onzeker: of de marktprijs na 1-1 incl. btw wordt vergoed (de HA-sensor 'return price' rekent zonder btw: ca. 3-4 ct lager) en of accu-verkoop de bonus op de jaarnota houdt. In januari nameten op dezelfde sensoren.
 - Gevolg elders: de Mix-berekening van 04-12 rekende accu terug = kaal + 2 ct; de variant zonder premie (+171 in plaats van +187 per jaar voor een tweede Mix) ligt dichter bij de werkelijkheid.
 - Hoe gemeten: bedrag per kWh in het EMS tegen Zonneplan, verschil < 0,1 ct; verkoop verschuift naar bonuskwartieren.
+
+## L-EMS-096 · opdrachtcontrole met meer Zendure-units (meetfout)
+- Onderbouwing: 19-12 05:49-06:31 14 van 14 laadopdrachten 'niet_gevolgd' (opgedragen -3000 W, eigen lezing -2142..-2200 W); de eigen lezing (zendure_lokaal) ziet alleen de 2400 AC, de AC+ laadde tegelijk 860-880 W.
+- Bouw: het vermogen van de andere units (Zendure-integratie) telt bij de eigen lezing; andere unit zonder vermogen -> onbekend. Sturing ongewijzigd.
+- Status: **gebouwd v5.286.1** (dagcontrole 19-12; suite 7478 groen, 6 nieuwe tests). Meten na installatie: opdrachten_gevolgd weer ~100 % bij laden onder 80 %.

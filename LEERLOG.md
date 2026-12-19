@@ -730,3 +730,16 @@ laatste ronde: 17-12 07:00, gemeten t/m 17-12 06:45
 - Niet gemeten: module 1 (uit het systeem), MC-Brier, SoC-voorspelling, opdrachten gevolgd (geen telling gevonden na de herstart).
 
 laatste ronde: 18-12 07:10, gemeten t/m 18-12 06:45
+
+## 19-12 06:45 · dagcontrole (18-12 06:45 t/m 19-12 06:45; v5.286.0, herstart 19-12 03:50)
+- **Nieuwe hardware 18-12**: SolarFlow 2400 AC+ (HEC4ALNBP110850, eigen accu 2,4 kWh, EMS-grens 600 W) erbij om 12:42, AB3000 01029 weg (13:28). Totaal 8,16 kWh, laden/ontladen max 3000 W volgens het EMS. Ruud zette 19-12 slijtage-aandeel 50 % en 8000 cycli (v5.286.0): slijtage 1,68 ct/kWh (was ~4,2), rendement 81,8 %.
+- 18-12: 2400 AC leeg (10 %) de hele dag; AC+ kwam binnen met 1,47 kWh, vastgehouden tot 15:45, verkocht/huis 15:45-16:15 (35,6-35,7 + 2,45 ct) en huis 17:45-18:30 (35,2-35,7 ct). Maar 800 W per kwartier: alleen de AC+ had lading, het plan rekende met 3000 W. Nacht 03:45-06:45 7,42 kWh op 23,5-24,2 ct (de goedkoopste) naar 86,5 %; plan vandaag: alles vasthouden voor 20-12 (vandaag max 32,8 ct).
+- Achteraf: **gemist ca. € 0,01, 0 FOUT, 0 PECH** (ontladen 0,411 tegen 0,412; laden 1,767 tegen 1,765; rest AC+ 17 -> 7 % 0,24 kWh ca. € 0,01: de manager meldde 0 kWh beschikbaar). Regels c: 16:00 import op 35,5 ct terwijl later op 35,2-35,3 ct ontladen: < € 0,001. Nachtlading voorlopig: oordeel met de prijzen van 20-12.
+- **Meting AC+**: laadt 860-880 W (19-12 05:45, 2400 AC 2140 W) en levert 800 W (18-12), boven de EMS-grens van 600 W: de grens werkt alleen in het EMS, de manager verdeelt zelf. Cel AC+ 2,99 V om 18:37 bij 21 %, stopte bij 17 %: SoC van de nieuwe unit nog niet geijkt (volgende kalibratie onbekend).
+- **v5.286.1 (bug)**: opdrachtcontrole telde 14/14 laadopdrachten als 'niet gevolgd' (eigen lezing ziet alleen de 2400 AC). Nu tellen de andere units mee. Suite 7478 groen.
+- H-EMS-29 (nieuw, toets tot 26-12): plan rekent met de som van de unitgrenzen (3000 W) ook als één unit leeg is; 18-12 gemeten 800 W. Euro 18-12 < € 0,01; meten of het op een dag met verkoop of dure piek wel geld kost, dan voorstel (vermogen per unit naar zijn lading).
+- PV-plan 7 d +58,6 % (12..18-12, 4,66 / 7,39 kWh), 10 d +19,4 %, 27 d +2,8 %; geen euro-gevolg. H-PV-12 loopt tot 24-12.
+- Module 1 (01029): definitief weg, bewaking afgesloten. Nieuwe modules (00917, 02093, AC+ 10558) celdelta 0-0,02 V. Omvormeruitval 18-12: 1. Logs: alleen Solcast/prijzen bij de herstart 03:50.
+- Niet gemeten: planvolging 18-12 (geen telling gevonden), MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 19-12 07:45, gemeten t/m 19-12 06:45

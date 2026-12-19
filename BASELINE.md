@@ -141,3 +141,4 @@
 | Airco woonkamer, nulmeting oud regime (avond aan, ~15:45-22:00) | 5,9 kWh/d, 0,43 kWh/graad, woonkamer 18,4 / buiten 4,5 °C | 09-11..23-11 (zonder 20-11) | 01-12 06:45 |
 | Airco woonkamer, regime 24-11 (werkdag 06:30 19 °C, 16:00 21 °C, 22:00 uit) | 9,7 kWh/d, 0,54 kWh/graad, woonkamer 17,8 / buiten 0,0 °C | 25-11..30-11 | 01-12 06:45 |
 | Terugleverbedrag Zonneplan (bedrag / kWh per kwartier) | kwartierprijs, +10 % van de kale prijs in kwartieren met `bonus_active`; geen extra 2 ct | 19-11..12-12, n=144, 48,8 kWh | 15-12 06:45 |
+| Thuisaccu na 18-12: 2400 AC (5,76 kWh, 2x AB3000) + 2400 AC+ (2,4 kWh, EMS-grens 600 W) | 8,16 kWh; laden gemeten 3000 W (2140 + 870 W); AC+ levert alleen 800 W; slijtage 1,68 ct/kWh, rendement 81,8 % | 18/19-12 | 19-12 06:45 |
