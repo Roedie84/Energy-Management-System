@@ -692,3 +692,8 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Onderbouwing: 19-12 05:49-06:31 14 van 14 laadopdrachten 'niet_gevolgd' (opgedragen -3000 W, eigen lezing -2142..-2200 W); de eigen lezing (zendure_lokaal) ziet alleen de 2400 AC, de AC+ laadde tegelijk 860-880 W.
 - Bouw: het vermogen van de andere units (Zendure-integratie) telt bij de eigen lezing; andere unit zonder vermogen -> onbekend. Sturing ongewijzigd.
 - Status: **gebouwd v5.286.1** (dagcontrole 19-12; suite 7478 groen, 6 nieuwe tests). Meten na installatie: opdrachten_gevolgd weer ~100 % bij laden onder 80 %.
+
+## L-EMS-097 · kruistoets accustand na een herstart: onvolledig managertotaal (meetfout)
+- Onderbouwing: 19-12 12:20:22-12:21:22 sensor.zendure_manager_total_kwh 2,88 kWh en 16:26:28-16:27:29 2,40 kWh (normaal 8,16), beschikbaar al 7,33 kWh; kruistoets 264,7 % / 315,6 % tegen 99 % -> zelfcontrole 'fout in de integratie' 2x gepusht. In het kwartier 16:15 ook een afwijkende reden (waardeplan_huis, 0,009 kWh; < € 0,01).
+- Bouw: inhoud = max(manager, som unit-inhoud) bij meer dan één unit; kruistoets slaat inhoud < beschikbaar over. Sturing ongewijzigd.
+- Status: **gebouwd v5.287.1** (dagcontrole 20-12; suite 7489 groen, 4 nieuwe tests). Meten na installatie: geen zelfcontrole-melding 'Accustand tegen beschikbare energie' bij de herstart.

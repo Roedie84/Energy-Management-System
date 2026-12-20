@@ -743,3 +743,14 @@ laatste ronde: 18-12 07:10, gemeten t/m 18-12 06:45
 - Niet gemeten: planvolging 18-12 (geen telling gevonden), MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 19-12 07:45, gemeten t/m 19-12 06:45
+
+## 20-12 06:45 · dagcontrole (19-12 06:45 t/m 20-12 06:45; v5.287.0 actief sinds herstart 19-12 16:26)
+- 19-12: kalibratie 06:45-07:30 (1,51 kWh, 23,7-25,3 ct, keuze) naar 100 %; daarna 98-100 % vastgehouden, huis op het net (29-32,8 ct). Nacht 19/20-12 niet geladen (vol).
+- Achteraf: **gemist € 0,00, 0 FOUT, 0 PECH**: de 7,25 kWh in het venster inzetten bracht max € 2,28 (gem. 31,5 ct); 20-12 16-21 u kost 37-40 ct. Nachtlading 19-12 (~30,8 ct per geleverde kWh incl. rendement/slijtage) loont. Regels c: geen verkoop met verlies, geen dure import vóór een accukwartier, geen vastgehouden lading met gemiste waarde.
+- Voorlopig: ochtendplan 20-12 houdt de accu ook vanavond (tot 39,9 ct) vol voor 21-12 (verwachting gem. 44,5, piek 49 ct; bijstelling -2,2 ct, dagfout 20-12 -2,4 ct). Oordeel morgen met de prijzen van 21-12; breekpunt ca. 39 ct.
+- **v5.287.1 (meetfout)**: na elke herstart meldt de Zendure-manager een minuut de inhoud van één unit (2,88 / 2,40 kWh i.p.v. 8,16); kruistoets 264,7 % / 315,6 % -> 2x push 'Der klopt wat neet in de sommen' (19-12 12:20, 16:27). Nu inhoud = max(manager, som units) en kruistoets slaat inhoud < beschikbaar over. Suite 7489 groen.
+- PV-plan 7 d +56,6 % (13..19-12, 4,33 / 6,78 kWh), 10 d +25,8 %, 27 d +1,7 %; geen euro-gevolg (accu vol). H-PV-12 loopt tot 24-12. H-EMS-29 loopt tot 26-12 (19-12 geen ontlading, niet te toetsen).
+- Modules 00917/02093/AC+ celdelta 0 V bij 98 %; omvormeruitval 19-12 0. Planvolging 19-12 86,5 % (kalibratie). Logs: Zonneplan-sensoren alleen bij de herstart 16:26 en 00:02 (buffer).
+- Niet gemeten: opdrachten gevolgd (geen opdrachten sinds herstart), MC-Brier, SoC-voorspelling, plan 14-22 van 19-12 (ochtendplan niet bewaard; 20-12 wel).
+
+laatste ronde: 20-12 07:30, gemeten t/m 20-12 06:45
