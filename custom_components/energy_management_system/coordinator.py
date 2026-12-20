@@ -16968,6 +16968,10 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         capaciteit = self._read_sensor_float(
             self.config.get(CONF_BATTERY_TOTAL_CAPACITY_SENSOR)
         ) or self.bruikbare_capaciteit_kwh()
+        # v5.287.1: een inhoud kleiner dan de beschikbare energie kan niet; dat is
+        # een totaal dat na een herstart nog niet compleet is, geen fout om te melden.
+        if capaciteit and beschikbaar is not None and capaciteit < beschikbaar:
+            capaciteit = None
         if stand is not None and beschikbaar is not None and capaciteit:
             bodem = self.effective_min_soc_percent()
             afgeleid = bodem + (beschikbaar / capaciteit) * 100.0

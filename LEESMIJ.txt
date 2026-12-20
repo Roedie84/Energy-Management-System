@@ -1,3 +1,12 @@
+v5.287.1 (20-12-2026)
+- Na een herstart kwam de melding 'Der klopt wat neet in de sommen'
+  (accustand 264,7 % en 315,6 %, 19-12 12:20 en 16:27). Geen fout in de
+  accu: de Zendure-manager meldt na een herstart een minuut lang de inhoud
+  van maar een deel van de units (2,88 of 2,40 kWh in plaats van 8,16 kWh).
+  Het EMS neemt nu nooit minder dan de som van de units, en de kruistoets
+  slaat een inhoud kleiner dan de beschikbare energie over. Sturing
+  ongewijzigd.
+
 v5.287.0 (19-12-2026)
 - Prijsverwachting (akkoord Ruud 19-12, punt 1): zodra de echte prijzen van
   morgen er zijn, telt de fout van de eigen verwachting voor die dag voor de

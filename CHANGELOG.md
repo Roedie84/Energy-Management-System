@@ -36323,3 +36323,8 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - `prijsverwachting.dagfout` + `stel_bij`: fout (echt - archief `d1.model`) van de laatste dag met prijzen schuift de verwachting met `DAGFOUT_DEEL` {k=1: 0,5, k=2: 0,25}, begrensd op `DAGFOUT_MAX_EUR` 5 ct; `bijstelling.dagfout` en per dag `dagfout_ct`. Cockpit: regel bij de bijstelling.
 - `waardeplan.eindwaarde`: met een prijsverwachting als eindprijs gaat `eindprijs_marge_eur` eraf (bewaren voor na de horizon). `netladen_op_verwachting` gebruikt die eindwaarde als grens (zelfde grens als voorheen).
 - Tests: `tests/test_v5287_dagfout_en_bewaren.py` (4); `test_v5239_prijsmodel_en_eindprijs` aangepast.
+
+## v5.287.1 (20-12-2026)
+- `zendure_inventaris.inhoud_totaal`: inhoud = max(manager `total_kwh`, som van `total_kwh` per unit). `_zendure_live_waarde` geeft die waarde voor de manager-inhoud bij meer dan één unit. Gemeten 19-12: manager 2,88 kWh (12:20:22-12:21:22) en 2,40 kWh (16:26:28-16:27:29) na een herstart, beschikbaar al 7,33 kWh: kruistoets 264,7 % / 315,6 % -> zelfcontrole-melding 'fout in de integratie' (2x verstuurd).
+- `get_spiegelcontrole`: kruistoets 'Accustand tegen beschikbare energie' slaat een inhoud kleiner dan de beschikbare energie over (kan niet; onvolledig totaal).
+- Tests: `tests/test_v5287_1_inhoud_na_herstart.py` (4).

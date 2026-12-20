@@ -211,6 +211,29 @@ def vermogen_overige_units(inv: dict, staten: dict, sn: str | None) -> float | N
     return som
 
 
+def inhoud_totaal(inv: dict, staten: dict) -> float | None:
+    """v5.287.1: de inhoud (kWh) van alle units samen, nooit minder dan de som van de units.
+
+    Na een herstart meldt de Zendure-manager zijn totaal een minuut lang voor
+    een deel van de units (19-12 12:20: 2,88 kWh, 16:26: 2,40 kWh, terwijl het
+    8,16 kWh is). De beschikbare energie kwam wel compleet terug (7,33 kWh);
+    de kruistoets 'accustand tegen beschikbare energie' rekende daardoor
+    315,6 % en stuurde Ruud de melding 'fout in de integratie'.
+    De grootste van manager en som van de units telt; None als geen van
+    beide een getal is.
+    """
+    mgr = ((inv.get("manager") or {}).get("entiteiten") or {}).get("total_kwh")
+    waarden = []
+    manager = _getal(staten.get(mgr)) if mgr else None
+    if manager is not None:
+        waarden.append(manager)
+    som = [_getal(staten.get((u.get("entiteiten") or {}).get("total_kwh"))) for u in inv.get("units") or []]
+    som = [w for w in som if w is not None]
+    if som:
+        waarden.append(sum(som))
+    return max(waarden) if waarden else None
+
+
 def tellers_bij(oud: dict | None, inv: dict, staten: dict) -> dict:
     """De doorlopende laad- en ontlaadteller over alle units (kWh).
 

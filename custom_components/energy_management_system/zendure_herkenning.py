@@ -163,6 +163,12 @@ class ZendureHerkenningMixin:
         ids = self._zendure_ids
         if not entity_id or not ids:
             return None
+        # v5.287.1: het totaal van de manager is na een herstart even te laag.
+        inv = self._zendure_inv
+        if inv and len(inv.get("units") or []) > 1:
+            mgr = ((inv.get("manager") or {}).get("entiteiten") or {}).get("total_kwh")
+            if mgr and entity_id == mgr:
+                return ZI.inhoud_totaal(inv, self._zendure_staten([*(inv.get("units") or []), inv["manager"]]))
         for sleutel, e in ids.items():
             if e == entity_id:
                 return self.zendure_totaal(sleutel)
