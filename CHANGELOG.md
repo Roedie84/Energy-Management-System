@@ -36328,3 +36328,8 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - `zendure_inventaris.inhoud_totaal`: inhoud = max(manager `total_kwh`, som van `total_kwh` per unit). `_zendure_live_waarde` geeft die waarde voor de manager-inhoud bij meer dan één unit. Gemeten 19-12: manager 2,88 kWh (12:20:22-12:21:22) en 2,40 kWh (16:26:28-16:27:29) na een herstart, beschikbaar al 7,33 kWh: kruistoets 264,7 % / 315,6 % -> zelfcontrole-melding 'fout in de integratie' (2x verstuurd).
 - `get_spiegelcontrole`: kruistoets 'Accustand tegen beschikbare energie' slaat een inhoud kleiner dan de beschikbare energie over (kan niet; onvolledig totaal).
 - Tests: `tests/test_v5287_1_inhoud_na_herstart.py` (4).
+
+## v5.287.2 (21-12-2026)
+- `zendure_inventaris.pas_na_wachttijd_offline`: een unit telt voor de melding pas als offline na `OFFLINE_MELDEN_NA_S` (600 s) zonder laadniveau; `zendure_herkenning.offline_sinds` (bewaard). Live 20-12 11:10:51, vijf seconden na een herstart: push 'Ne nieuw apparaat evonden: SolarFlow 2400 AC+ is offline', terwijl de unit om 11:10:52 weer verbonden was. Het plan en de totalen rekenen nog steeds meteen zonder een unit zonder laadniveau.
+- `ontdekking.soort_van`: entiteiten van `browser_mod` zijn geen bewegingssensor of lamp; `zonder_browsers` haalt de eerder gevonden browsers uit het logboek (twee wachtten sinds 29-11 en 18-12 op akkoord).
+- Sturing ongewijzigd. Tests: `tests/test_v5287_2_offline_na_herstart_en_browsers.py` (5).

@@ -11,6 +11,7 @@ Het rekenwerk staat in `zendure_inventaris`. Dit deel:
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 from . import zendure_inventaris as ZI
@@ -246,8 +247,11 @@ class ZendureHerkenningMixin:
 
         self._zendure_bewaar(laag)
 
-        zinnen = ZI.wijzigingen(staat.get("stand"), inv)
-        staat["stand"] = ZI.stand_om_te_bewaren(inv)
+        # v5.287.2: een unit is voor de melding pas offline na tien minuten (herstart van HA).
+        voor_melding, staat["offline_sinds"] = ZI.pas_na_wachttijd_offline(
+            staat.get("stand"), inv, staat.get("offline_sinds"), time.time())
+        zinnen = ZI.wijzigingen(staat.get("stand"), voor_melding)
+        staat["stand"] = ZI.stand_om_te_bewaren(voor_melding)
         staat["tellers"] = ZI.tellers_bij(staat.get("tellers"), inv, staten)
         staat["samenvatting"] = ZI.samenvatting(inv, staten, grenzen)
         self.zendure_herkenning = staat

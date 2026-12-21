@@ -429,6 +429,36 @@ def wijzigingen(oud: dict | None, inv: dict) -> list[str]:
     return zinnen
 
 
+#: Zo lang moet een unit onafgebroken offline zijn voor het gemeld wordt (v5.287.2).
+OFFLINE_MELDEN_NA_S = 600
+
+
+def pas_na_wachttijd_offline(oud: dict | None, inv: dict, sinds: dict | None, nu_ts: float) -> tuple[dict, dict]:
+    """De inventaris voor de melding: een unit telt daar pas als offline na OFFLINE_MELDEN_NA_S.
+
+    v5.287.2: na elke HA-herstart is `electric_level` een paar seconden leeg.
+    20-12 11:10:51 gaf dat de push 'SolarFlow 2400 AC+ is offline', terwijl
+    de unit 23 seconden later weer meetelde. Alleen voor de melding: in het
+    plan telt een unit zonder laadniveau meteen niet mee.
+    Geeft (inventaris, {sn: tijdstip waarop hij wegviel}).
+    """
+    oud_units = dict((oud or {}).get("units") or {})
+    vorig = dict(sinds or {})
+    units, nieuw = [], {}
+    for u in inv.get("units") or []:
+        sleutel = u.get("sn") or u.get("naam")
+        if not u.get("online"):
+            begin = vorig.get(sleutel)
+            if begin is None or begin > nu_ts:
+                begin = nu_ts
+            nieuw[sleutel] = begin
+            was_online = sleutel not in oud_units or bool(oud_units[sleutel].get("online"))
+            if was_online and nu_ts - begin < OFFLINE_MELDEN_NA_S:
+                u = {**u, "online": True}
+        units.append(u)
+    return {**inv, "units": units}, nieuw
+
+
 def stand_om_te_bewaren(inv: dict) -> dict:
     return {
         "units": {(u["sn"] or u["naam"]): {"naam": u["naam"], "online": bool(u.get("online"))}

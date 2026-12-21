@@ -1,3 +1,12 @@
+v5.287.2 (21-12-2026)
+- Na een herstart kwam de melding 'Nieuw apparaat gevonden: SolarFlow 2400
+  AC+ is offline' (20-12 11:10), terwijl de unit een seconde later weer
+  verbonden was. Het EMS meldt een unit nu pas als offline na tien minuten;
+  in het plan telt hij nog steeds meteen niet mee.
+- 'Nieuw gevonden' in de cockpit: twee browsers van Browser Mod wachtten als
+  'bewegingssensor' op akkoord. Die tellen niet meer mee. Sturing
+  ongewijzigd.
+
 v5.287.1 (20-12-2026)
 - Na een herstart kwam de melding 'Der klopt wat neet in de sommen'
   (accustand 264,7 % en 315,6 %, 19-12 12:20 en 16:27). Geen fout in de

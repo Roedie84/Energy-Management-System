@@ -31,6 +31,8 @@ AIRCO_INSTELLINGEN = ("airco_climate_entity", "slaapkamer_climate_entity")
 #: Zoveel bevindingen bewaren.
 MAX_BEVINDINGEN = 60
 EIGEN_PLATFORM = "energy_management_system"
+#: Browser Mod maakt per browser een 'bewegingssensor' (de camera) en een 'lamp' (het scherm).
+BROWSER_PLATFORM = "browser_mod"
 
 #: v5.248.0: integraties waaraan een omvormer, thuisaccu of laadpaal te herkennen is.
 #: Bewust een lijst van integraties: `device_class: battery` hebben ook alle
@@ -101,8 +103,8 @@ def soort_van(regel: dict) -> tuple[str, str, str] | None:
     e = str(regel.get("entity_id") or "")
     domein = e.split(".")[0]
     klasse = regel.get("device_class")
-    if regel.get("platform") == EIGEN_PLATFORM:
-        return None
+    if regel.get("platform") in (EIGEN_PLATFORM, BROWSER_PLATFORM):
+        return None  # v5.287.2: een browser (Browser Mod) is geen sensor of lamp in huis
     if MODULE_RE.match(e):
         return None  # modules lopen via `modules()`
     platform = str(regel.get("platform") or "")
@@ -136,6 +138,13 @@ def soort_van(regel: dict) -> tuple[str, str, str] | None:
     if domein in ("water_heater", "vacuum", "cover"):
         return (domein, GEMELD, "Gezien; het EMS doet er niets mee.")
     return None
+
+
+def zonder_browsers(log: list | None) -> list[dict]:
+    """v5.287.2: eerder gevonden browsers uit het logboek (wachtten sinds 29-11 op akkoord)."""
+    return [r for r in (log or [])
+            if not (r.get("entiteiten") and all(str(e).split(".")[-1].startswith("browser_mod_")
+                                                for e in r["entiteiten"]))]
 
 
 def ingestelde_entiteiten(config: dict) -> dict[str, str]:

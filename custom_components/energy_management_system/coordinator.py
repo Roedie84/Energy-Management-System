@@ -6953,7 +6953,7 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         weg, self._ontdekking_vermist = ontdekking.verdwenen(
             self.config, [r.get("entity_id") for r in inventaris], getattr(self, "_ontdekking_vermist", None))
         bevindingen = bevindingen + weg
-        oud = list(getattr(self, "ontdekking_log", None) or [])
+        oud = ontdekking.zonder_browsers(getattr(self, "ontdekking_log", None))
         nieuw_log = ontdekking.log_bij(oud, bevindingen, now.isoformat())
         nieuw = nieuw_log[len(oud):] if len(nieuw_log) >= len(oud) else []
         self.ontdekking_bekend = uitkomst["bekend"]
