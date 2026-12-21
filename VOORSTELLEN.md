@@ -691,9 +691,21 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 ## L-EMS-096 · opdrachtcontrole met meer Zendure-units (meetfout)
 - Onderbouwing: 19-12 05:49-06:31 14 van 14 laadopdrachten 'niet_gevolgd' (opgedragen -3000 W, eigen lezing -2142..-2200 W); de eigen lezing (zendure_lokaal) ziet alleen de 2400 AC, de AC+ laadde tegelijk 860-880 W.
 - Bouw: het vermogen van de andere units (Zendure-integratie) telt bij de eigen lezing; andere unit zonder vermogen -> onbekend. Sturing ongewijzigd.
-- Status: **gebouwd v5.286.1** (dagcontrole 19-12; suite 7478 groen, 6 nieuwe tests). Meten na installatie: opdrachten_gevolgd weer ~100 % bij laden onder 80 %.
+- Status: **geverifieerd 21-12** (13 van 13 opdrachten gevolgd sinds 20-12 11:10). Eerder: **gebouwd v5.286.1** (dagcontrole 19-12; suite 7478 groen, 6 nieuwe tests). Meten na installatie: opdrachten_gevolgd weer ~100 % bij laden onder 80 %.
 
 ## L-EMS-097 · kruistoets accustand na een herstart: onvolledig managertotaal (meetfout)
 - Onderbouwing: 19-12 12:20:22-12:21:22 sensor.zendure_manager_total_kwh 2,88 kWh en 16:26:28-16:27:29 2,40 kWh (normaal 8,16), beschikbaar al 7,33 kWh; kruistoets 264,7 % / 315,6 % tegen 99 % -> zelfcontrole 'fout in de integratie' 2x gepusht. In het kwartier 16:15 ook een afwijkende reden (waardeplan_huis, 0,009 kWh; < € 0,01).
 - Bouw: inhoud = max(manager, som unit-inhoud) bij meer dan één unit; kruistoets slaat inhoud < beschikbaar over. Sturing ongewijzigd.
-- Status: **gebouwd v5.287.1** (dagcontrole 20-12; suite 7489 groen, 4 nieuwe tests). Meten na installatie: geen zelfcontrole-melding 'Accustand tegen beschikbare energie' bij de herstart.
+- Status: **geverifieerd 21-12** (herstart 20-12 11:10: manager weer een minuut 2,40 kWh, geen melding). Eerder: **gebouwd v5.287.1** (dagcontrole 20-12; suite 7489 groen, 4 nieuwe tests). Meten na installatie: geen zelfcontrole-melding 'Accustand tegen beschikbare energie' bij de herstart.
+
+## L-EMS-098 · laadvermogen begrenzen op fase L1 (sturing, veiligheid)
+- Status: **open** (voorstel 21-12, Ruud beslist)
+- Onderbouwing: accu's en vaatwasser zitten op L1. Sinds de AC+ laadt het EMS met 3000 W in plaats van 2400 W: L1 19-12 05-06 u 5333 W, 21-12 03:35 5251 W (5-min-gemiddelde 5212 W = 22,7 A bij 230 V) op een hoofdzekering van 25 A (5750 W). 11..18-12 hoogstens 4807 W. Komt er nog een groot apparaat op L1 bij, dan gaat het over de 25 A. Het EMS leest de drie fasen al, maar gebruikt ze niet bij het laden.
+- Wat: bij laden uit het net het vermogen verlagen zodat L1 onder 5000 W blijft (ondergrens 0 W laden); ontladen en plan ongewijzigd.
+- Euro: geen besparing. Kosten: 21-12 ca. 0,2 kWh naar een kwartier dat 0,1-0,4 ct duurder is, minder dan EUR 0,01 per nacht met vaatwasser.
+- Meten na bouw: max L1 tijdens netladen <= 5000 W; geladen kWh per nacht gelijk.
+
+## L-EMS-099 · valse 'nieuw apparaat'-meldingen (meldfout)
+- Onderbouwing: 20-12 11:10:51 push 'SolarFlow 2400 AC+ is offline', 5 s na een herstart; verbonden om 11:10:52. Browser Mod-browsers als 'bewegingssensor' wachtten sinds 29-11 en 18-12 op akkoord.
+- Bouw: offline pas melden na 600 s; platform browser_mod overslaan en uit het logboek. Sturing ongewijzigd.
+- Status: **gebouwd v5.287.2** (dagcontrole 21-12; suite 7494 groen, 5 nieuwe tests). Meten na installatie: geen offline-melding bij de herstart; wacht_op_akkoord leeg.

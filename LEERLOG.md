@@ -754,3 +754,16 @@ laatste ronde: 19-12 07:45, gemeten t/m 19-12 06:45
 - Niet gemeten: opdrachten gevolgd (geen opdrachten sinds herstart), MC-Brier, SoC-voorspelling, plan 14-22 van 19-12 (ochtendplan niet bewaard; 20-12 wel).
 
 laatste ronde: 20-12 07:30, gemeten t/m 20-12 06:45
+
+## 21-12 06:45 · dagcontrole (20-12 06:45 t/m 21-12 06:45; v5.287.1 actief sinds herstart 20-12 11:10)
+- 20-12: tot 15:45 vastgehouden (30-37 ct), daarna 1,95 kWh verkocht (15:45, 16:15, 18:00; 39,9-40,9 ct incl. bonus) en huis gevoed 16:30-20:15, 98 -> 62 %. Nacht 03:30-04:45 3,65 kWh op 31,6-31,8 ct terug naar 98 %. Het vasthoudplan van 06:00 (hele avond vol voor 21-12) is na de prijzen van 21-12 terecht losgelaten (verwacht 48, echt 38,9 ct).
+- Achteraf (DP, marginaal -11,08 ct, t/m 21-12 24:00): **gemist € 0,11, 0 FOUT, 0 PECH**: € 0,08 verkoopmarge 2 ct (keuze Ruud), € 0,03 zon in een volle accu. Regels c: de verkoop + terugkoop is op de volle prijs -€ 0,05 (39,9 ct tegen 31,65 ct / 80 % + slijtage), maar marginaal +€ 0,03: door het salderingsoverschot (145 kWh verwacht) telt het belastingdeel niet mee, dus terecht. Dit klopt alleen t/m 31-12.
+- Verkoopmarge nagespeeld met de goedkopere slijtage: € 0,56 per 31 dagen onder de regels van 2026, € 0,02 onder 2027. Geen voorstel.
+- **Vermogen**: de AC+ laadde 847-978 W (grens Ruud 600 W, tijdelijk stopcontact); L1 stond op 5,25 kW (22,7 A van 25 A) met de vaatwasser erbij, 19-12 5,33 kW. Voor de AC+ hoogstens 4,8 kW. De eigen grens werkt niet in de Zendure-manager; het EMS kent geen fasebewaking -> voorstel **L-EMS-098**.
+- **v5.287.2 (meldfout)**: na de herstart van 20-12 11:10 push 'Ne nieuw apparaat evonden: SolarFlow 2400 AC+ is offline' terwijl hij een seconde later verbonden was; nu pas na 10 min. Browser Mod-browsers (2 wachtten op akkoord) tellen niet meer als nieuw apparaat. Suite 7494 groen, 12 overgeslagen.
+- Geverifieerd: L-EMS-096 (13/13 opdrachten gevolgd), L-EMS-097 (manager meldde 11:10:54-11:11:54 weer 2,40 kWh, geen zelfcontrole-melding).
+- PV-plan 7 d +8,5 % (+0,08 kWh/dag), 10 d +8,6 %, 27 d -0,5 %; 20-12 -41 %. H-PV-12 loopt tot 24-12. H-EMS-29 (tot 26-12): 20-12 2,61 kW gemeten tegen 2,8 kW in het plan, beide units hadden lading; geen euro-gevolg.
+- Modules celdelta 0 V bij 98 %, laagste cel 3,19-3,21 V. Omvormeruitval 0. Logs: alleen Zonneplan-sensoren bij de herstart en 00:01 (buffer).
+- Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM, planvolging 20-12.
+
+laatste ronde: 21-12 07:20, gemeten t/m 21-12 06:45
