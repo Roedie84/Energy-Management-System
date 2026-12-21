@@ -766,4 +766,4 @@ laatste ronde: 20-12 07:30, gemeten t/m 20-12 06:45
 - Modules celdelta 0 V bij 98 %, laagste cel 3,19-3,21 V. Omvormeruitval 0. Logs: alleen Zonneplan-sensoren bij de herstart en 00:01 (buffer).
 - Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM, planvolging 20-12.
 
-laatste ronde: 21-12 07:20, gemeten t/m 21-12 06:45
+laatste ronde: 21-12 06:54, gemeten t/m 21-12 06:45
