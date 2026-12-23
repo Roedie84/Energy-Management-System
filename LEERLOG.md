@@ -778,3 +778,13 @@ laatste ronde: 21-12 06:54, gemeten t/m 21-12 06:45
 - Geverifieerd: L-EMS-099 (geen valse melding na de herstart van 21-12). Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 22-12 07:05, gemeten t/m 22-12 06:45
+
+## 23-12 06:45 · dagcontrole (22-12 06:45 t/m 23-12 06:45; v5.287.2, herstarts 22-12 19:19/19:46 en 23-12 05:02)
+- 22-12: tot 15:15 vastgehouden (89 %, 33-37 ct), 2,84 kWh verkocht 15:30-18:45 (37,5-39,7 ct, bonus tot 2,7 ct), huis tot 19:45, vanaf 20:00 leeg (13,1 %) op het net (34-38 ct). Nacht 22/23-12 niet geladen (30,9-36 ct).
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, eindstand vast): **gemist EUR 0,00, 0 FOUT, 0 PECH**. Regels c: laagste verkoop 39,0 ct (17:15) tegen hoogste terugkoop 38,4 ct; geen import duurder dan een later accukwartier; niet laden in de nacht klopt (23-12 overdag max 35,6 ct, avond 17,9-29,6 ct).
+- Voorlopig 23-12: plan zonder netladen tot 24:00, eindwaarde 4,9 ct/kWh (prijsverwachting 24-12 laag); laden 21:15-24:00 op 17,9-26,5 ct kost marginaal >= 12 ct/kWh. Na elke herstart staat een minuut 20:45-24:00 in het plan ('opstartfase'), 1,5-2 min later weg; geen kwartier uitgevoerd. Oordeel morgen met de prijzen van 24-12.
+- PV-plan 10 d +11,4 % (+0,12 kWh/dag), 27 d -1,6 %; geen euro-gevolg. H-PV-12 loopt tot 24-12. H-EMS-29 (tot 26-12): 22-12 2,77 kW gemeten tegen 2,8 kW plan.
+- Verbruik 22-12 14,46 kWh, 14-22 u 7,39 tegen plan 8,04 (-8,1 %); nacht 1,80 kWh. Laagste cel 3,13-3,14 V; AC+ bij lage stand +6,5 % SoC boven de andere units (21-12 +4,5): volgen. Omvormeruitval 0. Logs: alleen Zonneplan-buffer bij de herstart 05:01.
+- Meetregister: niets op of over de datum. Niet gemeten: opdrachten (teller leeg na de herstart, geen opdrachten), fase L1 (geen netladen), MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 23-12 07:00, gemeten t/m 23-12 06:45
