@@ -788,3 +788,15 @@ laatste ronde: 22-12 07:05, gemeten t/m 22-12 06:45
 - Meetregister: niets op of over de datum. Niet gemeten: opdrachten (teller leeg na de herstart, geen opdrachten), fase L1 (geen netladen), MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 23-12 07:00, gemeten t/m 23-12 06:45
+
+## 24-12 06:45 · dagcontrole (23-12 06:45 t/m 24-12 06:45; v5.287.2 actief sinds herstart 23-12 05:02, geen herstart sindsdien)
+- 23-12: accu de hele dag leeg (12,5-14,6 %, beschikbaar 0), huis op het net (29-36 ct overdag, 17,9-32 ct 's avonds); geen verkoop. Nacht 24-12 00:45-05:30 8,42 kWh op 14,1-15,1 ct naar 98 % (laden 81,1 %). Plan 24-12: verkopen 15:30-16:45 (29,7-31,3 ct), huis 17:00-22:30.
+- Achteraf (DP, marginaal -11,08 ct, eindstand 98 % vast): **gemist EUR 0,06, 0 FOUT, 0 PECH**. Nachtladen binnen 0,1 ct van het goedkoopste. Regels c: geen verkoop; netafname bij lege accu, maar eerder laden was niet goedkoper (nacht 22/23-12 30,9-36 ct); geen import duurder dan een later accukwartier met bruikbare lading.
+- **H-EMS-30 (nieuw, toets tot 31-12)**: 0,28 kWh zon (10:15-11:45) ging de lege accu in en bleef onbenut: totaal 14,3-14,6 % met beschikbaar 0, terwijl 09:45 nog 11,8 % gehaald werd; units 00917 12 %, 02093 16 %, AC+ 15-16 %. Waarschijnlijk telt de geleerde bodem/de laagste unit; EUR 0,06. Meten of restlading in de hoogste units op meer dagen geld kost, dan pas een voorstel.
+- **H-PV-12 gesloten (toetsdatum)**: de 7-dagenbias zakte van +58,6 % (18-12) naar +7,6 % (17..23-12, 7,00 / 7,53 kWh, +0,08 kWh/dag) toen de snelle factor bijtrok; 10 d +13,8 %, 27 d 0,0 %. Snelle correctie over 22 d niet beter (0,38 tegen 0,36 kWh/dag fout). Bevestigd: naijlen op de omslag, geen structurele fout; geen euro-gevolg in de winter. Geen voorstel.
+- Verbruik 23-12 13,43 kWh, 14-22 u 8,47 (plan van 06:00 niet bewaard; 24-12 wel: 8,12 kWh); nacht 2,98 kWh (vaatwasser 04:30-05:15). Opdrachten 19/19. Planvolging 23-12 95,8 %. Terugval 0.
+- L1 24-12 04:35 5221 W (5 min, 22,7 A), max 5258 W: vaatwasser + 3 kW netladen, zoals 21-12; L-EMS-098 wacht op Ruud.
+- Modules: laagste cel 3,19 V alle drie, celdelta 0 V. Omvormeruitval 0. Logs: alleen Zonneplan-buffer rond middernacht. H-EMS-29 (tot 26-12): 23-12 niet te toetsen (geen ontlading).
+- Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM, plan 14-22 van 23-12.
+
+laatste ronde: 24-12 07:15, gemeten t/m 24-12 06:45
