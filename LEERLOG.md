@@ -800,3 +800,13 @@ laatste ronde: 23-12 07:00, gemeten t/m 23-12 06:45
 - Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM, plan 14-22 van 23-12.
 
 laatste ronde: 24-12 07:15, gemeten t/m 24-12 06:45
+
+## 25-12 06:45 · dagcontrole (24-12 06:45 t/m 25-12 06:45; v5.287.2 actief sinds herstart 23-12 05:02)
+- 24-12: accu de hele dag en nacht vastgehouden (98 -> 96 %, 7,25 -> 7,09 kWh, alleen stilstandverlies), huis op het net (19-31 ct). Ochtendplan wilde 1,69 kWh verkopen 15:30-16:45; losgelaten toen de prijzen van 25-12 binnenkwamen (verwacht 25,5, echt 28,4 ct). Nacht 24/25-12 niet geladen (25,3-29,8 ct). Plan 25-12: verkopen 11:00 en 12:00 (30,9 ct), verder houden.
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, eindstand vast): **gemist EUR 0,07, 0 FOUT, 0 PECH**. De DP ruilt 2x (09:15-09:45 verkopen/12:15-13:00 bijladen, 15:30-16:45 verkopen/nacht bijladen) voor 0,8-1,2 ct/kWh, onder de verkoopmarge van 2 ct (keuze); ~EUR 0,03 is stilstandverlies dat de DP niet kent. Op de volle prijs geen winst. Regels c: geen verkoop; import tot 31,3 ct met volle accu loont niet tegen terugladen op 25,3 ct (32,9 ct incl. rendement en slijtage).
+- Verbruik 24-12 14,61 kWh, 14-22 u 3,32 tegen plan 8,12 (-59 %, kerstavond); geen euro-gevolg. Nacht 2,29 kWh. Opdrachten 19/19. Terugval 0.
+- PV-plan 7 d +0,1 % (18..24-12, 6,97 / 6,98 kWh), 10 d +13,8 %, 26 d +0,4 %: binnen de marge.
+- Modules: laagste cel 3,19-3,20 V (niet ontladen), celdelta 0 V. Omvormeruitval 0. Logs: alleen Zonneplan-buffer rond middernacht. H-EMS-29 (tot 26-12) en H-EMS-30 (tot 31-12): 24-12 niet te toetsen (geen ontlading, accu vol).
+- Meetregister: niets op of over de datum. Niet gemeten: fase L1 (geen netladen), MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 25-12 06:55, gemeten t/m 25-12 06:45
