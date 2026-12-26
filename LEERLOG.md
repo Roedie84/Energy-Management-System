@@ -810,3 +810,14 @@ laatste ronde: 24-12 07:15, gemeten t/m 24-12 06:45
 - Meetregister: niets op of over de datum. Niet gemeten: fase L1 (geen netladen), MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 25-12 06:55, gemeten t/m 25-12 06:45
+
+## 26-12 06:45 · dagcontrole (25-12 06:45 t/m 26-12 06:45; v5.287.2 actief sinds herstart 23-12 05:02)
+- 25-12: 4,97 kWh verkocht 11:00-22:15 (30,9-32,4 ct; bonus 1,98-2,04 ct tot 16:30), huis op de accu 16:45-21:45; 96 -> 15,5 %. 22:00 verkoop 2,6 kW trok de AC+ leeg: cel 2,89 V om 22:23 bij SoC 7 % (00917 3,01 / 02093 3,02 V bij 18/21 %) -> celbescherming houden 22:15-04:15, laden 0,49 kWh om 04:15 (22,8 ct, goedkoopste binnen 6 u). Nacht verder niet geladen; plan 26-12: 0,52 kWh verkopen 09:00 (26,1 ct), daarna leeg op het net (15-26 ct), geen netladen gepland (laadplan 21:15-24:00 losgelaten 13:16, 'verbruik bijgesteld'). Oordeel nacht 26/27-12 morgen met de prijzen van 27-12.
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, eindstand vast): **gemist EUR 0,07, 0 FOUT, 0 PECH**. Het optimum verkoopt alles 11:00-16:30 met bonus en koopt de avond terug: ca. 0,9 ct/kWh, onder de verkoopmarge van 2 ct (keuze); ~EUR 0,02 restlading achter de celbescherming. Regels c: laagste verkoop 30,9 ct tegen terugkoop 22,8-31,2 ct (winst); import 22:15-22:45 (30-31 ct) met 0,13-0,46 kWh achter de celbescherming (veiligheid, geen fout); geen netafname bij lege accu terwijl eerder laden goedkoper was.
+- **AC+ (I2400 10558)**: cockpit LET OP 'Accumodules verschillen 14 % in SoC'; SoC-afwijking AC+ -12,5 % (22-12 nog +6,5 %, 18-12 cel 2,99 V bij 21 %). Laagste cel ooit van de AC+ 2,89 V; ter vergelijking 00996 2,74-2,83 V. Volgen; bij herhaling Zendure (nieuwe unit).
+- **H-EMS-29 gesloten (toetsdatum)**: 18..25-12 gemeten verkoopvermogen 2,38-2,79 kW tegen 2,8 kW in het plan, ook 25-12 22:00 met de AC+ bijna leeg 2,64 kW; geen dag met euro-gevolg (< EUR 0,01). Geen voorstel. H-EMS-30 (tot 31-12): 25-12 +1 waarneming, ~0,3-0,5 kWh restlading in 00917/02093 bij lege AC+, ca. EUR 0,02.
+- PV-plan 7 d -3,0 % (19..25-12, 6,96 / 6,75 kWh), 10 d +9,4 %, 26 d -1,5 %: binnen de marge. Verbruik 25-12 8,94 kWh (kerst), 14-22 u 2,14 kWh; nacht 3,33 kWh (vaatwasser 03:30-04:45). Planvolging 66,7 % (verbruik lager dan plan). Terugval 0.
+- L1 26-12 04:15 4646 W (5 min, max 4673 W): vaatwasser + celbescherming laden; L-EMS-098 wacht op Ruud. Omvormeruitval 0. Logs: alleen Zonneplan-buffer rond middernacht.
+- Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM, plan 14-22 van 25-12 (niet bewaard).
+
+laatste ronde: 26-12 07:20, gemeten t/m 26-12 06:45

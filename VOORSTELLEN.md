@@ -699,7 +699,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Status: **geverifieerd 21-12** (herstart 20-12 11:10: manager weer een minuut 2,40 kWh, geen melding). Eerder: **gebouwd v5.287.1** (dagcontrole 20-12; suite 7489 groen, 4 nieuwe tests). Meten na installatie: geen zelfcontrole-melding 'Accustand tegen beschikbare energie' bij de herstart.
 
 ## L-EMS-098 · laadvermogen begrenzen op fase L1 (sturing, veiligheid)
-- Status: **open** (voorstel 21-12, Ruud beslist). 24-12: 04:35 5221 W (5 min, 22,7 A), max 5258 W met vaatwasser + 3 kW netladen. 22-12: nacht zonder vaatwasser op L1, max 3141 W (5 min), piek 3574 W tijdens 3 kW laden.
+- Status: **open** (voorstel 21-12, Ruud beslist). 26-12: 04:15 4646 W (5 min, max 4673 W) met vaatwasser + celbescherming laden. 24-12: 04:35 5221 W (5 min, 22,7 A), max 5258 W met vaatwasser + 3 kW netladen. 22-12: nacht zonder vaatwasser op L1, max 3141 W (5 min), piek 3574 W tijdens 3 kW laden.
 - Onderbouwing: accu's en vaatwasser zitten op L1. Sinds de AC+ laadt het EMS met 3000 W in plaats van 2400 W: L1 19-12 05-06 u 5333 W, 21-12 03:35 5251 W (5-min-gemiddelde 5212 W = 22,7 A bij 230 V) op een hoofdzekering van 25 A (5750 W). 11..18-12 hoogstens 4807 W. Komt er nog een groot apparaat op L1 bij, dan gaat het over de 25 A. Het EMS leest de drie fasen al, maar gebruikt ze niet bij het laden.
 - Wat: bij laden uit het net het vermogen verlagen zodat L1 onder 5000 W blijft (ondergrens 0 W laden); ontladen en plan ongewijzigd.
 - Euro: geen besparing. Kosten: 21-12 ca. 0,2 kWh naar een kwartier dat 0,1-0,4 ct duurder is, minder dan EUR 0,01 per nacht met vaatwasser.
