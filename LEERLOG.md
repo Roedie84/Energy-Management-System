@@ -821,3 +821,14 @@ laatste ronde: 25-12 06:55, gemeten t/m 25-12 06:45
 - Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM, plan 14-22 van 25-12 (niet bewaard).
 
 laatste ronde: 26-12 07:20, gemeten t/m 26-12 06:45
+
+## 27-12 06:45 · dagcontrole (26-12 06:45 t/m 27-12 06:45; v5.287.2 actief sinds herstart 23-12 05:02)
+- 26-12: plan wilde 0,52 kWh verkopen om 09:00, na 0,04 kWh (26,1 ct + 1,5 bonus) greep de celbescherming in bij 14,8 % en hield 0,44 kWh vast tot 27-12 02:15; huis de hele dag op het net (22,4-26,1 ct, avond 15-25,8 ct). Nacht 27-12 02:30-06:15 8,26 kWh geladen op 13,6-14,2 ct naar 98 % (nachtminimum 13,6 ct; ook 'balanceren: vol voor 08:00'). Plan 27-12: verkopen 15:15-16:30 (26,6-27,1 ct), huis 16:45-19:30.
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, eindstand vast): **gemist EUR 0,05, 0 FOUT, 0 PECH**. ~EUR 0,04 is de restlading achter de celbescherming (veiligheid, H-EMS-30 +1 waarneming), ~0,01 laadmoment. Regels c: verkoop 26,1 ct tegen terugkoop 13,6-14,2 (winst); overdag laden voor de avond verliest (22,4 ct -> 15,8 ct marginaal tegen 14,7 ct opbrengst); geen import duurder dan een later accukwartier met bruikbare lading. Laden 83,5 % (6,9 kWh in de accu uit 8,26 kWh).
+- Verbruik 26-12 23,96 kWh, 14-22 u 11,25 tegen ochtendplan 5,37 (+110 %); geen euro-gevolg (accu leeg, overdag laden loonde niet). Nacht 3,43 kWh. Planvolging 71,9 %. Opdrachten 21/21. Terugval 0.
+- PV-plan 7 d +7,8 % (20..26-12, 7,08 / 6,57 kWh; 20-12 -41 % weegt zwaar), 10 d -5,2 %, 26 d -3,6 %: +0,07 kWh/dag, geen euro-gevolg in de winter; geen voorstel.
+- Modules: 26-12 laagste cel AC+ 3,09, 02093 3,12, 00917 3,11 V; SoC-afwijking AC+ -12 % is dezelfde lage stand als na 25-12 22:00 (geen nieuwe ontlading). 27-12 bij laden celdelta max 0,10 V, 100 %-band 0,02 V. Volgen bij de volgende diepe ontlading.
+- L1 27-12 04:35 5190 W (5 min, max 5231 W): vaatwasser + 3 kW netladen; L-EMS-098 wacht op Ruud. Omvormeruitval 0. Logs: alleen Zonneplan-buffer rond middernacht. Suite 7494 geslaagd, 12 overgeslagen.
+- Meetregister: niets op of over de datum. Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 27-12 07:05, gemeten t/m 27-12 06:45
