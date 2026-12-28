@@ -2295,3 +2295,4 @@ datumtijd,type,kpi,waarde,n,opmerking
 2026-12-28 06:45,DAG,laagste_cel_v,2.99,0,"27-12 19:59 AC+ (I2400 10558) bij eigen SoC 13 % en 820 W (alleen de AC+ leverde, AB3000 op 10-11 %); 02093 3,14, 00917 3,13 V; AC+ < 3,0 V op 3 van 10 dagen (2,92 / 2,89 / 2,99), AB3000 nooit; SoC-banden mediaan AC+ 0,01-0,02 V"
 2026-12-28 06:45,DAG,ac_plus_delta_laden_v,0.12,0,"28-12 06:47 AC+ bij 98 % tijdens laden (00917 0,07, 02093 0,02 V); band 90-100 % mediaan 0,01/0,02 V; cockpit LET OP"
 2026-12-28 06:45,DAG,ems_stilstand_functies,0,0,"nog_niet_bepaald 4 wachten (nilm 38/47, meetfrequentie 2x, zon), doen 0; advies 6/8; geen vastzittende besluiten"
+2026-12-28 06:45,DAG,fase_l1_max_w,5286,0,"5-min-gemiddelde 28-12 03:05 (max 5838 W, ca. 25 A: hoogste tot nu), vaatwasser + 3 kW netladen; L-EMS-098 open"
