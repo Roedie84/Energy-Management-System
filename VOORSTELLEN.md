@@ -699,7 +699,7 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Status: **geverifieerd 21-12** (herstart 20-12 11:10: manager weer een minuut 2,40 kWh, geen melding). Eerder: **gebouwd v5.287.1** (dagcontrole 20-12; suite 7489 groen, 4 nieuwe tests). Meten na installatie: geen zelfcontrole-melding 'Accustand tegen beschikbare energie' bij de herstart.
 
 ## L-EMS-098 · laadvermogen begrenzen op fase L1 (sturing, veiligheid)
-- Status: **open** (voorstel 21-12, Ruud beslist). 28-12: 03:05 5286 W (5 min), max 5838 W (ca. 25 A, hoogste tot nu) met vaatwasser + 3 kW netladen. 27-12: 04:35 5190 W (5 min, max 5231 W) met vaatwasser + 3 kW netladen. 26-12: 04:15 4646 W (5 min, max 4673 W) met vaatwasser + celbescherming laden. 24-12: 04:35 5221 W (5 min, 22,7 A), max 5258 W met vaatwasser + 3 kW netladen. 22-12: nacht zonder vaatwasser op L1, max 3141 W (5 min), piek 3574 W tijdens 3 kW laden.
+- Status: **open** (voorstel 21-12, Ruud beslist). 29-12: 04:05 5216 W (5 min), max 5549 W met 3 kW netladen + 2,2 kW huis. 28-12: 03:05 5286 W (5 min), max 5838 W (ca. 25 A, hoogste tot nu) met vaatwasser + 3 kW netladen. 27-12: 04:35 5190 W (5 min, max 5231 W) met vaatwasser + 3 kW netladen. 26-12: 04:15 4646 W (5 min, max 4673 W) met vaatwasser + celbescherming laden. 24-12: 04:35 5221 W (5 min, 22,7 A), max 5258 W met vaatwasser + 3 kW netladen. 22-12: nacht zonder vaatwasser op L1, max 3141 W (5 min), piek 3574 W tijdens 3 kW laden.
 - Onderbouwing: accu's en vaatwasser zitten op L1. Sinds de AC+ laadt het EMS met 3000 W in plaats van 2400 W: L1 19-12 05-06 u 5333 W, 21-12 03:35 5251 W (5-min-gemiddelde 5212 W = 22,7 A bij 230 V) op een hoofdzekering van 25 A (5750 W). 11..18-12 hoogstens 4807 W. Komt er nog een groot apparaat op L1 bij, dan gaat het over de 25 A. Het EMS leest de drie fasen al, maar gebruikt ze niet bij het laden.
 - Wat: bij laden uit het net het vermogen verlagen zodat L1 onder 5000 W blijft (ondergrens 0 W laden); ontladen en plan ongewijzigd.
 - Euro: geen besparing. Kosten: 21-12 ca. 0,2 kWh naar een kwartier dat 0,1-0,4 ct duurder is, minder dan EUR 0,01 per nacht met vaatwasser.
@@ -709,3 +709,10 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Onderbouwing: 20-12 11:10:51 push 'SolarFlow 2400 AC+ is offline', 5 s na een herstart; verbonden om 11:10:52. Browser Mod-browsers als 'bewegingssensor' wachtten sinds 29-11 en 18-12 op akkoord.
 - Bouw: offline pas melden na 600 s; platform browser_mod overslaan en uit het logboek. Sturing ongewijzigd.
 - Status: **geverifieerd 22-12** (v5.287.2 actief sinds herstart 21-12 10:29: geen ontdekking-regel na 18-12, wacht_op_akkoord leeg). Eerder: **gebouwd v5.287.2** (dagcontrole 21-12; suite 7494 groen, 5 nieuwe tests).
+
+## L-EMS-100 · valse zelfcontrole bij een hapering van de Zendure-manager (meldfout)
+- Onderbouwing: 24-12 09:56:30-09:57:31 sensor.zendure_manager_available_kwh 2,184 i.p.v. 7,2528 kWh (global_soc 98 %); 28-12 18:59:33-19:01:33 3,40/3,57 i.p.v. 5,18 kWh (global_soc 72 %). Beide keren om de minuut erna push 'Der klopt wat neet in de sommen' (Accustand tegen beschikbare energie 36,8 tegen 98 % en 53,8 tegen 72 %); een minuut later klopte het weer. Geen effect op de sturing gevonden (dagverloop beschikbaar 4,88 kWh om 19:00).
+- Bouw: spiegelbevindingen (vergelijking met een live sensor) pas melden na 300 s onafgebroken; eigen rekenfouten blijven direct. Sturing ongewijzigd.
+- Status: **gebouwd v5.287.3** (dagcontrole 29-12; suite 7498 groen, 4 nieuwe tests; workflow groen, Marketplace ververst) - wacht op installatie en herstart door Ruud.
+- Meten na installatie: geen zelfcontrole-push bij een hapering < 5 min; een blijvend verschil wordt nog wel gemeld.
+

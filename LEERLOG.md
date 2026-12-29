@@ -841,3 +841,14 @@ laatste ronde: 27-12 07:05, gemeten t/m 27-12 06:45
 - Logs: alleen Zonneplan-buffer rond middernacht en prijzen bij de herstart. Meetregister: niets op of over de datum (nr. 8 op 05-01). Salderen stopt 31-12 (EMS-melding staat). L1 28-12 03:05 5286 W (5 min), max 5838 W (ca. 25 A, hoogste tot nu); L-EMS-098 wacht op Ruud. Suite 7494 geslaagd, 12 overgeslagen. Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 28-12 07:15, gemeten t/m 28-12 06:45
+
+## 29-12 06:45 · dagcontrole (28-12 06:45 t/m 29-12 06:45; v5.287.2, geen herstart)
+- 28-12: vastgehouden op 99 % tot 09:45; 10:00-10:15 0,96 kWh verkocht op 20,4-21,5 ct (+0,9-1,05 bonus), teruggeladen 10:45 en 13:45 op 15,7 ct naar 98 %; huis op het net tot 16:30 (19-28 ct). Avond: huis op de accu 16:45-21:15, 2,46 kWh verkocht 19:15-21:00 op 29,8-32,4 ct, leeg om 21:15; daarna op het net (19,4-27,5 ct). Nacht 29-12 03:00-06:15 8,41 kWh op gem. 17,3 ct (minimum 16,7) naar 98 %. Plan 29-12: verkopen 16:15-17:15 op 27,4-29,3 ct.
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, slijtage 1,68 ct, eindstand vast): **gemist EUR 0,08, 0 FOUT, 0 PECH**: volledig de verkoopmarge van 2 ct (keuze; de DP met marge 2 ct komt niet beter uit). Regels c: ochtendverkoop 22,5 ct eff. tegen terugkoop 15,7 ct (ook op de volle prijs winst: 20,6 ct incl. rendement en slijtage); avondverkoop 29,8-32,4 ct boven elke latere import (24,7-27,5 ct). 18:00-18:11 leverde de accu maar 0,8 kW bij 3,2 kW huis (stand smart, L1 -0,9 kW): 0,54 kWh import op 31,6 ct terwijl de accu later op 28,8-30 ct leverde, < EUR 0,01; oorzaak niet te herleiden (regelsensor niet in de recorder), eenmalig in 14 dagen.
+- **Valse zelfcontrole (bug, gebouwd v5.287.3, L-EMS-100)**: 28-12 19:00 push 'Accustand tegen beschikbare energie' (53,8 tegen 72 %): sensor.zendure_manager_available_kwh 18:59:33-19:01:33 3,40/3,57 i.p.v. 5,18 kWh. Zelfde op 24-12 09:57 (2,18 i.p.v. 7,25 kWh, 1 min). Spiegelbevindingen nu pas na 5 min onafgebroken. Suite 7498 groen, 12 overgeslagen (4 nieuw).
+- Modules: einde ontlading 21:15 laagste cel 00917 3,10, 02093 3,11, AC+ 3,13 V (AC+ SoC 16 %, AB3000 9-12 %): AC+ dit keer niet als eerste leeg. Laden: AC+ band 90 % hoogste 0,11 V, mediaan 0,02 V; geen drift. AC+ laadt 904 W (5 min), piek 1067 W boven de EMS-grens van 600 W (open sinds 19-12).
+- Verbruik 28-12 16,46 kWh, 14-22 u 10,35 kWh; nacht 2,68 kWh. PV 28-12 1,43 kWh. PV-plan 10 d -0,9 %, 26 d +1,7 %: binnen de marge. Pendel 28-12 168 Wh. Terugval 0. Opdrachtcontrole: geen melding.
+- L1 29-12 04:05 5216 W (5 min), max 5549 W met 3 kW netladen + 2,2 kW huis; L-EMS-098 wacht op Ruud. Logs: alleen Zonneplan-buffer rond middernacht. Salderen stopt 31-12 (EMS-melding staat); de marginale waardering (-11,08 ct) geldt t/m 31-12.
+- Meetregister: niets op of over de datum (nr. 8 op 05-01). Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 29-12 07:10, gemeten t/m 29-12 06:45
