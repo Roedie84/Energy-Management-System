@@ -594,6 +594,7 @@ VLUCHTIG_MET_REDEN = {
     # dat getal niet meer relevant - het gaat om de huidige draai.
     "watchdog_herstelpogingen": "telt per draai, niet over herstarts heen",
     "_laatste_zelfcontrole_sleutel": "blijkt elke ronde opnieuw",
+    "_zelfcontrole_spiegel_sinds": "blijkt elke ronde opnieuw",
     # v1.58.0: de REDEN blijkt elke tick opnieuw; alleen het beginmoment
     # (`fallback_since`) wordt bewaard, want dat is niet te herleiden.
     "fallback_reasons": "blijkt elke tick opnieuw",

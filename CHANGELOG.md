@@ -36333,3 +36333,7 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 - `zendure_inventaris.pas_na_wachttijd_offline`: een unit telt voor de melding pas als offline na `OFFLINE_MELDEN_NA_S` (600 s) zonder laadniveau; `zendure_herkenning.offline_sinds` (bewaard). Live 20-12 11:10:51, vijf seconden na een herstart: push 'Ne nieuw apparaat evonden: SolarFlow 2400 AC+ is offline', terwijl de unit om 11:10:52 weer verbonden was. Het plan en de totalen rekenen nog steeds meteen zonder een unit zonder laadniveau.
 - `ontdekking.soort_van`: entiteiten van `browser_mod` zijn geen bewegingssensor of lamp; `zonder_browsers` haalt de eerder gevonden browsers uit het logboek (twee wachtten sinds 29-11 en 18-12 op akkoord).
 - Sturing ongewijzigd. Tests: `tests/test_v5287_2_offline_na_herstart_en_browsers.py` (5).
+
+## v5.287.3 (29-12-2026)
+- `_meld_zelfcontrole`: een spiegelbevinding (naam `Spiegel: ...`, vergelijking met een live sensor) gaat pas mee in de melding als ze `ZELFCONTROLE_SPIEGEL_BEVESTIG_SECONDEN` (300 s) onafgebroken staat; `_zelfcontrole_spiegel_sinds` (niet bewaard). Live: `sensor.zendure_manager_available_kwh` 24-12 09:56:30-09:57:31 2,184 i.p.v. 7,2528 kWh en 28-12 18:59:33-19:01:33 3,40/3,57 i.p.v. 5,18 kWh (global_soc 72 %); beide keren push 'Accustand tegen beschikbare energie' (36,8 tegen 98 % en 53,8 tegen 72 %). Andere bevindingen blijven direct gemeld.
+- Sturing ongewijzigd. Tests: `tests/test_v5287_3_spiegel_hapering.py` (4).

@@ -7422,6 +7422,8 @@ SPIEGEL_MARGE_ENERGIE_KWH = 0.5
 # omrekening gaat via de bruikbare capaciteit. Vijftien procentpunt is
 # ruim, maar 38 tegenover 0 vangt hij nog steeds.
 SPIEGEL_MARGE_KRUIS_PROCENT = 15.0
+# v5.287.3: een spiegelbevinding moet zo lang onafgebroken staan voor de melding.
+ZELFCONTROLE_SPIEGEL_BEVESTIG_SECONDEN = 300
 
 # Hoe oud een gespiegeld veld mag zijn om nog als terugval te dienen
 # (v3.50.0).

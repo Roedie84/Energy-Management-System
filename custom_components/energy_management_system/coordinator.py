@@ -765,6 +765,7 @@ from .const import (
     CONF_PHASE_POWER_SENSORS,
     FASEPIEK_MELDGRENS_W,
     SPIEGEL_MARGE_KRUIS_PROCENT,
+    ZELFCONTROLE_SPIEGEL_BEVESTIG_SECONDEN,
     SOLARFLOW_DEFAULT_GRID_POWER_W,
     SOLARFLOW_MAX_BATTERY_CHARGE_W,
     SOLARFLOW_MAX_GRID_POWER_W,
@@ -1927,6 +1928,8 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         self.watchdog_herstelpogingen: int = 0
         self._unsub_watchdog = None
         self._laatste_zelfcontrole_sleutel: str | None = None
+        # v5.287.3: sinds wanneer een spiegelbevinding onafgebroken staat.
+        self._zelfcontrole_spiegel_sinds: dict[str, datetime] = {}
         # v1.92.0: wat het inlezen van de geschiedenis opleverde.
         self.energy_history_bootstrap_note: str | None = None
         # v2.2.3: per bron wat het inlezen opleverde.
@@ -17409,6 +17412,32 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         self.last_consistency_checks = uitkomst
         fouten = [
             b for b in uitkomst["bevindingen"] if b.get("ernst") == "fout"
+        ]
+        # v5.287.3: een spiegelbevinding pas melden als ze blijft staan.
+        #
+        # Gemeten: op 24-12 09:56 gaf sensor.zendure_manager_available_kwh
+        # één minuut 2,18 in plaats van 7,25 kWh, op 28-12 18:59 twee
+        # minuten 3,40-3,57 in plaats van 5,18 kWh (het totaal miste even
+        # een unit). Beide keren ging om de minuut erna de melding 'Der klopt
+        # wat neet in de sommen' naar de telefoon, terwijl de stand een
+        # minuut later weer klopte. Een spiegel vergelijkt met een live
+        # sensor; een hapering van een minuut is geen rekenfout. De andere
+        # bevindingen (eigen getallen tegen elkaar) blijven direct gemeld.
+        spiegel_nu = {
+            b["naam"] for b in fouten if b["naam"].startswith("Spiegel: ")
+        }
+        sinds = self._zelfcontrole_spiegel_sinds
+        for naam in list(sinds):
+            if naam not in spiegel_nu:
+                del sinds[naam]
+        for naam in spiegel_nu:
+            sinds.setdefault(naam, now)
+        fouten = [
+            b
+            for b in fouten
+            if b["naam"] not in spiegel_nu
+            or (now - sinds[b["naam"]]).total_seconds()
+            >= ZELFCONTROLE_SPIEGEL_BEVESTIG_SECONDEN
         ]
         sleutel = " | ".join(sorted(b["naam"] for b in fouten))
         if sleutel == self._laatste_zelfcontrole_sleutel:

@@ -1,3 +1,12 @@
+v5.287.3 (29-12-2026)
+- De melding 'Der klopt wat neet in de sommen' kwam op 24-12 09:57 en 28-12
+  19:00, terwijl er niets mis was: de Zendure-manager gaf een of twee minuten
+  een onvolledige beschikbare energie (2,18 in plaats van 7,25 kWh en 3,40 in
+  plaats van 5,18 kWh) en een minuut later klopte het weer. Een vergelijking
+  met een live sensor wordt nu pas gemeld als het verschil vijf minuten
+  blijft staan. Eigen rekenfouten worden nog steeds meteen gemeld. Sturing
+  ongewijzigd.
+
 v5.287.2 (21-12-2026)
 - Na een herstart kwam de melding 'Nieuw apparaat gevonden: SolarFlow 2400
   AC+ is offline' (20-12 11:10), terwijl de unit een seconde later weer
