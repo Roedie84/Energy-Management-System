@@ -852,3 +852,12 @@ laatste ronde: 28-12 07:15, gemeten t/m 28-12 06:45
 - Meetregister: niets op of over de datum (nr. 8 op 05-01). Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 29-12 07:10, gemeten t/m 29-12 06:45
+
+## 30-12 06:45 · dagcontrole (29-12 06:45 t/m 30-12 06:45; v5.287.3 actief sinds herstart 29-12 ~22:05)
+- 29-12: vastgehouden op 98-100 % tot 15:30 (zon 11:00-11:15 erin, 11:15-13:15 0,6 kWh teruggeleverd), huis 13:30-15:30 op het net (22,7-26,3 ct); 2,26 kWh verkocht 16:15-18:00 op 27,4-29,3 ct, huis op de accu tot 20:45, leeg 21:00; daarna op het net (17-24 ct). Nacht 30-12 00:00-06:45 8,22 kWh op gem. 14,99 ct (minimum 14,7) naar 97 %.
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, slijtage 1,68 ct, eindstand vast): **gemist EUR 0,11, 0 FOUT, 0 PECH**: 0,02 verkoopmarge (keuze); rest meetverschil bovenin, verdeling bij vlakke avondprijzen en volgorde nachtladen. Regels c: verkoop 27,4-29,3 ct boven elke latere import (17-27,2 ct); import 19:45-20:30 (26,4-27,2 ct) terwijl 20:45 nog 0,26 kWh uit de accu kwam (25,4 ct): < EUR 0,01 (H-EMS-30, restlading).
+- **AC+ (I2400 10558)**: 29-12 20:45-21:00 leverde alleen de AC+ (800 W), cel 2,93 V om 21:00 bij SoC 10 %; AB3000 3,10/3,11 V. Vierde keer < 3,0 V sinds 18-12, AB3000 nooit; EMS-push 20:56. Advies Zendure (garantie) blijft. AC+ laadt vannacht 945 W (5 min), piek 1137 W boven de EMS-grens 600 W (open sinds 19-12).
+- Verbruik 29-12 14,68 kWh, 14-22 u 9,26 kWh; nacht 1,98 kWh. PV 29-12 2,05 kWh. PV-plan 10 d +6,9 % (11,6 / 12,4 kWh), 26 d +4,5 %: buiten de band, vooral 9-10 u te laag; 0,08 kWh/dag, geen euro-gevolg; volgen. Pendel 29-12 309 Wh. Terugval 0. Omvormeruitval 0 (7 d). Opdrachten 21/21.
+- L1 vannacht max 3243 W (5 min), geen vaatwasser; L-EMS-098 wacht op Ruud. Logs: alleen Zonneplan-buffer rond middernacht/herstart. L-EMS-100 actief, nog geen hapering gezien. Salderen stopt 31-12 23:45 (EMS-melding staat). Meetregister: niets op of over de datum (nr. 8 op 05-01). Geen release. Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 30-12 07:00, gemeten t/m 30-12 06:45
