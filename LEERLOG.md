@@ -861,3 +861,13 @@ laatste ronde: 29-12 07:10, gemeten t/m 29-12 06:45
 - L1 vannacht max 3243 W (5 min), geen vaatwasser; L-EMS-098 wacht op Ruud. Logs: alleen Zonneplan-buffer rond middernacht/herstart. L-EMS-100 actief, nog geen hapering gezien. Salderen stopt 31-12 23:45 (EMS-melding staat). Meetregister: niets op of over de datum (nr. 8 op 05-01). Geen release. Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 30-12 07:00, gemeten t/m 30-12 06:45
+
+## 31-12 06:45 · dagcontrole (30-12 06:45 t/m 31-12 06:45; v5.287.3, geen herstart)
+- 30-12: vastgehouden op 99 % tot 14:30 (zon 0,28 kWh), huis op het net (15,7-30,1 ct); 2,68 kWh verkocht 14:45 en 15:45-16:30 op 30,7-31,8 ct (+bonus 1,96-2,07), huis op de accu 16:45-20:15, leeg 20:30; daarna op het net (22-30 ct). Nacht 31-12 02:45-06:00 3,90 kWh op gem. 21,8 ct (minimum 21,2) naar 48 %; plan: vandaag houden (22,5-26,2 ct), 23:00-23:15 nog 0,7 kWh laden in de laatste salderingskwartieren.
+- Achteraf (DP, marginaal -11,08 ct, bonus op accu-verkoop, slijtage 1,68 ct, eindstand vast): **gemist EUR 0,05, 0 FOUT, 0 PECH**: verdeling verkoop/huis bij vlakke avondprijzen. Regels c: verkoop 32,7-33,9 ct eff. boven elke latere import (21,2-30,3 ct); 17:45 0,28 kWh import op 32,6 ct (accu 1,94 kW bij 3,1 kW huis) < EUR 0,01.
+- Jaarwissel: eindwaarde van de lading om 00:00 is de p75-verwachting incl. belasting min de eindprijsmarge (4,7 ct): 13,6 ct/kWh, gelijk aan laden om 23:00 op 22,4 - 11,08 ct. Zodra de prijzen van 1-1 er zijn (~13:00) rekent het plan 1-1 op de volle prijs; morgen toetsen of het laden voor middernacht (marginaal ~11 ct) tegen 1-1 (vol) goed is gekozen.
+- Modules: einde ontlading 30-12 AC+ 3,03, 02093 3,11, 00917 3,10 V: AC+ niet onder 3,0 V. Vandaag 3,19-3,21 V, celdelta 0-0,02 V.
+- Verbruik 30-12 15,37 kWh, 14-22 u 7,70 kWh; nacht 3,34 kWh. PV 30-12 0,28 kWh. PV-plan 10 d +6,9 %, 25 d +5,3 %: geen euro-gevolg in de winter. Pendel 30-12 193 Wh. Terugval 0.
+- L1 31-12 02:50 5186 W (5 min) met vaatwasser + 3 kW netladen; L-EMS-098 wacht op Ruud. Logs: 1 WARNING Solcast-tweede-bron onbeschikbaar 05:25 (laatste waarde geldt). Suite 7498 geslaagd, 12 overgeslagen. Geen release. Meetregister: niets op of over de datum (nr. 8 op 05-01). Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
+
+laatste ronde: 31-12 07:05, gemeten t/m 31-12 06:45
