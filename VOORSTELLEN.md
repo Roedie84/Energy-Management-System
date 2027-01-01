@@ -716,3 +716,8 @@ Status: open / akkoord / afgewezen / gebouwd vX / geverifieerd / teruggedraaid. 
 - Status: **geïnstalleerd en actief** sinds herstart 29-12 ~22:05; nog geen hapering gezien (30-12). Eerder: **gebouwd v5.287.3** (dagcontrole 29-12; suite 7498 groen, 4 nieuwe tests; workflow groen, Marketplace ververst) - wacht op installatie en herstart door Ruud.
 - Meten na installatie: geen zelfcontrole-push bij een hapering < 5 min; een blijvend verschil wordt nog wel gemeld.
 
+## L-EMS-101 · systeemstatus na einde saldering: verouderde zin 'nog niet geherkalibreerd' (rapportage)
+- Status: **gebouwd v5.287.4** (dagcontrole 01-01; zelf te bouwen: rapportage). Suite 7499 groen, `test_v5287_4_salderen_tekst.py` (1); workflow groen, Marketplace ververst - wacht op installatie en herstart door Ruud.
+- Onderbouwing: sinds 01-01 00:00 stond in `informatief` "de beslislogica is hier nog niet op geherkalibreerd" (tekst uit v0.63.117). Het waardeplan rekent al per kwartier met de volle inkoopprijs en `terugleverwaarde_2027`; live `overschotwaarde.regime` 2027, `sturend` true.
+- Hoe gemeten: na installatie staat in de systeemstatus de nieuwe zin zonder 'geherkalibreerd'.
+

@@ -871,3 +871,14 @@ laatste ronde: 30-12 07:00, gemeten t/m 30-12 06:45
 - L1 31-12 02:50 5186 W (5 min) met vaatwasser + 3 kW netladen; L-EMS-098 wacht op Ruud. Logs: 1 WARNING Solcast-tweede-bron onbeschikbaar 05:25 (laatste waarde geldt). Suite 7498 geslaagd, 12 overgeslagen. Geen release. Meetregister: niets op of over de datum (nr. 8 op 05-01). Niet gemeten: MC-Brier, SoC-voorspelling, NILM.
 
 laatste ronde: 31-12 07:05, gemeten t/m 31-12 06:45
+
+## 01-01 06:45 · dagcontrole (31-12 06:45 t/m 01-01 06:45; v5.287.3, geen herstart; eerste nacht zonder saldering)
+- 31-12: gehouden op 48 % tot 14:00 (huis 10:00-10:15 op de accu), 14:00-15:30 en 21:45-23:15 5,94 kWh geladen op gem. 11,72 ct effectief (prijs - 11,08 ct) naar 99,4 %. 01-01 00:00-06:45 vol gehouden, huis op het net (18,0-22,8 ct); plan houdt tot de duurdere kwartieren vanaf ~11:45 (waarde inhoud 21,45 ct).
+- Jaarwissel getoetst: laden voor middernacht tegen 01-01 (minimum 18,0 ct) leverde ~EUR 0,37 op: goed gekozen.
+- Achteraf (DP, 31-12 marginaal, 01-01 volle prijs + r27_export, slijtage 1,68 ct, eindstand vast): **gemist EUR 0,07, 0 FOUT, 0 PECH**: ~0,04 rendementsverschil, rest verkoop 10:15 onder de verkoopmarge en volgorde laden. Regels c: geen verkoop; geen import die later goedkoper uit de accu kon.
+- Verbruik 31-12 9,71 kWh (laag, oudejaarsavond), nacht 1,56 kWh. PV 1,70 kWh. PV-plan 10 d +5,0 %, 25 d +6,8 %: winter, geen euro-gevolg. Pendel 31-12 95 Wh. Terugval 0. Modules: geen diepe ontlading, celdelta 0-0,03 V.
+- Logs: Zonneplan-buffer rond middernacht (prijssensor 00:02 even leeg, laatst bekende prijzen gebruikt) - bekend. Systeemstatus noemde na het einde van de saldering "beslislogica nog niet geherkalibreerd" (oude tekst v0.63) -> gebouwd v5.287.4 (L-EMS-101, rapportage). Suite 7499 geslaagd, 12 overgeslagen; workflow groen, Marketplace ververst.
+- L-EMS-098 wacht op Ruud. Meetregister: nr. 8 op 05-01 (wat Zonneplan in 2027 vergoedt). Niet gemeten: MC-Brier, SoC-voorspelling, NILM, L1 per 5 min (nachtladen viel voor middernacht bij ~200 W huis).
+
+laatste ronde: 01-01 07:05, gemeten t/m 01-01 06:45
+
