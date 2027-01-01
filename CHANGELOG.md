@@ -36337,3 +36337,6 @@ Ruud 25-11, akkoord op de punten 2 t/m 10 van de rondgang.
 ## v5.287.3 (29-12-2026)
 - `_meld_zelfcontrole`: een spiegelbevinding (naam `Spiegel: ...`, vergelijking met een live sensor) gaat pas mee in de melding als ze `ZELFCONTROLE_SPIEGEL_BEVESTIG_SECONDEN` (300 s) onafgebroken staat; `_zelfcontrole_spiegel_sinds` (niet bewaard). Live: `sensor.zendure_manager_available_kwh` 24-12 09:56:30-09:57:31 2,184 i.p.v. 7,2528 kWh en 28-12 18:59:33-19:01:33 3,40/3,57 i.p.v. 5,18 kWh (global_soc 72 %); beide keren push 'Accustand tegen beschikbare energie' (36,8 tegen 98 % en 53,8 tegen 72 %). Andere bevindingen blijven direct gemeld.
 - Sturing ongewijzigd. Tests: `tests/test_v5287_3_spiegel_hapering.py` (4).
+
+## v5.287.4 (01-01-2027)
+- `get_diagnostic_summary` (informatief, salderen niet actief): de zin "de beslislogica is hier nog niet op geherkalibreerd" (v0.63.117) vervangen. Het waardeplan (`waardeplan_sturing._waardeplan_kwartier`) rekent na de saldering al per kwartier met de volle inkoopprijs en `terugleverwaarde_2027` (kaal tarief, bonus, min terugleverkosten); live 01-01 07:00 `overschotwaarde.regime` 2027, `sturend` true. Alleen rapportage, sturing ongewijzigd. Tests: `tests/test_v5287_4_salderen_tekst.py` (1).

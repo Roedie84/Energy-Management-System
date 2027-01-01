@@ -37679,11 +37679,17 @@ class EnergyManagementSystemCoordinator(ZendureHerkenningMixin, VerkoopPauzeMixi
         # verandert wel de betekenis van elk financieel getal, dus het
         # hoort niet stil te gebeuren.
         if not self.salderen_active:
+            # v5.287.4 (dagcontrole 01-01-2027): de oude zin "de
+            # beslislogica is hier nog niet op geherkalibreerd" stamt uit
+            # v0.63.117 en klopt niet meer: het waardeplan (v5.243+)
+            # rekent per kwartier met de volle inkoopprijs en de
+            # terugleverwaarde van 2027 (kaal tarief, bonus, min kosten).
             informatief.append(
-                "Salderen is vervallen: teruglevering wordt nu apart "
-                "(lager) gewaardeerd dan inkoop. PV-energie opslaan is "
-                "daardoor voordeliger geworden; de beslislogica is "
-                "hier nog niet op geherkalibreerd."
+                "Salderen is vervallen: teruglevering levert nu het kale "
+                "teruglevertarief op (lager dan inkoop). Het waardeplan "
+                "rekent per kwartier met de volle inkoopprijs en die "
+                "terugleverwaarde, dus zon opslaan gaat voor terugleveren "
+                "waar dat goedkoper is."
             )
             if self.current_feedin_value_eur_per_kwh is None:
                 aandachtspunten.append(

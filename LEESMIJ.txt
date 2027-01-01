@@ -1,3 +1,10 @@
+v5.287.4 (01-01-2027)
+- Sinds het einde van de saldering stond in de systeemstatus "de
+  beslislogica is hier nog niet op geherkalibreerd". Die zin was oud (uit
+  v0.63) en klopt niet: het waardeplan rekent per kwartier met de volle
+  inkoopprijs en de terugleverwaarde van 2027. De regel zegt dat nu.
+  Sturing ongewijzigd.
+
 v5.287.3 (29-12-2026)
 - De melding 'Der klopt wat neet in de sommen' kwam op 24-12 09:57 en 28-12
   19:00, terwijl er niets mis was: de Zendure-manager gaf een of twee minuten
