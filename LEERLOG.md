@@ -882,3 +882,13 @@ laatste ronde: 31-12 07:05, gemeten t/m 31-12 06:45
 
 laatste ronde: 01-01 07:05, gemeten t/m 01-01 06:45
 
+
+## 02-01 06:45 · dagcontrole (01-01 06:45 t/m 02-01 06:45; v5.287.4 sinds herstart 01-01 10:21)
+- 01-01: accu de hele dag vol gehouden (98,4 -> 97,7 %), huis op het net (17,6-28,2 ct), geen verkoop. 02-01 04:30 0,06 kWh bijgeladen (20,5 ct). Plan vandaag: 08:45-22:00 huis op de accu bij 30-33 ct.
+- Achteraf (DP, volle prijs, teruglevering kaal + bonus, slijtage 1,68 ct, eindstand vast): **gemist EUR 0,03, 0 FOUT, 0 PECH**. Ontladen en 's nachts terugladen kost 26,9 ct per geleverde kWh (20,5 ct / 82,8 % / 98 % + slijtage): alleen 15:30-17:30 (27-28,2 ct) nipt beter. Vasthouden voor de 30-33 ct van 02-01 terecht. Regels c: geen verkoop; import 15:30-17:30 boven de terugkoopkosten < EUR 0,01.
+- Eerste volle dag zonder saldering: smalle winterspreiding (17,6-28,2 ct) = de accu doet terecht niets. Teruglevering (7-17 ct) ligt onder elke inkoop.
+- PV-plan 10 d **+18,2 %** (10,5 / 12,4 kWh; 25 d +5,2 %), vooral 11 u (+0,75 kWh/10 d): 0,19 kWh/dag te laag, geen euro-gevolg in de winter; nr. 12 (01-03) gebruikt de uurcijfers. Verbruik 01-01 13,82 kWh, 14-22 u 7,13; nacht 1,59 kWh. PV 0,99 kWh. Pendel 4,5 Wh (accu stil). Terugval 0. Omvormeruitval 0 (7 d).
+- Opdrachtcontrole 02-01 04:38/04:42: laden 256 tegen 845 W bij 97 % en cellen 5-6 graden telt als niet_gevolgd (afbouwgrens 40 % van de opdracht); n=1 episode, hypothese H-EMS-40: bovenin bij kou zakt de afbouw onder 40 %. Volgen, niet bouwen.
+- Modules: geen ontlading, celdelta 0-0,01 V. Logs: alleen Zonneplan-buffer rond de herstart 10:20 en middernacht (bekend). Suite 7499 geslaagd, 12 overgeslagen. Geen release. L-EMS-098: geen netladen van betekenis, wacht op Ruud. Meetregister: nr. 8 op 05-01. Niet gemeten: MC-Brier, SoC-voorspelling, NILM (38/47 sinds 22-12, wacht op volgroeien).
+
+laatste ronde: 02-01 07:05, gemeten t/m 02-01 06:45
